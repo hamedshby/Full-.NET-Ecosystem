@@ -36,6 +36,8 @@ test('Java curriculum exposes all 15 PDF chapters as cards', () => {
   assert.match(page, /href="chapters\/Java_Chapter_07\.html"/);
   assert.match(page, /href="chapters\/Java_Chapter_08\.html"/);
   assert.match(page, /href="chapters\/Java_Chapter_09\.html"/);
+  assert.match(page, /href="chapters\/Java_Chapter_10\.html"/);
+  assert.match(page, /href="chapters\/Java_Chapter_11\.html"/);
 });
 
 test('Java chapter one contains all 10 supplied lessons', () => {
@@ -133,6 +135,17 @@ test('Java chapter nine contains all 10 supplied Spring lessons', () => {
   assert.equal(lessonSections.length, 10);
   assert.match(chapter, /تفاوت Spring Framework و Spring Boot/);
   assert.match(chapter, /معماری Controller، Service و Repository در Spring Boot/);
+  assert.match(chapter, /href="\.\.\/"[^>]*>بازگشت به سرفصل‌های جاوا/);
+  assert.match(chapter, /class="copy-code"/);
+});
+
+test('Java chapter eleven contains all 10 supplied Spring Security lessons', () => {
+  const chapter = fs.readFileSync(path.join(root, 'courses', 'java', 'chapters', 'Java_Chapter_11.html'), 'utf8');
+  const lessonSections = chapter.match(/class="lesson-section"/g) || [];
+
+  assert.equal(lessonSections.length, 10);
+  assert.match(chapter, /زنجیره‌ی فیلترها با <code>SecurityFilterChain<\/code>/);
+  assert.match(chapter, /پروتکل <code>OAuth2<\/code> و سرور منابع/);
   assert.match(chapter, /href="\.\.\/"[^>]*>بازگشت به سرفصل‌های جاوا/);
   assert.match(chapter, /class="copy-code"/);
 });

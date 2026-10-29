@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+
+<html dir="rtl" lang="fa">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="فصل یازدهم آموزش جاوا: امنیت در اسپرینگ از زنجیره‌ی فیلترها تا سرور منابع، با مقایسه‌ی دات‌نت، مثال‌های پرداخت و پرسش‌های مرور." name="description"/>
+<title>فصل یازدهم Java Backend | آکادمی مهندسی نرم‌افزار</title>
+<script>
+  (()=>{let t=null;try{t=localStorage.getItem('dotnet-academy-theme')}catch(_){};
+    const dark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme=t==='dark'||t==='light'?t:dark?'dark':'light';})();
+  </script>
+<style>
+/* Self-contained course CSS, inspired by the uploaded Academy .NET layout. */
+:root {
+  color-scheme:light;
+  --ink:#1f2937; --muted:#64748b; --line:#e2e8f0; --surface:#fff;
+  --background:#f8fafc; --cicd-surface:#eff6ff; --cicd-border:#bfdbfe;
+  --cicd-accent:#2563eb; --cicd-accent-strong:#1d4ed8; --cicd-warm:#3b82f6;
+  --code-bg:#101a2b; --code-ink:#e2e8f0;
+  --card-shadow: 0 8px 30px rgba(32,43,59,.045);
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ink:#e2e8f0; --muted:#94a3b8; --line:#334155; --surface:#152034;
+  --background:#0c1422; --cicd-surface:#142b43; --cicd-border:#244f76;
+  --cicd-accent:#93c5fd; --cicd-accent-strong:#bfdbfe;
+  --code-bg:#080f1b; --code-ink:#e2e8f0;
+  --card-shadow: 0 8px 26px rgba(0,0,0,.1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:6.2rem}
+body{margin:0;background:var(--background);color:var(--ink);font-family:Tahoma,"Segoe UI",Arial,sans-serif;font-size:15px;line-height:2.05;}
+a{color:var(--cicd-accent-strong);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--cicd-warm);outline-offset:3px}
+.skip-link{position:fixed;z-index:300;top:-120px;right:12px;padding:10px 15px;background:var(--surface);border:2px solid var(--cicd-accent);border-radius:7px}
+.skip-link:focus{top:12px}
+.course-header{position:sticky;z-index:40;top:0;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 2px 12px rgba(0,0,0,.025)}
+.course-nav{display:flex;align-items:center;gap:1.2rem;min-height:68px;max-width:1550px;margin:auto;padding:.55rem clamp(1rem,3vw,2.3rem)}
+.course-brand{font-weight:900;color:var(--ink);font-size:1.09rem}
+.course-name{padding-inline-start:1.2rem;border-inline-start:1px solid var(--line);color:var(--muted);font-size:.9rem}
+.back-link{margin-inline-start:auto;font-size:.82rem}
+.icon-button,.course-menu-button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:.7rem;padding:.35rem .8rem;min-height:38px}
+.icon-button{width:42px;display:flex;align-items:center;justify-content:center}
+.nav-icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.theme-icon-sun{display:none} [data-theme="dark"] .theme-icon-moon{display:none} [data-theme="dark"] .theme-icon-sun{display:block}
+.course-menu-button{display:none}
+.lesson-shell{max-width:1550px;margin:auto;display:grid;grid-template-columns:287px minmax(0,1fr);gap:clamp(1.1rem,3vw,3.3rem);padding:clamp(1rem,2.5vw,2.5rem)}
+.course-sidebar{align-self:start;position:sticky;top:90px;max-height:calc(100vh - 104px);overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border:1px solid var(--line);border-radius:1.1rem;box-shadow:var(--card-shadow);}
+.sidebar-heading{padding:1.3rem 1.25rem .8rem;display:flex;flex-direction:column;gap:.15rem;border-bottom:1px solid var(--line);line-height:1.6}
+.sidebar-heading>span{font-size:.75rem;color:var(--muted)}
+.sidebar-heading strong{font-size:1.1rem;line-height:1.7}
+.course-sidebar ol{list-style:none;padding:.5rem;margin:0}
+.course-sidebar li{margin:0}
+.course-sidebar li a{display:flex;align-items:center;gap:.7rem;border-radius:.55rem;padding:.52rem .73rem;font-size:.83rem;color:var(--ink);line-height:1.6}
+.course-sidebar li a span{font:700 .75rem/1.4 Tahoma,Arial,sans-serif;color:var(--muted);min-width:24px}
+.course-sidebar li a:hover,.course-sidebar li a.is-active{background:var(--cicd-surface);color:var(--cicd-accent-strong);text-decoration:none}
+.course-sidebar li a.is-active span{color:var(--cicd-accent-strong)}
+.source-download{border-top:1px solid var(--line);padding:1rem;margin:.4rem .65rem;display:block;font-size:.8rem}
+.lesson-content{min-width:0;max-width:1080px;width:100%;margin:auto}
+.breadcrumb{font-size:.82rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:.35rem .7rem;align-items:center;max-width:1550px;margin:0 auto;padding:16px clamp(14px,2vw,34px) 0;overflow-wrap:anywhere}
+.rabbitmq-hero{margin-block:1rem 2.25rem;padding:clamp(1.25rem,3vw,2.35rem);border:1px solid var(--cicd-border);border-radius:1.2rem;background:linear-gradient(135deg,var(--cicd-surface),var(--surface));}
+.eyebrow{color:var(--cicd-accent-strong);font-weight:800;font-size:.82rem;margin:0}
+.rabbitmq-hero h1{font-size:clamp(1.8rem,3.5vw,2.7rem);line-height:1.6;margin:.35rem 0 .65rem;font-weight:900;letter-spacing:-.02em}
+.course-lead{max-width:800px;color:var(--muted);line-height:2.1;margin:0}
+.study-meta,.study-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem 1rem;margin-block:1.2rem;color:var(--muted);font-size:.83rem}
+.study-status,.future-status{padding:.2rem .72rem;border:1px solid var(--cicd-border);border-radius:.65rem;background:var(--cicd-surface);color:var(--cicd-accent-strong);font-weight:800}
+.study-actions{margin-bottom:0}
+.button-link,.study-actions a{display:inline-flex;align-items:center;justify-content:center;padding:.46rem .85rem;min-height:36px;border:1px solid var(--cicd-border);border-radius:.62rem;background:var(--surface);font-weight:700;color:var(--cicd-accent-strong);text-decoration:none}
+.study-actions .button-link{background:var(--cicd-accent);color:#fff;border-color:var(--cicd-accent)}
+.lesson-note,.lesson-warning{padding:1rem 1.2rem;margin:1.4rem 0;border:1px solid var(--cicd-border);border-radius:.85rem;background:var(--cicd-surface);display:block}
+.lesson-warning{border-color:#f5c2b5;background:color-mix(in srgb,var(--surface) 82%,#f59e0b)}
+.lesson-note strong,.lesson-warning strong{display:block;color:var(--cicd-accent-strong);margin-bottom:.1rem}
+.lesson-note p{margin:.1rem 0}
+.lesson-body{background:var(--surface);border:1px solid var(--line);border-radius:1.2rem;padding:clamp(1.25rem,3vw,3.1rem);box-shadow:var(--card-shadow)}
+.lesson-section{scroll-margin-top:7rem;padding-top:2rem;padding-bottom:2.2rem;border-bottom:1px solid var(--line)}
+.lesson-section:first-child{padding-top:.1rem}
+.lesson-section:last-child{border-bottom:none;padding-bottom:0}
+.section-kicker{display:flex;align-items:center;gap:.6rem;color:var(--cicd-accent-strong);font-size:.78rem;font-weight:800;margin:0 0 .2rem}
+.lesson-section h2{font-size:clamp(1.28rem,2.3vw,1.7rem);line-height:1.75;margin:.2rem 0 1.3rem;letter-spacing:-.01em}
+.lesson-section h3{font-size:1.02rem;line-height:1.8;margin:1.65rem 0 .65rem}
+.lesson-section p{margin:.85rem 0;line-height:2.15}
+.lesson-section ul,.lesson-section ol{padding-inline-start:1.6rem}
+.lesson-section li{padding-inline-start:.15rem;margin:.35rem 0}
+.lesson-section li::marker{color:var(--cicd-accent)}
+.lesson-section :not(pre)>code{font: .91em/1.7 Consolas,"Courier New",monospace;direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere;border-radius:.32rem;color:var(--cicd-accent-strong);background:var(--cicd-surface);padding:.08rem .35rem}
+.code-block{min-width:0;max-width:100%;margin:1.3rem 0;border:1px solid #334155;border-radius:.8rem;overflow:hidden;background:var(--code-bg);direction:ltr;}
+.code-label{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;padding:.43rem .85rem;background:#1e293b;color:#cbd5e1;font-size:.72rem;line-height:1.6;direction:rtl}
+.code-label>span:nth-child(2){margin-inline-start:auto;font-family:Consolas,monospace;direction:ltr}
+.copy-code{font-size:.72rem;color:#e2e8f0;background:#334155;border:1px solid #475569;border-radius:.4rem;padding:.25rem .55rem}
+.code-block pre{margin:0;padding:1.05rem 1.3rem;color:var(--code-ink);font: .91rem/1.85 Consolas,"Courier New",monospace;direction:ltr;text-align:left;white-space:pre;max-width:100%;overflow:auto;tab-size:4}
+.code-block pre code{font:inherit;color:inherit;background:transparent}
+.table-wrap{max-width:100%;overflow-x:auto;margin:1.5rem 0;border:1px solid var(--line);border-radius:.85rem}
+.diagnostic-table{width:100%;border-collapse:collapse;min-width:520px;font-size:.87rem;line-height:1.85}
+.diagnostic-table th,.diagnostic-table td{text-align:right;padding:.8rem 1rem;border-bottom:1px solid var(--line);vertical-align:top}
+.diagnostic-table th{background:var(--cicd-surface);font-weight:800}
+.diagnostic-table tr:last-child td{border-bottom:0}
+.diagnostic-table tr:nth-child(even) td{background:color-mix(in srgb,var(--surface) 94%,var(--cicd-surface))}
+.future-section{background:var(--cicd-surface);border:1px dashed var(--cicd-border);border-radius:.85rem;padding:.7rem 1rem;margin:1rem 0}
+.lesson-section details{border:1px solid var(--line);border-radius:.8rem;margin:.7rem 0;background:var(--background);padding:.5rem .95rem}
+.lesson-section details summary{cursor:pointer;font-weight:800;color:var(--cicd-accent-strong);list-style-position:inside}
+.lesson-section details p{margin:.45rem 0}
+.lesson-section blockquote{border-inline-start:4px solid var(--cicd-accent)}
+.study-source{margin-top:2rem;color:var(--muted);font-size:.81rem;line-height:2}
+.footer-actions{margin-top:2rem;display:flex;gap:.65rem;flex-wrap:wrap}
+.footer-actions a{padding:.5rem .9rem;border:1px solid var(--line);border-radius:.7rem}
+.tag-extended{color:#a16207;background:#fef3c7;border-radius:.4rem;padding:.1rem .4rem;font-size:.74rem;font-weight:800}
+[data-theme="dark"] .tag-extended{color:#fde68a;background:#6b4c1a}
+@media(max-width:1040px){.lesson-shell{grid-template-columns:250px minmax(0,1fr);gap:1.1rem}}
+@media(max-width:800px){
+  .course-nav{min-height:60px;gap:.55rem}
+  .course-brand{font-size:.95rem}
+  .back-link{display:none}
+  .course-menu-button{display:block;margin-inline-start:auto;font-size:.79rem;padding:.25rem .5rem}
+  .course-name{font-size:.75rem;padding-inline-start:.6rem}
+  .lesson-shell{display:block;padding:.75rem}
+  .course-sidebar{display:none;position:fixed;top:65px;bottom:0;right:0;left:auto;z-index:50;width:min(86vw,340px);height:calc(100vh - 65px);max-height:none;border-radius:0;box-shadow:0 0 0 200vw rgba(0,0,0,.5)}
+  body.sidebar-open .course-sidebar{display:block}
+  .lesson-content{max-width:none}
+  .rabbitmq-hero{margin-top:.75rem}
+  .lesson-body{padding:1.2rem}
+  .lesson-section{scroll-margin-top:5.8rem}
+  .diagnostic-table{min-width:480px}
+  .code-block pre{font-size:.79rem}
+  .study-actions{gap:.45rem}
+}
+@media print{
+  :root{--background:white;--surface:white;--ink:black;--line:#ccc}
+  .course-header,.course-sidebar,.footer-actions,.study-actions,.copy-code{display:none!important}
+  .lesson-shell{display:block;max-width:none;padding:0}
+  .lesson-content{max-width:none}
+  .lesson-body,.rabbitmq-hero{border:0;box-shadow:none;padding:.5rem}
+  .lesson-section{break-inside:auto}
+  .code-block{break-inside:avoid;print-color-adjust:exact}
+  a{color:inherit}
+}
+
+</style>
+</head>
+<body class="lesson-page rabbitmq-page">
+<a class="skip-link" href="#lesson-content">پرش به محتوای آموزشی</a>
+<header class="course-header"><nav aria-label="ناوبری دوره" class="course-nav">
+<a class="course-brand" href="../../../index.html">آکادمی مهندسی نرم‌افزار</a>
+<span class="course-name">Spring Security · فصل ۱۱</span>
+<a class="back-link" href="../">بازگشت به سرفصل‌های جاوا</a>
+<button aria-controls="course-sidebar" aria-expanded="false" class="course-menu-button" data-course-menu-toggle="" type="button">فهرست مطالب</button>
+<button aria-label="تغییر تم" aria-pressed="false" class="icon-button" id="theme-toggle" title="تغییر حالت نمایش" type="button">
+<svg aria-hidden="true" class="nav-icon theme-icon-moon" viewbox="0 0 24 24"><path d="M20.4 15.2A8.5 8.5 0 0 1 8.8 3.6 8.6 8.6 0 1 0 20.4 15.2Z"></path></svg>
+<svg aria-hidden="true" class="nav-icon theme-icon-sun" viewbox="0 0 24 24"><circle cx="12" cy="12" r="3.7"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+</button>
+</nav></header>
+<nav aria-label="مسیر راهنما" class="breadcrumb"><a href="../../../index.html#courses">دوره‌ها</a><span>/</span><a href="../">آموزش Java</a><span>/</span><span>فصل یازدهم</span></nav>
+<div class="lesson-shell">
+<aside class="course-sidebar" data-current-lesson="java-security" id="course-sidebar">
+<div class="sidebar-heading"><span>یادداشت‌های یادگیری</span><strong>فصل یازدهم Java Backend</strong><span>۱۰ درس · همراه با کد و تمرین</span></div>
+<nav aria-label="فهرست فصل یازدهم Java"><ol><li><a href="#filter-chain"><span>01</span>زنجیره‌ی فیلترهای امنیتی</a></li><li><a href="#authn-authz"><span>02</span>احراز هویت در برابر مجوزدهی</a></li><li><a href="#security-context"><span>03</span>کانتکست امنیتی و شیء هویت</a></li><li><a href="#user-details"><span>04</span>بارگذاری کاربر و هش رمز</a></li><li><a href="#authorization-rules"><span>05</span>قوانین دسترسی و ترتیب آن‌ها</a></li><li><a href="#jwt"><span>06</span>توکن‌های JWT</a></li><li><a href="#method-security"><span>07</span>امنیت در سطح متد</a></li><li><a href="#error-handling"><span>08</span>مدیریت خطاهای ۴۰۱ و ۴۰۳</a></li><li><a href="#cors-csrf"><span>09</span>سیاست‌های مرورگر و جعل درخواست</a></li><li><a href="#oauth2"><span>10</span>پروتکل OAuth2 و سرور منابع</a></li></ol></nav>
+<a class="source-download" href="#oauth2">مرور آخرین درس ←</a>
+</aside>
+<main class="lesson-content" id="lesson-content">
+<article aria-label="آموزش فصل یازدهم Java" id="course-title"><section class="rabbitmq-hero"><p class="eyebrow">آکادمی جاوا · فصل ۱۱ از ۱۵</p><h1>امنیت در اسپرینگ برای توسعه‌دهنده‌ی دات‌نت</h1><p class="course-lead">ده درس کامل از زنجیره‌ی فیلترهای امنیتی تا سرور منابع؛ شامل احراز هویت و مجوزدهی، توکن‌های دسترسی، امنیت در سطح متد، مدیریت خطاهای ۴۰۱ و ۴۰۳، سیاست‌های مرورگر و حمله‌ی جعل درخواست، و امنیت میکروسرویس‌ها؛ همه با مثال‌های پرداخت و مقایسه با دات‌نت.</p><div class="study-meta"><span class="study-status">فصل ۱۱ تکمیل‌شده</span><span>۱۰ درس</span><span>مطالعه آفلاین · تک‌فایلی</span></div><div class="study-actions"><a class="button-link" href="#filter-chain">شروع مطالعه ←</a><a href="#oauth2">رفتن به درس آخر</a></div></section>
+<div class="lesson-body"><section aria-labelledby="title-1" class="lesson-section" id="filter-chain"><p class="section-kicker">درس 01 · فصل یازدهم</p><h2 id="title-1">زنجیره‌ی فیلترها با <code>SecurityFilterChain</code></h2><h3>توضیح مفهوم و مقایسه با دات‌نت</h3><p>هر درخواست قبل از رسیدن به کنترلر از یک زنجیره‌ی فیلتر امنیتی عبور می‌کند. اسپرینگ این زنجیره را با کلاس <code>FilterChainProxy</code> به فیلترهای سرولت وصل می‌کند و ما با تعریف یک <code>@Bean</code> از نوع <code>SecurityFilterChain</code> آن را پیکربندی می‌کنیم.</p>
+<p>در این زنجیره ترتیب فیلترها مهم است. ابتدا فیلترهایی مثل <code>CorsFilter</code> و <code>CsrfFilter</code> اجرا می‌شوند، بعد فیلترهای احراز هویت، و در انتها فیلتر مجوزدهی یعنی <code>AuthorizationFilter</code> تصمیم نهایی را می‌گیرد.</p>
+<p>در دات‌نت معادل تقریبی‌اش خط لوله‌ی میان‌افزارهاست که با <code>UseAuthentication</code> و <code>UseAuthorization</code> ساخته می‌شود. تفاوت مهم این است که در اسپرینگ امنیت یک زنجیره‌ی جداگانه است و می‌توان چند زنجیره با <code>securityMatcher</code> برای مسیرهای مختلف تعریف کرد.</p><h3>مثال عملی</h3><div class="code-block"><div class="code-label"><span>نمونه کد / Java</span><span>JAVA</span><button class="copy-code" type="button">کپی کد</button></div><pre dir="ltr" tabindex="0"><code class="language-java">@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+    @Bean
+    SecurityFilterChain api(HttpSecurity http) throws Exception {
+        http
+            .authorizeHttpRequests(auth -&gt; auth
+                .requestMatchers("/api/health").permitAll()
+                .anyRequest().authenticated())
+            .httpBasic(Customizer.withDefaults());
+        return http.build();
+    }
+}</code></pre></div><div class="code-block"><div class="code-label"><span>نمونه کد / C#</span><span>C#</span><button class="copy-code" type="button">کپی کد</button></div><pre dir="ltr" tabindex="0"><code class="language-csharp">app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();</code></pre></div><details><summary>سؤال مرور درس 01 — نمایش پاسخ</summary><p><strong>سؤال: </strong>اگر فقط وابستگی <code>spring-boot-starter-security</code> را اضافه کنیم و هیچ پیکربندی ننویسیم، چه اتفاقی می‌افتد؟</p><p><strong>پاسخ: </strong>همه‌ی مسیرها به‌طور پیش‌فرض محافظت می‌شوند و یک کاربر پیش‌فرض با رمز تصادفی ساخته می‌شود که رمزش در لاگ چاپ می‌شود. درخواست بدون اعتبارنامه کد ۴۰۱ می‌گیرد.</p></details></section><section aria-labelledby="title-2" class="lesson-section" id="authn-authz"><p class="section-kicker">درس 02 · فصل یازدهم</p><h2 id="title-2">تفاوت احراز هویت و مجوزدهی</h2><h3>توضیح مفهوم و مقایسه با دات‌نت</h3><p>احراز هویت یعنی <code>Authentication</code> به این سؤال جواب می‌دهد که «تو چه کسی هستی؟». مجوزدهی یعنی <code>Authorization</code> به این سؤال جواب می‌دهد که «اجازه‌ی انجام این کار را داری یا نه؟».</p>
+<p>اگر هویت مشخص نشود، پاسخ کد <code>401</code> است. اگر هویت مشخص باشد ولی اجازه نداشته باشد، پاسخ کد <code>403</code> است.</p>
+<p>این مفهوم در دات‌نت دقیقاً همین است. آنجا هم <code>Challenge</code> به ۴۰۱ و <code>Forbid</code> به ۴۰۳ می‌رسد.</p><div class="table-wrap"><table class="diagnostic-table"><thead><tr><th>وضعیت</th><th>کد پاسخ</th><th>معنی</th></tr></thead><tbody><tr><td>بدون توکن یا توکن نامعتبر</td><td><code>401</code></td><td>هویت مشخص نیست</td></tr><tr><td>توکن معتبر ولی نقش کافی نیست</td><td><code>403</code></td><td>هویت مشخص است ولی اجازه ندارد</td></tr></tbody></table></div><h3>مثال عملی</h3><div class="code-block"><div class="code-label"><span>نمونه کد / Java</span><span>JAVA</span><button class="copy-code" type="button">کپی کد</button></div><pre dir="ltr" tabindex="0"><code class="language-java">http.authorizeHttpRequests(auth -&gt; auth
+    .requestMatchers("/api/admin/**").hasRole("ADMIN")
+    .anyRequest().authenticated());</code></pre></div><details><summary>سؤال مرور درس 02 — نمایش پاسخ</summary><p><strong>سؤال: </strong>کاربری با نقش <code>USER</code> و توکن معتبر به مسیر <code>/api/admin/refunds</code> درخواست می‌فرستد. پاسخ چیست؟</p><p><strong>پاسخ: </strong>کد ۴۰۳ برمی‌گردد. هویت کاربر مشخص است، پس مشکل احراز هویت نیست و مشکل در مجوزدهی است.</p></details></section><section aria-labelledby="title-3" class="lesson-section" id="security-context"><p class="section-kicker">درس 03 · فصل یازدهم</p><h2 id="title-3">کانتکست امنیتی و شیء <code>Authentication</code></h2><h3>توضیح مفهوم و مقایسه با دات‌نت</h3><p>بعد از احراز هویت موفق، اسپرینگ یک شیء <code>Authentication</code> می‌سازد و آن را داخل <code>SecurityContext</code> قرار می‌دهد. این کانتکست از طریق <code>SecurityContextHolder</code> در هر جای برنامه در دسترس است.</p>
+<p>شیء هویت سه بخش اصلی دارد: کاربر یعنی <code>principal</code>، اعتبارنامه یعنی <code>credentials</code>، و مجوزها یعنی <code>authorities</code>.</p>
+<p>در حالت پیش‌فرض این کانتکست در <code>ThreadLocal</code> نگه داشته می‌شود، یعنی به رشته‌ی اجرایی همان درخواست وابسته است.</p>
+<p>در دات‌نت معادل تقریبی‌اش <code>HttpContext.User</code> از نوع <code>ClaimsPrincipal</code> است. تفاوتش این است که در دات‌نت کاربر به کانتکست درخواست وصل است، ولی در اسپرینگ به رشته‌ی اجرایی وصل است.</p><h3>مثال عملی</h3><div class="code-block"><div class="code-label"><span>نمونه کد / Java</span><span>JAVA</span><button class="copy-code" type="button">کپی کد</button></div><pre dir="ltr" tabindex="0"><code class="language-java">@GetMapping("/api/me")
+public String me(@AuthenticationPrincipal UserDetails user) {
+    return user.getUsername();
+}
+
+// anywhere in the same thread
+Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+String username = auth.getName();</code></pre></div><details><summary>سؤال مرور درس 03 — نمایش پاسخ</summary><p><strong>سؤال: </strong>اگر داخل یک متد <code>@Async</code> سراغ <code>SecurityContextHolder</code> برویم، به‌طور پیش‌فرض کاربر جاری را پیدا می‌کنیم؟</p><p><strong>پاسخ: </strong>خیر، چون متد در رشته‌ی اجرایی دیگری اجرا می‌شود و کانتکست در حالت پیش‌فرض منتقل نمی‌شود. برای انتقال آن باید از ابزارهایی مثل <code>DelegatingSecurityContextExecutor</code> استفاده کرد.</p></details></section><section aria-labelledby="title-4" class="lesson-section" id="user-details"><p class="section-kicker">درس 04 · فصل یازدهم</p><h2 id="title-4">بارگذاری کاربر با <code>UserDetailsService</code> و هش رمز با <code>PasswordEncoder</code></h2><h3>توضیح مفهوم و مقایسه با دات‌نت</h3><p>اسپرینگ برای پیدا کردن کاربر از رابط <code>UserDetailsService</code> و متد <code>loadUserByUsername</code> استفاده می‌کند. ما این رابط را پیاده‌سازی می‌کنیم تا کاربر را از پایگاه داده بخوانیم.</p>
+<p>برای ذخیره و مقایسه‌ی رمز از <code>PasswordEncoder</code> استفاده می‌کنیم که پیاده‌سازی رایجش <code>BCryptPasswordEncoder</code> است. این الگوریتم برای هر رمز یک نمک تصادفی تولید می‌کند، پس هش یک رمز ثابت هر بار متفاوت است.</p>
+<p>در دات‌نت معادل تقریبی‌اش <code>UserManager</code> و <code>PasswordHasher</code> در سیستم <code>Identity</code> است. تفاوتش این است که اسپرینگ زیرساخت ذخیره‌ی کاربر را به ما تحمیل نمی‌کند و فقط همین رابط را می‌خواهد.</p><h3>مثال عملی</h3><div class="code-block"><div class="code-label"><span>نمونه کد / Java</span><span>JAVA</span><button class="copy-code" type="button">کپی کد</button></div><pre dir="ltr" tabindex="0"><code class="language-java">@Service
+public class DbUserDetailsService implements UserDetailsService {
+    private final UserRepository users;
+
+    public DbUserDetailsService(UserRepository users) { this.users = users; }
+
+    @Override
+    public UserDetails loadUserByUsername(String username) {
+        AppUser u = users.findByUsername(username)
+            .orElseThrow(() -&gt; new UsernameNotFoundException(username));
+        return User.withUsername(u.getUsername())
+            .password(u.getPasswordHash())
+            .roles(u.getRole())
+            .build();
+    }
+}
+
+@Bean
+PasswordEncoder passwordEncoder() {
+    return new BCryptPasswordEncoder();
+}</code></pre></div><details><summary>سؤال مرور درس 04 — نمایش پاسخ</summary><p><strong>سؤال: </strong>چرا برای بررسی رمز از <code>encoder.matches(raw, hash)</code> استفاده می‌کنیم و هش جدید را با <code>equals</code> مقایسه نمی‌کنیم؟</p><p><strong>پاسخ: </strong>چون نمک تصادفی است و هش یک رمز ثابت هر بار متفاوت می‌شود. متد <code>matches</code> نمک را از خود هش ذخیره‌شده می‌خواند و درست مقایسه می‌کند.</p></details></section><section aria-labelledby="title-5" class="lesson-section" id="authorization-rules"><p class="section-kicker">درس 05 · فصل یازدهم</p><h2 id="title-5">قوانین دسترسی و ترتیب آن‌ها</h2><h3>توضیح مفهوم و مقایسه با دات‌نت</h3><p>قوانین دسترسی داخل <code>authorizeHttpRequests</code> تعریف می‌شوند. متد <code>permitAll</code> مسیر را آزاد می‌کند، متد <code>hasRole</code> نقش را بررسی می‌کند و متد <code>hasAuthority</code> مجوز را با نام دقیق بررسی می‌کند.</p>
+<p>تفاوت این دو در پیشوند است. متد <code>hasRole("ADMIN")</code> در واقع دنبال مجوزی به نام <code>ROLE_ADMIN</code> می‌گردد، ولی <code>hasAuthority</code> هیچ پیشوندی اضافه نمی‌کند.</p>
+<p>قوانین به ترتیب بررسی می‌شوند و <strong>اولین قانون منطبق</strong> اعمال می‌شود. پس قوانین خاص‌تر باید بالاتر باشند و <code>anyRequest</code> همیشه آخرین قانون است.</p>
+<p>در دات‌نت معادل تقریبی‌اش ویژگی‌های <code>AllowAnonymous</code> و <code>Authorize</code> با نقش یا سیاست است. تفاوتش این است که در دات‌نت قوانین روی خود کنترلرها نوشته می‌شوند، ولی اینجا در یک نقطه‌ی مرکزی و بر اساس مسیر نوشته می‌شوند.</p><div class="lesson-note"><strong>نکته‌ی کلیدی</strong><p>در قوانین مسیر، اولین قانون منطبق برنده است و بقیه دیگر بررسی نمی‌شوند.</p></div><h3>مثال عملی</h3><div class="code-block"><div class="code-label"><span>نمونه کد / Java</span><span>JAVA</span><button class="copy-code" type="button">کپی کد</button></div><pre dir="ltr" tabindex="0"><code class="language-java">http.authorizeHttpRequests(auth -&gt; auth
+    .requestMatchers("/api/public/**").permitAll()
+    .requestMatchers(HttpMethod.POST, "/api/refunds").hasRole("ADMIN")
+    .requestMatchers("/api/reports/**").hasAuthority("REPORT_READ")
+    .anyRequest().authenticated());</code></pre></div><details><summary>سؤال مرور درس 05 — نمایش پاسخ</summary><p><strong>سؤال: </strong>اگر قانون <code>"/api/admin/**"</code> با <code>authenticated()</code> بالاتر از قانون <code>"/api/admin/reports"</code> با <code>hasRole("ADMIN")</code> نوشته شود، کاربری با نقش <code>USER</code> به گزارش‌ها دسترسی دارد؟</p><p><strong>پاسخ: </strong>بله، چون اولین قانون منطبق همان قانون کلی است و فقط لاگین بودن را می‌خواهد. قانون خاص‌تر باید بالاتر نوشته شود.</p></details></section><section aria-labelledby="title-6" class="lesson-section" id="jwt"><p class="section-kicker">درس 06 · فصل یازدهم</p><h2 id="title-6">احراز هویت با توکن <code>JWT</code></h2><h3>توضیح مفهوم و مقایسه با دات‌نت</h3><p>در این روش کلاینت توکن را در هدر <code>Authorization</code> و به شکل <code>Bearer &lt;token&gt;</code> می‌فرستد. سرور در هر درخواست امضا، تاریخ انقضا و صادرکننده را بررسی می‌کند و نیازی به نشست ندارد.</p>
+<p>دقت کن که امضا با رمزگذاری فرق دارد. محتوای توکن فقط با <code>Base64Url</code> کدگذاری شده و هر کسی می‌تواند آن را بخواند، پس هیچ اطلاعات محرمانه‌ای نباید داخلش باشد. امضا فقط تضمین می‌کند که محتوا دستکاری نشده است.</p>
+<p>معمولاً دو توکن داریم: <code>Access Token</code> با عمر کوتاه برای صدا زدن سرویس‌ها، و <code>Refresh Token</code> با عمر بلندتر فقط برای گرفتن توکن دسترسی جدید.</p>
+<p>در دات‌نت معادل تقریبی‌اش <code>AddJwtBearer</code> است. تفاوتش این است که در این درس خودمان فیلتر را نوشتیم، ولی در درس ۱۰ می‌بینیم که اسپرینگ هم این کار را آماده انجام می‌دهد.</p><h3>مثال عملی</h3><div class="code-block"><div class="code-label"><span>نمونه کد / Java</span><span>JAVA</span><button class="copy-code" type="button">کپی کد</button></div><pre dir="ltr" tabindex="0"><code class="language-java">public class JwtAuthFilter extends OncePerRequestFilter {
+    private final JwtService jwt;
+
+    public JwtAuthFilter(JwtService jwt) { this.jwt = jwt; }
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest req,
+                                    HttpServletResponse res,
+                                    FilterChain chain) throws ServletException, IOException {
+        String header = req.getHeader("Authorization");
+        if (header != null &amp;&amp; header.startsWith("Bearer ")) {
+            String token = header.substring(7);
+            if (jwt.isValid(token)) {
+                Authentication auth = jwt.toAuthentication(token);
+                SecurityContextHolder.getContext().setAuthentication(auth);
+            }
+        }
+        chain.doFilter(req, res);
+    }
+}
+
+// http.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);</code></pre></div><details><summary>سؤال مرور درس 06 — نمایش پاسخ</summary><p><strong>سؤال: </strong>کاربری محتوای توکن را تغییر می‌دهد تا نقشش <code>ADMIN</code> شود و همان توکن را می‌فرستد. پاسخ سرور چیست؟</p><p><strong>پاسخ: </strong>کد ۴۰۱ برمی‌گردد، چون امضای توکن دیگر با محتوا نمی‌خواند و توکن نامعتبر است. پس هویتی ساخته نمی‌شود و مشکل در احراز هویت است.</p></details></section><section aria-labelledby="title-7" class="lesson-section" id="method-security"><p class="section-kicker">درس 07 · فصل یازدهم</p><h2 id="title-7">امنیت در سطح متد با <code>@PreAuthorize</code></h2><h3>توضیح مفهوم و مقایسه با دات‌نت</h3><p>با فعال کردن <code>@EnableMethodSecurity</code> می‌توانیم قوانین دسترسی را مستقیم روی متدها بنویسیم. ویژگی <code>@PreAuthorize</code> یک عبارت به زبان <code>SpEL</code> می‌گیرد و قبل از اجرای متد بررسی می‌کند.</p>
+<p>این عبارت می‌تواند به پارامترهای متد هم دسترسی داشته باشد، مثلاً بررسی کند که شناسه‌ی حساب متعلق به خود کاربر است. این همان مجوزدهی بر اساس منبع است.</p>
+<p>این قابلیت با پروکسی کار می‌کند. پس اگر متدی از داخل همان کلاس صدا زده شود، پروکسی دور زده می‌شود و قانون بررسی نمی‌شود. این مشکل را <code>self-invocation</code> می‌نامند.</p>
+<p>در دات‌نت معادل تقریبی‌اش ویژگی <code>Authorize</code> با سیاست و سرویس <code>IAuthorizationService</code> برای مجوزدهی بر اساس منبع است. تفاوتش این است که در اسپرینگ شرط را مستقیم داخل عبارت روی متد می‌نویسیم.</p><div class="lesson-note"><strong>یادآوری پیشوند</strong><p>عبارت <code>hasRole('ADMIN')</code> اینجا هم دنبال مجوز <code>ROLE_ADMIN</code> می‌گردد.</p></div><h3>مثال عملی</h3><div class="code-block"><div class="code-label"><span>نمونه کد / Java</span><span>JAVA</span><button class="copy-code" type="button">کپی کد</button></div><pre dir="ltr" tabindex="0"><code class="language-java">@Configuration
+@EnableMethodSecurity
+public class MethodSecurityConfig {}
+
+@Service
+public class AccountService {
+
+    @PreAuthorize("hasRole('ADMIN')")
+    public void refund(long paymentId) { /* ... */ }
+
+    @PreAuthorize("#ownerId == authentication.name")
+    public Balance getBalance(String ownerId) { /* ... */ return null; }
+}</code></pre></div><details><summary>سؤال مرور درس 07 — نمایش پاسخ</summary><p><strong>سؤال: </strong>کاربری با نقش <code>USER</code> متد <code>refund</code> را از طریق کنترلر صدا می‌زند. چه اتفاقی می‌افتد؟</p><p><strong>پاسخ: </strong>خطای <code>AccessDeniedException</code> رخ می‌دهد و نتیجه کد ۴۰۳ است، چون کاربر احراز هویت شده ولی نقش لازم را ندارد.</p></details></section><section aria-labelledby="title-8" class="lesson-section" id="error-handling"><p class="section-kicker">درس 08 · فصل یازدهم</p><h2 id="title-8">مدیریت پاسخ‌های ۴۰۱ و ۴۰۳</h2><h3>توضیح مفهوم و مقایسه با دات‌نت</h3><p>فیلتر <code>ExceptionTranslationFilter</code> خطاهای امنیتی را می‌گیرد و به پاسخ مناسب تبدیل می‌کند. اگر خطا مربوط به احراز هویت باشد، کار به <code>AuthenticationEntryPoint</code> سپرده می‌شود و پاسخ ۴۰۱ است. اگر کاربر احراز هویت شده ولی اجازه ندارد، کار به <code>AccessDeniedHandler</code> سپرده می‌شود و پاسخ ۴۰۳ است.</p>
+<p>در پاسخ ۴۰۱ معمولاً هدر <code>WWW-Authenticate</code> هم برگردانده می‌شود تا کلاینت بفهمد چه نوع اعتبارنامه‌ای لازم است. برای بدنه‌ی پاسخ می‌توان از <code>ProblemDetail</code> استفاده کرد.</p>
+<p>در دات‌نت معادل تقریبی‌اش رویدادهای <code>OnChallenge</code> و <code>OnForbidden</code> در <code>JwtBearerEvents</code> است.</p><div class="table-wrap"><table class="diagnostic-table"><thead><tr><th>خطا</th><th>مسئول پاسخ</th><th>کد</th></tr></thead><tbody><tr><td>کاربر ناشناس یا توکن نامعتبر</td><td><code>AuthenticationEntryPoint</code></td><td><code>401</code></td></tr><tr><td>کاربر شناخته‌شده بدون اجازه</td><td><code>AccessDeniedHandler</code></td><td><code>403</code></td></tr></tbody></table></div><div class="lesson-warning"><strong>دام رایج</strong><p>اگر یک <code>@ControllerAdvice</code> همه‌ی خطاها را با <code>@ExceptionHandler(Exception.class)</code> بگیرد، خطای امنیتی متدها هم گرفته می‌شود و به جای ۴۰۳ پاسخ ۵۰۰ برمی‌گردد. پس خطاهای امنیتی را دوباره پرتاب کن یا جداگانه مدیریت کن.</p></div><h3>مثال عملی</h3><div class="code-block"><div class="code-label"><span>نمونه کد / Java</span><span>JAVA</span><button class="copy-code" type="button">کپی کد</button></div><pre dir="ltr" tabindex="0"><code class="language-java">http.exceptionHandling(ex -&gt; ex
+    .authenticationEntryPoint((req, res, e) -&gt; {
+        res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        res.setHeader("WWW-Authenticate", "Bearer");
+        res.setContentType("application/problem+json");
+        res.getWriter().write("{\"title\":\"Unauthorized\",\"status\":401}");
+    })
+    .accessDeniedHandler((req, res, e) -&gt; {
+        res.setStatus(HttpServletResponse.SC_FORBIDDEN);
+        res.setContentType("application/problem+json");
+        res.getWriter().write("{\"title\":\"Forbidden\",\"status\":403}");
+    }));</code></pre></div><div class="code-block"><div class="code-label"><span>نمونه کد / C#</span><span>C#</span><button class="copy-code" type="button">کپی کد</button></div><pre dir="ltr" tabindex="0"><code class="language-csharp">options.Events = new JwtBearerEvents
+{
+    OnChallenge = ctx =&gt; { /* 401 */ return Task.CompletedTask; },
+    OnForbidden = ctx =&gt; { /* 403 */ return Task.CompletedTask; }
+};</code></pre></div><details><summary>سؤال مرور درس 08 — نمایش پاسخ</summary><p><strong>سؤال: </strong>درخواستی بدون هیچ توکنی به یک مسیر محافظت‌شده می‌رسد. کدام بخش پاسخ را می‌سازد و کد آن چیست؟</p><p><strong>پاسخ: </strong>بخش <code>AuthenticationEntryPoint</code> پاسخ را می‌سازد و کد آن ۴۰۱ است، چون کاربر اصلاً احراز هویت نشده است.</p></details></section><section aria-labelledby="title-9" class="lesson-section" id="cors-csrf"><p class="section-kicker">درس 09 · فصل یازدهم</p><h2 id="title-9">سیاست <code>CORS</code> و حمله‌ی <code>CSRF</code></h2><h3>توضیح مفهوم و مقایسه با دات‌نت</h3><h3>سیاست اشتراک منابع بین مبدأها</h3>
+<p>وقتی فرانت روی دامنه‌ی دیگری اجرا می‌شود، مرورگر قبل از درخواست‌های غیرساده یک درخواست پیش‌پرواز با متد <code>OPTIONS</code> می‌فرستد. سرور باید با هدرهای مناسب اجازه دهد، وگرنه مرورگر پاسخ را به کد فرانت تحویل نمی‌دهد.</p>
+<p>در اسپرینگ با <code>http.cors</code> این قابلیت را فعال می‌کنیم و یک <code>CorsConfigurationSource</code> تعریف می‌کنیم. وقتی ارسال کوکی مجاز است، از <code>allowedOriginPatterns</code> با مبدأهای مشخص استفاده کن و هرگز همه‌ی مبدأها را باز نگذار.</p>
+<p>در دات‌نت معادل تقریبی‌اش <code>AddCors</code> و <code>UseCors</code> است.</p>
+<h3>حمله‌ی جعل درخواست بین سایتی</h3>
+<p>در این حمله سایت مهاجم مرورگر خود کاربر را وادار می‌کند درخواستی به سرویس ما بفرستد، و مرورگر هم <strong>به‌طور خودکار</strong> اعتبارنامه‌ی کاربر را ضمیمه می‌کند. مهاجم هیچ‌وقت توکن را نمی‌بیند و لازم ندارد ببیند.</p>
+<p>اگر توکن داخل کوکی باشد، مرورگر آن را خودکار می‌فرستد و سرویس آسیب‌پذیر است. اگر توکن در هدر <code>Authorization</code> باشد، فقط کد خود برنامه آن را اضافه می‌کند و این حمله ممکن نیست.</p>
+<p>سه تصور رایج غلط است. امضای <code>JWT</code> کمکی نمی‌کند چون توکن جعل نمی‌شود. تنظیم <code>HttpOnly</code> فقط جلوی خواندن کوکی را می‌گیرد، نه فرستادنش. حالت <code>STATELESS</code> هم فقط یعنی سرور نشست نمی‌سازد.</p>
+<p>در دات‌نت معادل تقریبی‌اش ویژگی <code>ValidateAntiForgeryToken</code> در احراز هویت با کوکی است. تفاوت اصلی این است که در اسپرینگ این محافظت به‌طور پیش‌فرض روشن است و باید آگاهانه خاموشش کرد.</p><div class="lesson-note"><strong>قاعده‌ی طلایی</strong><p>معیار آسیب‌پذیری نوع توکن نیست. فقط بپرس آیا مرورگر این اعتبارنامه را خودکار ضمیمه می‌کند یا نه.</p></div><div class="table-wrap"><table class="diagnostic-table"><thead><tr><th>محل توکن</th><th>ارسال خودکار توسط مرورگر</th><th>نیاز به محافظت</th></tr></thead><tbody><tr><td>هدر <code>Authorization</code></td><td>خیر</td><td>لازم نیست</td></tr><tr><td>کوکی، حتی با <code>HttpOnly</code></td><td>بله</td><td>لازم است</td></tr></tbody></table></div><h3>مثال عملی</h3><div class="code-block"><div class="code-label"><span>نمونه کد / Java</span><span>JAVA</span><button class="copy-code" type="button">کپی کد</button></div><pre dir="ltr" tabindex="0"><code class="language-java">// Token in Authorization header: CSRF not needed
+http
+    .cors(Customizer.withDefaults())
+    .csrf(csrf -&gt; csrf.disable())
+    .sessionManagement(s -&gt; s.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+
+@Bean
+CorsConfigurationSource corsConfigurationSource() {
+    CorsConfiguration c = new CorsConfiguration();
+    c.setAllowedOriginPatterns(List.of("https://*.mybank.com"));
+    c.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
+    c.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+    c.setAllowCredentials(true);
+    UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+    source.registerCorsConfiguration("/api/**", c);
+    return source;
+}</code></pre></div><div class="code-block"><div class="code-label"><span>نمونه کد / Java</span><span>JAVA</span><button class="copy-code" type="button">کپی کد</button></div><pre dir="ltr" tabindex="0"><code class="language-java">// Token or session in cookie: keep CSRF enabled
+http.csrf(csrf -&gt; csrf
+    .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse()));
+// frontend reads XSRF-TOKEN cookie and sends header X-XSRF-TOKEN</code></pre></div><details><summary>سؤال مرور درس 09 — نمایش پاسخ</summary><p><strong>سؤال: </strong>توکن دسترسی در کوکی با <code>HttpOnly</code> و <code>Secure</code> و <code>SameSite=None</code> ذخیره شده، سرور <code>STATELESS</code> است و محافظت خاموش است. سایت مهاجم فرمی مخفی به <code>POST /api/transfer</code> می‌فرستد. چه می‌شود؟</p><p>گزینه A: امن است، چون کوکی از دسترس کد مهاجم خارج است.</p><p>گزینه B: امن است، چون سرور نشست ندارد.</p><p>گزینه C: آسیب‌پذیر است، چون مرورگر کوکی را خودکار می‌فرستد.</p><p>گزینه D: امن است، چون توکن امضا شده است.</p><p><strong>پاسخ: </strong>گزینه C درست است. مرورگر کوکی را خودکار همراه فرم می‌فرستد و سرور درخواست را معتبر می‌داند.</p></details></section><section aria-labelledby="title-10" class="lesson-section" id="oauth2"><p class="section-kicker">درس 10 · فصل یازدهم</p><h2 id="title-10">پروتکل <code>OAuth2</code> و سرور منابع و امنیت میکروسرویس‌ها</h2><h3>توضیح مفهوم و مقایسه با دات‌نت</h3><p>در معماری میکروسرویس، <strong>صدور توکن</strong> را از <strong>مصرف توکن</strong> جدا می‌کنیم. سه نقش اصلی داریم: سرور احراز هویت یعنی <code>Authorization Server</code> که تنها صادرکننده‌ی توکن است، سرور منابع یعنی <code>Resource Server</code> که همان سرویس‌های ما هستند و فقط توکن را بررسی می‌کنند، و کلاینت یعنی <code>Client</code> که توکن می‌گیرد و درخواست می‌فرستد.</p>
+<p>سرور احراز هویت توکن را با کلید خصوصی امضا می‌کند. سرویس ما کلید عمومی را از آدرس استاندارد <code>JWKS</code> می‌گیرد و امضا را بررسی می‌کند، پس هیچ کلید محرمانه‌ی مشترکی بین سرویس‌ها پخش نمی‌شود.</p>
+<p>اسپرینگ هر مقدار ادعای <code>scope</code> را با پیشوند <code>SCOPE_</code> به مجوز تبدیل می‌کند. برای ارتباط سرویس با سرویس از جریان <code>client_credentials</code> استفاده می‌شود و طبق اصل <code>Zero Trust</code> هر سرویس خودش هم توکن را بررسی می‌کند.</p>
+<p>در دات‌نت معادل تقریبی‌اش <code>AddJwtBearer</code> با تنظیم <code>Authority</code> است که نقشی شبیه <code>issuer-uri</code> دارد. تفاوتش این است که در دات‌نت ادعای محدوده یک ادعای معمولی است و باید با <code>RequireClaim</code> سیاست نوشت، ولی اسپرینگ تبدیل را خودکار و با پیشوند انجام می‌دهد.</p><div class="lesson-warning"><strong>دو پیشوند پنهان</strong><p>وقتی توکن معتبر است ولی دسترسی رد می‌شود، اول نام دقیق مجوز را بررسی کن. پیشوند <code>ROLE_</code> برای نقش‌ها و پیشوند <code>SCOPE_</code> برای محدوده‌هاست.</p></div><h3>مثال عملی</h3><div class="code-block"><div class="code-label"><span>نمونه کد / YAML</span><span>YAML</span><button class="copy-code" type="button">کپی کد</button></div><pre dir="ltr" tabindex="0"><code class="language-yaml">spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://auth.example.com/realms/payments</code></pre></div><div class="code-block"><div class="code-label"><span>نمونه کد / Java</span><span>JAVA</span><button class="copy-code" type="button">کپی کد</button></div><pre dir="ltr" tabindex="0"><code class="language-java">@Bean
+SecurityFilterChain api(HttpSecurity http) throws Exception {
+    http
+        .csrf(csrf -&gt; csrf.disable())
+        .sessionManagement(s -&gt; s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .authorizeHttpRequests(auth -&gt; auth
+            .requestMatchers(HttpMethod.POST, "/api/payments")
+                .hasAuthority("SCOPE_payments.write")
+            .requestMatchers(HttpMethod.GET, "/api/payments/**")
+                .hasAuthority("SCOPE_payments.read")
+            .anyRequest().authenticated())
+        .oauth2ResourceServer(o -&gt; o.jwt(Customizer.withDefaults()));
+    return http.build();
+}</code></pre></div><div class="code-block"><div class="code-label"><span>نمونه کد / C#</span><span>C#</span><button class="copy-code" type="button">کپی کد</button></div><pre dir="ltr" tabindex="0"><code class="language-csharp">builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(o =&gt; o.Authority = "https://auth.example.com/realms/payments");
+
+builder.Services.AddAuthorization(o =&gt;
+    o.AddPolicy("PaymentsWrite", p =&gt; p.RequireClaim("scope", "payments.write")));</code></pre></div><details><summary>سؤال مرور درس 10 — نمایش پاسخ</summary><p><strong>سؤال: </strong>قانون مسیر پرداخت <code>hasAuthority("payments.write")</code> است و توکن معتبر مقدار <code>payments.write</code> را در ادعای محدوده دارد. نتیجه چیست؟</p><p>گزینه A: کد ۲۰۰، چون مقدار دقیقاً یکی است.</p><p>گزینه B: کد ۴۰۱، چون توکن نامعتبر است.</p><p>گزینه C: کد ۴۰۳، چون مجوز ساخته‌شده نام دیگری دارد.</p><p>گزینه D: کد ۵۰۰، چون ادعا پردازش نمی‌شود.</p><p><strong>پاسخ: </strong>گزینه C درست است. مجوز ساخته‌شده <code>SCOPE_payments.write</code> است و با قانون نمی‌خواند، پس خطای <code>AccessDeniedException</code> و کد ۴۰۳ برمی‌گردد. راه اصلاح نوشتن نام کامل در قانون است.</p></details></section></div>
+<footer class="study-source"><p>محتوای کامل فصل یازدهم دوره Java Backend؛ شامل ۱۰ درس، مثال‌های عملی و سؤال‌های مرور.</p>
+<div class="footer-actions"><a href="#course-title">بازگشت به بالای صفحه ↑</a><a href="../">بازگشت به همهٔ فصل‌ها</a></div>
+</footer>
+</article>
+</main>
+</div>
+<script>
+(() => {
+  const root=document.documentElement;
+  const toggle=document.getElementById('theme-toggle');
+  const button=document.querySelector('[data-course-menu-toggle]');
+  const sidebar=document.getElementById('course-sidebar');
+  const navLinks=[...document.querySelectorAll('.course-sidebar a[href^="#"]')];
+  const sections=[...document.querySelectorAll('section.lesson-section[id]')];
+  function theme(value) {
+    root.dataset.theme=value;
+    toggle?.setAttribute('aria-label',value==='dark'?'فعال‌کردن تم روشن':'فعال‌کردن تم تیره');
+    toggle?.setAttribute('aria-pressed', String(value==='dark'));
+    try {localStorage.setItem('dotnet-academy-theme',value)}catch(_){}
+  }
+  toggle?.addEventListener('click',()=>theme(root.dataset.theme==='dark'?'light':'dark'));
+  theme(root.dataset.theme||'light');
+  function closeSidebar(){document.body.classList.remove('sidebar-open');button?.setAttribute('aria-expanded','false')}
+  button?.addEventListener('click',()=>{
+    const isOpen=document.body.classList.toggle('sidebar-open');
+    button.setAttribute('aria-expanded',String(isOpen));
+  });
+  navLinks.forEach(a=>a.addEventListener('click',closeSidebar));
+  document.addEventListener('keydown', e=>{if(e.key==='Escape')closeSidebar()});
+  document.addEventListener('click',e=>{
+    const target=e.target;
+    if(document.body.classList.contains('sidebar-open')&&!sidebar?.contains(target)&&!button?.contains(target)) closeSidebar();
+  });
+  const setActive=id=>navLinks.forEach(a=>a.classList.toggle('is-active',a.getAttribute('href')==='#'+id));
+  if('IntersectionObserver' in window){
+    const observer=new IntersectionObserver(entries=>{
+      const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top);
+      if(visible.length)setActive(visible[0].target.id);
+    },{rootMargin:'-80px 0px -68% 0px',threshold:0});
+    sections.forEach(s=>observer.observe(s));
+  }
+  const start=decodeURIComponent(location.hash.replace(/^#/,''))||sections[0]?.id;
+  if(start)setActive(start);
+  document.querySelectorAll('.copy-code').forEach(btn=>btn.addEventListener('click',async()=>{
+    const code=btn.closest('.code-block')?.querySelector('pre code')?.textContent;
+    if(!code)return;
+    let copied=false;
+    try{await navigator.clipboard.writeText(code);copied=true;}catch(_){
+      try{const field=document.createElement('textarea');field.value=code;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();copied=document.execCommand('copy');field.remove();}catch(e){}
+    }
+    btn.textContent=copied?'کپی شد':'انتخاب کد';
+    if(!copied){const selection=window.getSelection();const range=document.createRange();range.selectNodeContents(btn.closest('.code-block').querySelector('code'));selection.removeAllRanges();selection.addRange(range)}
+    setTimeout(()=>btn.textContent='کپی کد',1500);
+  }));
+})();
+
+</script>
+</body>
+</html>
