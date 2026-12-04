@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Reading انگلیسی سطح B2 درباره اختلال سرویس پرداخت، همراه با واژگان، گرامر و تمرین درک مطلب.">
+  <title>A Lesson from a Payment Outage | Reading سطح B2</title>
+  <script>
+    (() => {
+      document.documentElement.classList.add('js');
+      let storedTheme = null;
+      try { storedTheme = localStorage.getItem('dotnet-academy-theme'); } catch (_) {}
+      const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = storedTheme === 'dark' || storedTheme === 'light'
+        ? storedTheme : systemDark ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../script.js" defer></script>
+  <style>
+    .reading-page { width:min(100% - 2rem,1080px); margin:0 auto; padding:3rem 0 5rem; }
+    .reading-hero { padding:clamp(1.5rem,5vw,3.5rem); border-radius:1.5rem; color:#fff; background:radial-gradient(circle at 15% 15%,rgb(80 215 222 / 22%),transparent 32%),linear-gradient(125deg,#07152d,#0b4560); }
+    .reading-hero .eyebrow { color:#72e1dc; }
+    .reading-hero h1 { max-width:22ch; margin:.3rem 0 1rem; color:#fff; font-size:clamp(2rem,5vw,3.2rem); direction:ltr; text-align:left; }
+    .reading-hero p:not(.eyebrow) { max-width:49rem; color:#d7e7f2; line-height:1.95; }
+    .reading-meta { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1.25rem; }
+    .reading-meta span { padding:.35rem .75rem; border:1px solid rgb(255 255 255 / 24%); border-radius:99px; color:#e5f5fa; font-size:.82rem; }
+    .reading-layout { display:grid; grid-template-columns:minmax(0,1fr) 250px; gap:1.5rem; align-items:start; margin-top:2rem; }
+    .reading-content { min-width:0; }
+    .reading-sidebar { position:sticky; top:6rem; padding:1rem; border:1px solid var(--line); border-radius:1rem; background:var(--surface); }
+    .reading-sidebar h2 { margin:.2rem 0 .8rem; font-size:1rem; }
+    .reading-sidebar a { display:block; padding:.48rem .55rem; border-radius:.5rem; color:var(--muted); text-decoration:none; font-size:.88rem; }
+    .reading-sidebar a:hover,.reading-sidebar a:focus-visible { background:var(--surface-soft); color:var(--brand); }
+    .lesson { margin-bottom:1.25rem; padding:clamp(1.1rem,3vw,1.7rem); border:1px solid var(--line); border-radius:1rem; background:var(--surface); box-shadow:var(--shadow-sm); scroll-margin-top:6rem; }
+    .lesson h2 { margin:.2rem 0 .8rem; font-size:clamp(1.25rem,2.4vw,1.7rem); }
+    .lesson h3 { margin:1.35rem 0 .55rem; font-size:1.08rem; }
+    .lesson p,.lesson li { line-height:1.95; }
+    .lesson-intro { margin-top:0; color:var(--muted); }
+    .reading-text { padding:clamp(1rem,3vw,1.5rem); border-inline-start:4px solid var(--aqua); border-radius:.75rem; background:var(--surface-soft); direction:ltr; text-align:left; font-size:1.05rem; line-height:2.05; }
+    .reading-text p { margin:0 0 1rem; }
+    .reading-text p:last-child { margin-bottom:0; }
+    .word-table { width:100%; border-collapse:collapse; margin:.7rem 0; }
+    .word-table th,.word-table td { padding:.65rem .7rem; border-bottom:1px solid var(--line); text-align:right; vertical-align:top; }
+    .word-table th { color:var(--muted); font-size:.84rem; }
+    .word-table td:first-child { width:43%; direction:ltr; text-align:left; font-weight:750; }
+    .grammar-note,.callout { padding:.9rem 1rem; border-radius:.7rem; background:var(--surface-soft); }
+    .grammar-note { border:1px dashed var(--line); }
+    .grammar-note code { direction:ltr; unicode-bidi:isolate; display:inline-block; color:var(--brand); font-weight:800; }
+    .example { margin:.7rem 0; padding:.8rem 1rem; border-inline-start:3px solid var(--aqua); border-radius:.6rem; background:var(--surface-soft); direction:ltr; text-align:left; line-height:1.9; }
+    .compare-grid { display:grid; grid-template-columns:1fr 1fr; gap:.8rem; }
+    .compare-grid article { padding:1rem; border:1px solid var(--line); border-radius:.75rem; background:var(--surface-soft); }
+    .compare-grid h3 { margin:0 0 .45rem; direction:ltr; text-align:left; color:var(--brand); }
+    .question-list { padding:0; list-style:none; counter-reset:question; }
+    .question-list > li { margin:.8rem 0; padding:1rem; border:1px solid var(--line); border-radius:.75rem; counter-increment:question; }
+    .question-list > li::before { content:counter(question,decimal-leading-zero); display:inline-grid; width:2rem; height:2rem; place-items:center; margin-left:.5rem; border-radius:.55rem; background:var(--surface-soft); color:var(--brand); font-weight:900; direction:ltr; }
+    .question { display:inline; direction:ltr; unicode-bidi:isolate; font-weight:800; }
+    details.answer { margin:.75rem 0 0; padding:.65rem .8rem; border-radius:.6rem; background:var(--surface-soft); }
+    details.answer summary { cursor:pointer; color:var(--brand); font-weight:800; }
+    details.answer p { margin:.6rem 0 0; direction:ltr; text-align:left; }
+    .practice textarea { width:100%; min-height:6rem; padding:.75rem; border:1px solid var(--line); border-radius:.65rem; background:var(--surface); color:var(--ink); font:inherit; resize:vertical; direction:ltr; text-align:left; }
+    .checklist label { display:block; margin:.6rem 0; padding:.55rem .7rem; border-radius:.55rem; background:var(--surface-soft); }
+    .checklist input { width:1.05rem; height:1.05rem; margin-left:.45rem; accent-color:var(--aqua); }
+    .progress-row { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin:1.2rem 0; }
+    .progress-track { height:.55rem; flex:1; overflow:hidden; border-radius:99px; background:var(--surface-soft); }
+    .progress-fill { width:0; height:100%; border-radius:inherit; background:var(--aqua); transition:width .2s ease; }
+    @media(max-width:820px) { .reading-layout { grid-template-columns:1fr; } .reading-sidebar { position:static; } .reading-sidebar nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:560px) { .compare-grid { grid-template-columns:1fr; } .reading-page { width:min(100% - 1rem,1080px); padding-top:1rem; } .word-table th,.word-table td { padding:.55rem .4rem; font-size:.86rem; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="ناوبری اصلی">
+      <a class="brand" href="../index.html">آکادمی مهندسی نرم‌افزار</a>
+      <div class="nav-links"><a href="index.html">مسیرهای انگلیسی</a><a href="../index.html">صفحهٔ اصلی</a></div>
+      <div class="nav-actions">
+        <button id="theme-toggle" class="icon-button" type="button" aria-label="فعال‌کردن تم تیره" title="فعال‌کردن تم تیره" aria-pressed="false">
+          <svg class="nav-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 15.2A8.5 8.5 0 0 1 8.8 3.6 8.6 8.6 0 1 0 20.4 15.2Z"></path></svg>
+          <svg class="nav-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.7"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" class="reading-page">
+    <header class="reading-hero">
+      <p class="eyebrow">B2 Reading · Software Engineering</p>
+      <h1>A Lesson from a Payment Outage</h1>
+      <p>در این درس یک رخداد واقعی‌نما در سرویس پرداخت را می‌خوانی، واژه‌ها و ساختارهای مهم آن را یاد می‌گیری و سپس درک خودت را با سؤال‌های مرحله‌ای می‌سنجی.</p>
+      <div class="reading-meta"><span>سطح B2</span><span>زمان مطالعه: ۲۵ دقیقه</span><span>موضوع: Payment &amp; Incident</span></div>
+    </header>
+
+    <div class="progress-row" aria-label="پیشرفت مطالعه"><strong>پیشرفت درس</strong><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div><span id="progress-label">۰ از ۴ مرحله</span></div>
+
+    <div class="reading-layout">
+      <div class="reading-content">
+        <section class="lesson" id="reading">
+          <p class="eyebrow">Step 01 · Read for Meaning</p>
+          <h2>متن انگلیسی</h2>
+          <p class="lesson-intro">بار اول متن را بدون توقف بخوان و فقط مسئله، علت و راه‌حل را پیدا کن.</p>
+          <article class="reading-text" lang="en">
+            <p>Last Monday, a payment service started responding more slowly than usual. At first, the team thought the database was overloaded. However, after checking the logs, they discovered that an external payment provider was taking much longer to reply.</p>
+            <p>Some customers tried to pay again because they were unsure whether their first payment had gone through. Hamed, a backend engineer on the team, suggested showing customers a clear message while their payments were still being processed. He also proposed checking the status of the original payment before allowing another attempt.</p>
+            <p>The team released the first change that afternoon. Over the next few hours, the support team received fewer calls from customers asking whether they had been charged.</p>
+            <p>After the incident, the engineers reviewed what had happened. They realized that a delayed response was only part of the problem. Customers also needed to know what was happening and whether they should take any action.</p>
+          </article>
+          <div class="callout"><strong>ایدهٔ اصلی:</strong> مشکل فقط کندی Provider نبود؛ نبودن پیام واضح باعث شد مشتری‌ها درباره وضعیت پرداخت سردرگم شوند و دوباره تلاش کنند.</div>
+        </section>
+
+        <section class="lesson" id="vocabulary">
+          <p class="eyebrow">Step 02 · Build Vocabulary</p>
+          <h2>واژه‌ها و عبارت‌ها به ترتیب متن</h2>
+          <p class="lesson-intro">معنی‌ها بر اساس کاربرد همین متن نوشته شده‌اند؛ بنابراین یک ترجمهٔ عمومی و جدا از Context نیستند.</p>
+          <table class="word-table">
+            <thead><tr><th>واژه یا عبارت</th><th>معنی در متن</th></tr></thead>
+            <tbody>
+              <tr><td>a lesson from</td><td>درسی که از یک تجربه می‌گیریم</td></tr>
+              <tr><td>payment outage</td><td>قطعی یا اختلال در سرویس پرداخت</td></tr>
+              <tr><td>respond</td><td>پاسخ دادن</td></tr>
+              <tr><td>more slowly than usual</td><td>کندتر از حد معمول</td></tr>
+              <tr><td>at first</td><td>در ابتدا، اولش</td></tr>
+              <tr><td>overloaded</td><td>تحت فشار بیش از ظرفیت، زیر بار زیاد</td></tr>
+              <tr><td>however</td><td>با این حال، اما</td></tr>
+              <tr><td>check the logs</td><td>Logها را بررسی کردن</td></tr>
+              <tr><td>discover</td><td>پس از بررسی به چیزی پی بردن</td></tr>
+              <tr><td>external payment provider</td><td>ارائه‌دهندهٔ بیرونی خدمات پرداخت</td></tr>
+              <tr><td>take much longer to reply</td><td>برای پاسخ دادن خیلی بیشتر طول کشیدن</td></tr>
+              <tr><td>try to pay again</td><td>دوباره برای پرداخت تلاش کردن</td></tr>
+              <tr><td>be unsure whether …</td><td>مطمئن نبودن از اینکه آیا …</td></tr>
+              <tr><td>go through</td><td>در مورد پرداخت، با موفقیت انجام شدن</td></tr>
+              <tr><td>their first payment had gone through</td><td>پرداخت اولشان با موفقیت انجام شده بود</td></tr>
+              <tr><td>suggest doing something</td><td>پیشنهاد دادن که کاری انجام شود</td></tr>
+              <tr><td>a clear message</td><td>پیامی واضح و قابل‌فهم</td></tr>
+              <tr><td>while</td><td>در حالی که، در مدتی که</td></tr>
+              <tr><td>were still being processed</td><td>هنوز در حال پردازش بودند</td></tr>
+              <tr><td>propose doing something</td><td>پیشنهاد انجام کاری را مطرح کردن</td></tr>
+              <tr><td>check the status of …</td><td>وضعیت چیزی را بررسی کردن</td></tr>
+              <tr><td>the original payment</td><td>پرداخت اولیه، همان پرداخت اول</td></tr>
+              <tr><td>allow another attempt</td><td>اجازه دادن برای یک تلاش دوباره</td></tr>
+              <tr><td>release a change</td><td>یک تغییر نرم‌افزاری را منتشر کردن</td></tr>
+              <tr><td>over the next few hours</td><td>در طول چند ساعت بعد</td></tr>
+              <tr><td>receive fewer calls</td><td>تماس‌های کمتری دریافت کردن</td></tr>
+              <tr><td>support team</td><td>تیم پشتیبانی</td></tr>
+              <tr><td>whether they had been charged</td><td>اینکه آیا پول از حسابشان کسر شده بود</td></tr>
+              <tr><td>incident</td><td>رخدادی که عملکرد سرویس را مختل کرده است</td></tr>
+              <tr><td>review what had happened</td><td>اتفاقی را که افتاده بود بررسی کردن</td></tr>
+              <tr><td>realize</td><td>متوجه شدن، به نتیجه یا درک تازه‌ای رسیدن</td></tr>
+              <tr><td>a delayed response</td><td>پاسخی که با تأخیر می‌رسد</td></tr>
+              <tr><td>only part of the problem</td><td>فقط بخشی از مشکل</td></tr>
+              <tr><td>what was happening</td><td>چه اتفاقی داشت می‌افتاد</td></tr>
+              <tr><td>take action</td><td>اقدامی انجام دادن</td></tr>
+              <tr><td>whether they should take any action</td><td>اینکه آیا لازم بود کاری انجام دهند</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="lesson" id="language">
+          <p class="eyebrow">Step 03 · Notice the Language</p>
+          <h2>نکات واژگانی و گرامری</h2>
+          <h3>تفاوت discover و realize</h3>
+          <div class="compare-grid">
+            <article><h3>discover</h3><p>وقتی با بررسی یا یافتن Evidence به یک Fact پی می‌بریم.</p><div class="example">They discovered that the provider was slow.</div></article>
+            <article><h3>realize</h3><p>وقتی موضوعی را درک می‌کنیم یا به یک نتیجهٔ ذهنی می‌رسیم.</p><div class="example">They realized that communication was part of the problem.</div></article>
+          </div>
+          <h3>Past Perfect برای اتفاق زودتر</h3>
+          <div class="grammar-note"><p><code>had + past participle</code> نشان می‌دهد یک اتفاق پیش از اتفاق دیگری در گذشته رخ داده است.</p><div class="example">Customers were unsure whether their payment <strong>had gone through</strong>.</div><p>ابتدا پرداخت انجام شده یا نشده بود؛ بعد مشتری‌ها دربارهٔ نتیجه مطمئن نبودند.</p></div>
+          <h3>Passive Continuous برای فرایند در حال انجام</h3>
+          <div class="grammar-note"><p><code>was/were + being + past participle</code></p><div class="example">The payments were still being processed.</div><p>تمرکز جمله روی پرداخت‌هایی است که آن لحظه در حال پردازش بودند، نه روی انجام‌دهندهٔ پردازش.</p></div>
+          <h3>Suggest و propose با فعل ing</h3>
+          <div class="grammar-note"><div class="example">He suggested showing a clear message.<br>He proposed checking the original payment.</div><p>بعد از <code>suggest</code> و <code>propose</code> می‌توان برای بیان کار پیشنهادی از شکل <code>verb + ing</code> استفاده کرد.</p></div>
+        </section>
+
+        <section class="lesson" id="questions">
+          <p class="eyebrow">Step 04 · Check Your Understanding</p>
+          <h2>سؤال‌های درک مطلب</h2>
+          <p class="lesson-intro">اول با یک یا دو جملهٔ انگلیسی و با کلمات خودت پاسخ بده؛ سپس پاسخ نمونه را باز کن.</p>
+          <ol class="question-list">
+            <li><p class="question">Why did some customers try to pay again?</p><details class="answer"><summary>پاسخ نمونه</summary><p>They tried to pay again because they were unsure whether their first payment had gone through.</p></details></li>
+            <li><p class="question">What did the team initially think was causing the slowdown?</p><details class="answer"><summary>پاسخ نمونه</summary><p>At first, the team thought that the database was overloaded.</p></details></li>
+            <li><p class="question">What was the actual cause of the slow response?</p><details class="answer"><summary>پاسخ نمونه</summary><p>An external payment provider was taking much longer than usual to reply.</p></details></li>
+            <li><p class="question">What two changes did Hamed suggest?</p><details class="answer"><summary>پاسخ نمونه</summary><p>He suggested showing a clear processing message and checking the original payment before allowing another attempt.</p></details></li>
+            <li><p class="question">How did the first change affect the support team?</p><details class="answer"><summary>پاسخ نمونه</summary><p>The support team received fewer calls from customers who were worried about being charged.</p></details></li>
+            <li><p class="question">What broader lesson did the engineers learn?</p><details class="answer"><summary>پاسخ نمونه</summary><p>They learned that clear communication with customers was as important as fixing the delayed response.</p></details></li>
+          </ol>
+          <div class="practice"><label for="own-answer"><strong>پاسخ خودت به سؤال اول</strong></label><textarea id="own-answer" placeholder="Some customers tried to pay again because..."></textarea></div>
+        </section>
+
+        <section class="lesson checklist" id="review">
+          <p class="eyebrow">Review</p><h2>چک‌لیست پایان درس</h2>
+          <label><input type="checkbox" data-complete="reading"> متن را بدون دیکشنری خواندم و ایدهٔ اصلی را فهمیدم.</label>
+          <label><input type="checkbox" data-complete="vocabulary"> واژه‌ها و عبارت‌های مهم را مرور کردم.</label>
+          <label><input type="checkbox" data-complete="language"> تفاوت discover و realize و نکات گرامری را فهمیدم.</label>
+          <label><input type="checkbox" data-complete="questions"> پیش از دیدن پاسخ نمونه، به سؤال‌ها جواب دادم.</label>
+        </section>
+      </div>
+
+      <aside class="reading-sidebar"><h2>فهرست درس</h2><nav aria-label="فهرست Reading سطح B2"><a href="#reading">۱. متن انگلیسی</a><a href="#vocabulary">۲. واژه‌ها و عبارت‌ها</a><a href="#language">۳. نکات زبانی</a><a href="#questions">۴. سؤال‌های درک مطلب</a><a href="#review">مرور و پیشرفت</a><a href="index.html">← همهٔ مسیرها</a></nav></aside>
+    </div>
+  </main>
+
+  <footer class="site-footer"><p><strong>آکادمی مهندسی نرم‌افزار</strong>؛ آموزش حرفه‌ای برای ساختن نرم‌افزارهای بهتر.</p><nav aria-label="پیوندهای پایانی"><a href="index.html">مسیرهای انگلیسی</a><a href="../index.html">صفحهٔ اصلی</a></nav><p>© ۱۴۰۵ آکادمی مهندسی نرم‌افزار</p></footer>
+
+  <script>
+    (() => {
+      const checks = [...document.querySelectorAll('[data-complete]')];
+      const fill = document.getElementById('progress-fill');
+      const label = document.getElementById('progress-label');
+      const key = 'dotnet-academy-payment-outage-b2-progress';
+      let saved = [];
+      try { saved = JSON.parse(localStorage.getItem(key) || '[]'); } catch (_) {}
+      checks.forEach((item) => {
+        item.checked = saved.includes(item.dataset.complete);
+        item.addEventListener('change', () => {
+          const completed = checks.filter((check) => check.checked).map((check) => check.dataset.complete);
+          try { localStorage.setItem(key, JSON.stringify(completed)); } catch (_) {}
+          render();
+        });
+      });
+      function render() {
+        const count = checks.filter((item) => item.checked).length;
+        fill.style.width = (count / checks.length * 100) + '%';
+        label.textContent = count + ' از ' + checks.length + ' مرحله';
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>
