@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="مسیرهای یادگیری ساخت AI Agent و استفاده از هوش مصنوعی در طراحی نرم‌افزار.">
+  <title>هوش مصنوعی در مهندسی نرم‌افزار | آکادمی مهندسی نرم‌افزار</title>
+  <script>
+    (() => {
+      document.documentElement.classList.add('js');
+      let storedTheme = null;
+      let storedHomeTheme = null;
+      try {
+        storedTheme = localStorage.getItem('dotnet-academy-theme');
+        storedHomeTheme = localStorage.getItem('dotnet-academy-home-theme');
+      } catch (_) {}
+      const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = storedTheme === 'dark' || storedTheme === 'light'
+        ? storedTheme
+        : systemDark ? 'dark' : 'light';
+      document.documentElement.dataset.homeTheme = storedHomeTheme === 'classic' ? 'classic' : 'modern';
+    })();
+  </script>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../home-theme.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
+  <header class="site-header" data-sticky-header>
+    <nav class="site-nav" aria-label="ناوبری اصلی">
+      <a class="brand" href="../index.html">آکادمی مهندسی نرم‌افزار</a>
+      <a class="button-link" href="../index.html#courses">مسیرهای یادگیری</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section aria-labelledby="group-title">
+      <div class="section-heading">
+        <h1 id="group-title">هوش مصنوعی در مهندسی نرم‌افزار</h1>
+        <p>مسیرهای یادگیری ساخت AI Agent و استفاده از هوش مصنوعی در طراحی نرم‌افزار.</p>
+      </div>
+      <div class="course-grid">
+        <article class="course-card">
+          <div class="course-art" aria-hidden="true">AI·AG</div>
+          <p class="status status-soon">به‌زودی</p>
+          <h2><bdi>AI Agent</bdi></h2>
+          <p>مسیر جامع ساخت <bdi>AI Agent</bdi> حرفه‌ای با <bdi>C#</bdi> و <bdi>.NET</bdi>؛ از مبانی <bdi>LLM</bdi> تا استقرار در <bdi>Production</bdi>.</p>
+          <ul>
+            <li>۶ بخش، ۲۱ فصل و ۳۷۶ درس و پروژه</li>
+            <li><bdi>Tool Calling</bdi>، <bdi>Memory</bdi>، <bdi>RAG</bdi>، <bdi>MCP</bdi> و <bdi>Multi-Agent</bdi></li>
+            <li><bdi>Security</bdi>، <bdi>Evals</bdi>، <bdi>Observability</bdi> و معماری <bdi>Production</bdi></li>
+          </ul>
+          <a class="button-link" href="../courses/ai-agent/">مشاهدهٔ سرفصل‌ها</a>
+        </article>
+
+        <article class="course-card">
+          <div class="course-art" aria-hidden="true">AI·SA</div>
+          <p class="status status-soon">به‌زودی</p>
+          <h2><bdi>AI-Driven Software Architecture</bdi></h2>
+          <p>طراحی و تکامل معماری نرم‌افزار با کمک هوش مصنوعی، بدون واگذاری قضاوت و مسئولیت‌های معماری.</p>
+          <ul>
+            <li>تحلیل نیازمندی‌ها، محدودیت‌ها و <bdi>Quality Attribute</bdi>ها با کمک <bdi>AI</bdi></li>
+            <li>طراحی، ارزیابی و مستندسازی تصمیم‌های معماری</li>
+            <li>سطح: ارشد، رهبر فنی و معمار نرم‌افزار</li>
+          </ul>
+          <a class="button-link" href="../courses/ai-driven-software-architecture/">مشاهدهٔ سرفصل‌ها</a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© آکادمی مهندسی نرم‌افزار</p>
+    <a href="../index.html">صفحهٔ اصلی</a>
+  </footer>
+</body>
+</html>

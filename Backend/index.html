@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="برای توسعهٔ سمت سرور، مسیر .NET یا Java را انتخاب کنید.">
+  <title>بک‌اند | آکادمی مهندسی نرم‌افزار</title>
+  <script>
+    (() => {
+      document.documentElement.classList.add('js');
+      let storedTheme = null;
+      let storedHomeTheme = null;
+      try {
+        storedTheme = localStorage.getItem('dotnet-academy-theme');
+        storedHomeTheme = localStorage.getItem('dotnet-academy-home-theme');
+      } catch (_) {}
+      const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = storedTheme === 'dark' || storedTheme === 'light'
+        ? storedTheme
+        : systemDark ? 'dark' : 'light';
+      document.documentElement.dataset.homeTheme = storedHomeTheme === 'classic' ? 'classic' : 'modern';
+    })();
+  </script>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../home-theme.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
+  <header class="site-header" data-sticky-header>
+    <nav class="site-nav" aria-label="ناوبری اصلی">
+      <a class="brand" href="../index.html">آکادمی مهندسی نرم‌افزار</a>
+      <a class="button-link" href="../index.html#courses">مسیرهای یادگیری</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section aria-labelledby="group-title">
+      <div class="section-heading">
+        <h1 id="group-title">بک‌اند</h1>
+        <p>برای توسعهٔ سمت سرور، مسیر .NET یا Java را انتخاب کنید.</p>
+      </div>
+      <div class="course-grid">
+        <article class="course-card course-card--dotnet-path">
+          <div class="course-art" aria-hidden="true">.NET</div>
+          <h2>توسعهٔ بک‌اند با <bdi>.NET</bdi></h2>
+          <p>از مبانی C# و برنامه‌نویسی شیءگرا تا ASP.NET Core، پایگاه داده و آزمون‌نویسی.</p>
+          <a class="button-link" href="dotnet/">مشاهدهٔ مسیر .NET</a>
+        </article>
+
+        <article class="course-card course-card--java">
+          <div class="course-art" aria-hidden="true">Java</div>
+          <p class="status">سرفصل‌ها آماده</p>
+          <h2><a href="java/">آموزش <bdi>Java Backend</bdi></a></h2>
+          <p>مسیر جامع توسعهٔ <bdi>Backend</bdi> با <bdi>Java</bdi>؛ از مبانی زبان و <bdi>JVM</bdi> تا <bdi>Spring Boot</bdi>، میکروسرویس و پروژهٔ پرداخت.</p>
+          <ul>
+            <li>۱۵ فصل و ۱۴۹ ریزدرس</li>
+            <li><bdi>Java</bdi>، <bdi>Spring Boot</bdi>، <bdi>Hibernate</bdi> و <bdi>Spring Security</bdi></li>
+            <li><bdi>Microservices</bdi>، <bdi>Messaging</bdi>، استقرار و پروژهٔ واقعی</li>
+            <li>زمان پیشنهادی: ۸ تا ۱۲ هفته</li>
+          </ul>
+          <a class="button-link" href="java/">مشاهدهٔ سرفصل‌ها</a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© آکادمی مهندسی نرم‌افزار</p>
+    <a href="../index.html">صفحهٔ اصلی</a>
+  </footer>
+</body>
+</html>

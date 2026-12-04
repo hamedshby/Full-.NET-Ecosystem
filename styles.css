@@ -320,7 +320,8 @@ h1 { max-width: 13ch; margin: 0; font-size: clamp(2.35rem, 6vw, 5rem); letter-sp
 .status { align-self: flex-start; margin: 0; padding: 0.15rem 0.6rem; border-radius: 99rem; background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--brand); font-size: 0.76rem; font-weight: 900; }
 .status-soon { background: color-mix(in srgb, var(--gold) 16%, transparent); color: var(--gold); }
 .status-free { background: color-mix(in srgb, var(--free) 14%, transparent); color: var(--free); }
-.course-card h3 { margin: 0.85rem 0 0; font-size: 1.16rem; }
+.course-card h2, .course-card h3 { margin: 0.85rem 0 0; font-size: 1.16rem; }
+.course-group + .course-group { margin-top: 3rem; }
 .course-card > p:not(.status) { margin: 0.6rem 0; color: var(--muted); font-size: 0.92rem; }
 .course-card ul { margin: 0.45rem 0 1.35rem; padding: 0 1.1rem 0 0; color: var(--muted); font-size: 0.84rem; }
 .course-card li + li { margin-top: 0.35rem; }

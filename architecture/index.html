@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="از اصول طراحی سیستم تا تجزیهٔ برنامه به سرویس‌های مستقل و ارتباط میان آن‌ها.">
+  <title>معماری و طراحی سیستم | آکادمی مهندسی نرم‌افزار</title>
+  <script>
+    (() => {
+      document.documentElement.classList.add('js');
+      let storedTheme = null;
+      let storedHomeTheme = null;
+      try {
+        storedTheme = localStorage.getItem('dotnet-academy-theme');
+        storedHomeTheme = localStorage.getItem('dotnet-academy-home-theme');
+      } catch (_) {}
+      const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = storedTheme === 'dark' || storedTheme === 'light'
+        ? storedTheme
+        : systemDark ? 'dark' : 'light';
+      document.documentElement.dataset.homeTheme = storedHomeTheme === 'classic' ? 'classic' : 'modern';
+    })();
+  </script>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../home-theme.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
+  <header class="site-header" data-sticky-header>
+    <nav class="site-nav" aria-label="ناوبری اصلی">
+      <a class="brand" href="../index.html">آکادمی مهندسی نرم‌افزار</a>
+      <a class="button-link" href="../index.html#courses">مسیرهای یادگیری</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section aria-labelledby="group-title">
+      <div class="section-heading">
+        <h1 id="group-title">معماری و طراحی سیستم</h1>
+        <p>از اصول طراحی سیستم تا تجزیهٔ برنامه به سرویس‌های مستقل و ارتباط میان آن‌ها.</p>
+      </div>
+      <div class="course-grid">
+        <article class="course-card">
+          <div class="course-art" aria-hidden="true">SYS</div>
+          <p class="status">سرفصل‌ها آماده</p>
+          <h2>راهنمای طراحی سیستم</h2>
+          <p>از مبانی مقیاس‌پذیری تا طراحی گام‌به‌گام سیستم‌های واقعی، برای تصمیم‌گیری معماری آماده شوید.</p>
+          <ul>
+            <li>۱۰ فصل و ۶۶ موضوع و تمرین</li>
+            <li>پایگاه‌داده، Cache، Messaging و سیستم‌های توزیع‌شده</li>
+            <li>سطح: متوسط تا ارشد</li>
+          </ul>
+          <a class="button-link" href="../courses/system-design/">مشاهدهٔ سرفصل‌ها</a>
+        </article>
+
+        <article class="course-card course-card--microservices">
+          <div class="course-art" aria-hidden="true">MS</div>
+          <p class="status">در دسترس</p>
+          <h2>راهنمای جامع <bdi>Microservices</bdi></h2>
+          <p>مسیر مرحله‌به‌مرحلهٔ یادگیری <bdi>Microservices</bdi>، از شناخت مسئله تا طراحی و اجرای سرویس‌های مستقل در دنیای واقعی.</p>
+          <ul>
+            <li>مبانی، مرزبندی سرویس‌ها و الگوهای معماری</li>
+            <li>ارتباط سرویس‌ها، مدیریت داده و تاب‌آوری</li>
+            <li>امنیت، استقرار، پایش و عیب‌یابی</li>
+            <li>سطح: مقدماتی تا پیشرفته</li>
+          </ul>
+          <a class="button-link" href="../courses/microservices/lessons/ch1-1.html">شروع مطالعه</a>
+        </article>
+
+        <article class="course-card course-card--rabbitmq">
+          <div class="course-art" aria-hidden="true">MQ</div>
+          <p class="status">در حال تکمیل</p>
+          <h2>یادگیری <bdi>RabbitMQ</bdi></h2>
+          <p>یادداشت‌های یادگیری <bdi>RabbitMQ</bdi> با <bdi>.NET</bdi>؛ مطالب خوانده‌شده تا اینجا، همراه با مثال و کد.</p>
+          <ul>
+            <li>مفاهیم پایه، <bdi>Producer</bdi> و <bdi>Consumer</bdi></li>
+            <li><bdi>Direct</bdi> و <bdi>Fanout Exchange</bdi>، <bdi>Publisher Confirms</bdi>، <bdi>Inbox</bdi> و مقدمات <bdi>Retry</bdi></li>
+            <li>بر اساس جزوه‌های <bdi>RabbitMQ_01</bdi>، <bdi>RabbitMQ_02</bdi> و <bdi>RabbitMQ_03</bdi> · تکمیل تدریجی مطالب</li>
+          </ul>
+          <a class="button-link" href="../courses/rabbitmq/">شروع مطالعه</a>
+        </article>
+
+        <article class="course-card course-card--rabbitmq-complete">
+          <div class="course-art" aria-hidden="true">RabbitMQ</div>
+          <p class="status">در دسترس</p>
+          <h2>آموزش <bdi>RabbitMQ</bdi></h2>
+          <p>یادگیری پیام‌رسانی از مفاهیم پایه تا طراحی سیستم پرداخت، همراه با کدهای <bdi>C#</bdi> و پرسش‌های مصاحبه.</p>
+          <ul>
+            <li>۳۰ درس از انواع <bdi>Exchange</bdi> تا طراحی سیستم و مرور مصاحبه</li>
+            <li><bdi>Publisher Confirm</bdi>، <bdi>Consumer Ack</bdi>، <bdi>Retry</bdi> و <bdi>Dead Letter Queue</bdi></li>
+            <li><bdi>Idempotency</bdi>، <bdi>Outbox</bdi>، <bdi>Scaling</bdi> و <bdi>Monitoring</bdi></li>
+          </ul>
+          <a class="button-link" href="../courses/rabbitmq-complete/">شروع مطالعه</a>
+        </article>
+      </div>
+      <p>برای کاربرد هوش مصنوعی در تصمیم‌های معماری، <a href="../ai/">دوره‌های هوش مصنوعی</a> را ببینید.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© آکادمی مهندسی نرم‌افزار</p>
+    <a href="../index.html">صفحهٔ اصلی</a>
+  </footer>
+</body>
+</html>

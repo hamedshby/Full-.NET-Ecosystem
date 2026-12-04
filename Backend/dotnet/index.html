@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="از مبانی C# شروع کنید و مهارت‌های ساخت API، کار با داده و آزمون‌نویسی را توسعه دهید.">
+  <title>مسیر بک‌اند با .NET | آکادمی مهندسی نرم‌افزار</title>
+  <script>
+    (() => {
+      document.documentElement.classList.add('js');
+      let storedTheme = null;
+      let storedHomeTheme = null;
+      try {
+        storedTheme = localStorage.getItem('dotnet-academy-theme');
+        storedHomeTheme = localStorage.getItem('dotnet-academy-home-theme');
+      } catch (_) {}
+      const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = storedTheme === 'dark' || storedTheme === 'light'
+        ? storedTheme
+        : systemDark ? 'dark' : 'light';
+      document.documentElement.dataset.homeTheme = storedHomeTheme === 'classic' ? 'classic' : 'modern';
+    })();
+  </script>
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../home-theme.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
+  <header class="site-header" data-sticky-header>
+    <nav class="site-nav" aria-label="ناوبری اصلی">
+      <a class="brand" href="../../index.html">آکادمی مهندسی نرم‌افزار</a>
+      <a class="button-link" href="../">مسیرهای بک‌اند</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section aria-labelledby="group-title">
+      <div class="section-heading">
+        <h1 id="group-title">مسیر بک‌اند با .NET</h1>
+        <p>از مبانی C# شروع کنید و مهارت‌های ساخت API، کار با داده و آزمون‌نویسی را توسعه دهید.</p>
+      </div>
+      <section class="course-group" aria-labelledby="dotnet-foundations">
+        <div class="section-heading">
+          <h2 id="dotnet-foundations">مبانی زبان و مسیر حرفه‌ای</h2>
+        </div>
+        <div class="course-grid">
+          <article class="course-card course-card--dotnet-path">
+            <div class="course-art" aria-hidden="true">.NET</div>
+            <p class="status">در دسترس</p>
+            <h3>مسیر حرفه‌ای <bdi>.NET</bdi></h3>
+            <p>یک مسیر یادگیری مرحله‌به‌مرحله برای ساختن پایه‌های محکم و رسیدن به مهارت‌های حرفه‌ای توسعه با <bdi>.NET</bdi>.</p>
+            <ul>
+              <li>شروع مسیر با مبانی <bdi>OOP</bdi></li>
+              <li>یادگیری مفهومی همراه با مثال و تمرین عملی</li>
+              <li>تکمیل تدریجی سرفصل‌ها از مبانی تا سطح حرفه‌ای</li>
+            </ul>
+            <a class="button-link" href="../../courses/dotnet-path/oop/whatisoop.html">شروع مطالعه</a>
+          </article>
+
+          <article class="course-card course-card--deferred-execution">
+            <div class="course-art" aria-hidden="true">LINQ</div>
+            <p class="status">در دسترس</p>
+            <h3>آموزش <bdi>Deferred Execution</bdi> در <bdi>.NET</bdi></h3>
+            <p>شناخت زمان اجرای Queryها، پیمایش داده‌ها و جلوگیری از اجرای تکراری، همراه با مثال و کد.</p>
+            <ul>
+              <li>۳۰ درس دربارهٔ <bdi>LINQ</bdi> و <bdi>EF Core</bdi></li>
+              <li><bdi>IEnumerable</bdi>، <bdi>IQueryable</bdi>، <bdi>yield return</bdi> و <bdi>IAsyncEnumerable</bdi></li>
+              <li><bdi>Pagination</bdi>، اشتباهات رایج و مرور پرسش‌های مصاحبه</li>
+            </ul>
+            <a class="button-link" href="../../courses/deferred-execution/">شروع مطالعه</a>
+          </article>
+
+          <article class="course-card course-card--gc-idisposable-using">
+            <div class="course-art" aria-hidden="true">GC</div>
+            <p class="status">در دسترس</p>
+            <h3>مدیریت حافظه و منابع در <bdi>.NET</bdi></h3>
+            <p>آموزش <bdi>Garbage Collector</bdi>، <bdi>IDisposable</bdi> و <bdi>using</bdi>، همراه با مثال‌های <bdi>C#</bdi>، تمرین و پرسش‌های مصاحبه.</p>
+            <ul>
+              <li>۱۲ درس دربارهٔ حافظه و آزادسازی منابع</li>
+              <li><bdi>Dispose Pattern</bdi>، <bdi>Finalizer</bdi> و <bdi>await using</bdi></li>
+              <li>تشخیص <bdi>Memory Leak</bdi>، نسل‌های حافظه و کارایی <bdi>GC</bdi></li>
+            </ul>
+            <a class="button-link" href="../../courses/gc-idisposable-using/">شروع مطالعه</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="course-group" aria-labelledby="dotnet-api">
+        <div class="section-heading">
+          <h2 id="dotnet-api">توسعهٔ برنامه و API</h2>
+        </div>
+        <div class="course-grid">
+          <article class="course-card course-card--middleware-pipeline">
+            <div class="course-art" aria-hidden="true">HTTP</div>
+            <p class="status">در دسترس</p>
+            <h3>آموزش <bdi>Middleware Pipeline</bdi> در <bdi>ASP.NET Core</bdi></h3>
+            <p>شناخت مسیر پردازش درخواست و پاسخ، ترتیب Middlewareها و ساخت Middleware اختصاصی، همراه با مثال‌های <bdi>C#</bdi> و تمرین.</p>
+            <ul>
+              <li>۱۲ درس از مبانی تا سناریوهای مصاحبه</li>
+              <li><bdi>Short-Circuit</bdi>، <bdi>Use</bdi>، <bdi>Run</bdi> و <bdi>Map</bdi></li>
+              <li><bdi>Exception Handling</bdi>، <bdi>Dependency Injection</bdi> و ترتیب <bdi>Authentication</bdi> و <bdi>Authorization</bdi></li>
+            </ul>
+            <a class="button-link" href="../../courses/middleware-pipeline/">شروع مطالعه</a>
+          </article>
+
+          <article class="course-card course-card--background-job">
+            <div class="course-art" aria-hidden="true">Background Job</div>
+            <p class="status">در دسترس</p>
+            <h3>آموزش <bdi>Background Job</bdi> در <bdi>ASP.NET Core</bdi></h3>
+            <p>اجرای کارها در پس‌زمینه با مثال سیستم پرداخت، کدهای <bdi>C#</bdi>، تمرین و پرسش‌های مصاحبه.</p>
+            <ul>
+              <li>۱۲ درس از مبانی تا طراحی <bdi>Production</bdi></li>
+              <li><bdi>BackgroundService</bdi>، <bdi>PeriodicTimer</bdi> و صف با <bdi>Channel</bdi></li>
+              <li><bdi>Retry</bdi>، <bdi>Hangfire</bdi>، <bdi>Quartz.NET</bdi> و <bdi>Idempotency</bdi></li>
+            </ul>
+            <a class="button-link" href="../../courses/background-job/">شروع مطالعه</a>
+          </article>
+
+          <article class="course-card course-card--authentication-authorization-jwt">
+            <div class="course-art" aria-hidden="true">JWT</div>
+            <p class="status">در دسترس</p>
+            <h3>آموزش <bdi>Authentication</bdi>، <bdi>Authorization</bdi> و <bdi>JWT</bdi></h3>
+            <p>شناخت فرآیند ورود و کنترل دسترسی در <bdi>ASP.NET Core</bdi>، همراه با مثال‌های <bdi>C#</bdi>، تمرین و پرسش‌های مصاحبه.</p>
+            <ul>
+              <li>۱۷ درس از مبانی تا سناریوی عملی سیستم پرداخت</li>
+              <li>ساخت و اعتبارسنجی <bdi>JWT</bdi>، <bdi>Roles</bdi>، <bdi>Claims</bdi> و <bdi>Policy-Based Authorization</bdi></li>
+              <li><bdi>Refresh Token Rotation</bdi>، امنیت و <bdi>Microservices</bdi></li>
+            </ul>
+            <a class="button-link" href="../../courses/authentication-authorization-jwt/">شروع مطالعه</a>
+          </article>
+
+          <article class="course-card course-card--rest-http-api-versioning">
+            <div class="course-art" aria-hidden="true">REST / HTTP</div>
+            <p class="status">در دسترس</p>
+            <h3>آموزش <bdi>REST</bdi>، <bdi>HTTP</bdi> و <bdi>API Versioning</bdi></h3>
+            <p>شناخت اصول طراحی API، رفتار متدهای <bdi>HTTP</bdi> و مدیریت نسخه‌ها، همراه با مثال‌های <bdi>C#</bdi> و پرسش‌های مرور.</p>
+            <ul>
+              <li>۱۲ درس <bdi>REST</bdi> و <bdi>HTTP</bdi> و ۳ بخش <bdi>API Versioning</bdi></li>
+              <li><bdi>Idempotency</bdi>، متدهای <bdi>Safe</bdi>، <bdi>Status Code</bdi> و <bdi>Retry</bdi></li>
+              <li><bdi>Breaking Change</bdi> و پیاده‌سازی <bdi>URL Versioning</bdi></li>
+            </ul>
+            <a class="button-link" href="../../courses/rest-http-api-versioning/">شروع مطالعه</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="course-group" aria-labelledby="dotnet-data-testing">
+        <div class="section-heading">
+          <h2 id="dotnet-data-testing">داده و آزمون‌نویسی</h2>
+        </div>
+        <div class="course-grid">
+          <article class="course-card course-card--efcore-dapper">
+            <div class="course-art" aria-hidden="true">EF Core / Dapper</div>
+            <p class="status">در دسترس</p>
+            <h3><bdi>EF Core</bdi> و <bdi>Dapper</bdi></h3>
+            <ul>
+              <li>مشکل <bdi>N+1</bdi> چیست و چطور حل می‌شود؟ <strong>مهم</strong></li>
+              <li><bdi>AsNoTracking</bdi> و <bdi>Change Tracker</bdi>؟</li>
+              <li><bdi>Concurrency</bdi> را در <bdi>EF Core</bdi> چطور مدیریت می‌کنی؟</li>
+              <li><bdi>EF Core</bdi> یا <bdi>Dapper</bdi>؟ کِی کدام؟</li>
+              <li><bdi>Migration</bdi> در <bdi>Production</bdi> را چطور اجرا می‌کنی؟</li>
+            </ul>
+            <a class="button-link" href="../../courses/efcore-dapper/">شروع مطالعه</a>
+          </article>
+
+          <article class="course-card course-card--sql-server-senior">
+            <div class="course-art" aria-hidden="true">SQL Server</div>
+            <p class="status">در دسترس</p>
+            <h3>آموزش <bdi>SQL Server</bdi> برای مصاحبه <bdi>Senior .NET</bdi></h3>
+            <p>یادگیری مفاهیم پایگاه داده از Index و Execution Plan تا Concurrency و عیب‌یابی Production، همراه با مثال‌های SQL و C#.</p>
+            <ul>
+              <li>۲۵ درس از مفاهیم پایه تا سناریوهای مصاحبه Senior</li>
+              <li><bdi>Index</bdi>، <bdi>Statistics</bdi>، <bdi>Transaction</bdi>، <bdi>Isolation Level</bdi> و <bdi>Deadlock</bdi></li>
+              <li><bdi>EF Core Query Tuning</bdi>، کنترل هم‌زمانی و عیب‌یابی <bdi>Production</bdi></li>
+            </ul>
+            <a class="button-link" href="../../courses/sql-server-senior/">شروع مطالعه</a>
+          </article>
+
+          <article class="course-card course-card--dotnet-testing">
+            <div class="course-art" aria-hidden="true">.NET Testing</div>
+            <p class="status">در دسترس</p>
+            <h3>دورهٔ جامع <bdi>Testing</bdi> در <bdi>.NET</bdi></h3>
+            <p>آموزش تست‌نویسی از مفاهیم پایه تا تست سامانه‌های مالی، همراه با مثال‌های C#، نکات مصاحبه و سؤال‌های مرور.</p>
+            <ul>
+              <li>۲۵ درس از <bdi>Unit Test</bdi> تا سناریوهای مصاحبه Senior</li>
+              <li><bdi>xUnit</bdi>، <bdi>Moq</bdi>، <bdi>Integration Test</bdi> و <bdi>WebApplicationFactory</bdi></li>
+              <li><bdi>Testcontainers</bdi>، تست <bdi>RabbitMQ</bdi>، <bdi>Idempotency</bdi> و اجرای تست در <bdi>CI/CD</bdi></li>
+            </ul>
+            <a class="button-link" href="../../courses/dotnet-testing/">شروع مطالعه</a>
+          </article>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© آکادمی مهندسی نرم‌افزار</p>
+    <a href="../../index.html">صفحهٔ اصلی</a>
+  </footer>
+</body>
+</html>

@@ -4,10 +4,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="آموزش‌های دوآپس؛ منابع و دوره‌های کاربردی برای توسعه و عملیات نرم‌افزار.">
-  <meta property="og:title" content="آموزش دوآپس | آکادمی مهندسی نرم‌افزار">
-  <meta property="og:description" content="مجموعهٔ آموزش‌های دوآپس و ابزارهای زیرساخت نرم‌افزار.">
-  <title>آموزش دوآپس | آکادمی مهندسی نرم‌افزار</title>
+  <meta name="description" content="دوره‌های دوآپس و کلاد، از Linux و GitLab CI/CD تا استقرار روی Azure و آمادگی آزمون AZ-900.">
+  <meta property="og:title" content="دوآپس و کلاد | آکادمی مهندسی نرم‌افزار">
+  <meta property="og:description" content="مسیرهای یادگیری Linux، GitLab CI/CD، Azure و آمادگی آزمون AZ-900.">
+  <title>دوآپس و کلاد | آکادمی مهندسی نرم‌افزار</title>
   <script>
     (() => {
       document.documentElement.classList.add('js');
@@ -24,43 +24,6 @@
   <link rel="stylesheet" href="../home-theme.css">
   <script src="../script.js" defer></script>
   <script src="../home-theme.js" defer></script>
-  <style>
-    .devops-grid {
-      grid-template-columns: minmax(0, 1fr);
-      max-width: 28rem;
-    }
-
-    @media (min-width: 50rem) {
-      .devops-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        max-width: 57.15rem;
-      }
-    }
-
-    .devops-card .course-art {
-      background: linear-gradient(145deg, #1659d7, #087b78);
-    }
-
-    .devops-card--linux-dotnet .course-art {
-      background: linear-gradient(145deg, #5634a8, #176b62);
-    }
-
-    .devops-card h2 {
-      margin: 0.85rem 0 0;
-      font-size: 1.25rem;
-      text-align: start;
-    }
-
-    .devops-card h2 a {
-      text-decoration: none;
-    }
-
-    .devops-card h2 a:hover {
-      color: var(--brand);
-      text-decoration: underline;
-      text-underline-offset: 0.2rem;
-    }
-  </style>
 </head>
 
 <body>
@@ -76,7 +39,7 @@
         <a href="../index.html#books">کتاب‌ها</a>
         <a href="../index.html#articles">مقالات</a>
         <a href="../interview-questions/">سوالات مصاحبه</a>
-        <a href="./" aria-current="page">دوآپس</a>
+        <a href="./" aria-current="page">دوآپس و کلاد</a>
         <a href="../index.html#newsletter">خبرنامه</a>
       </div>
       <div class="nav-actions">
@@ -99,11 +62,11 @@
     <section aria-labelledby="devops-title">
       <div class="section-heading">
         <p class="eyebrow">یادگیری زیرساخت و عملیات</p>
-        <h1 id="devops-title">آموزش‌های دوآپس</h1>
-        <p>دوره‌ها و منابع کاربردی برای کار با Linux، ابزارهای توسعه و عملیات نرم‌افزار.</p>
+        <h1 id="devops-title">دوآپس و کلاد</h1>
+        <p>Linux، پیاده‌سازی CI/CD و مسیرهای یادگیری و استقرار روی Azure.</p>
       </div>
-      <div class="course-grid devops-grid">
-        <article class="course-card devops-card devops-card--linux-dotnet">
+      <div class="course-grid">
+        <article class="course-card">
           <div class="course-art" dir="ltr" aria-hidden="true">LINUX / .NET</div>
           <p class="status">دورهٔ مستقل · مقدماتی</p>
           <h2><a href="../courses/linux-for-dotnet/">آموزش لینوکس توسط چت‌جی‌پی‌تی</a></h2>
@@ -115,7 +78,7 @@
           </ul>
           <a class="button-link" href="../courses/linux-for-dotnet/">مشاهدهٔ سرفصل‌ها</a>
         </article>
-        <article class="course-card devops-card">
+        <article class="course-card">
           <div class="course-art" aria-hidden="true">LINUX</div>
           <p class="status">دورهٔ LinkedIn Learning</p>
           <h2 lang="en" dir="ltr"><a href="https://www.linkedin.com/learning/learning-linux-command-line-26594217/helpful-keyboard-shortcuts-in-the-terminal" target="_blank" rel="noopener noreferrer">Learning Linux Command Line</a></h2>
@@ -126,6 +89,45 @@
             <li>مناسب برای شروع مسیر یادگیری دوآپس</li>
           </ul>
           <a class="button-link" href="../courses/linux-command-line/lessons/intro.html">مشاهدهٔ آموزش</a>
+        </article>
+        <article class="course-card course-card--gitlab-cicd">
+          <div class="course-art" aria-hidden="true">CI/CD</div>
+          <p class="status">در حال تکمیل</p>
+          <h2>آموزش <bdi>CI/CD</bdi> در <bdi>GitLab</bdi></h2>
+          <p>یادداشت‌های یادگیری <bdi>GitLab CI/CD</bdi> با <bdi>.NET</bdi>؛ مطالب خوانده‌شده تا اینجا، همراه با مثال و
+            تنظیمات <bdi>YAML</bdi>.</p>
+          <ul>
+            <li>۳۷ بخش؛ مفاهیم پایه، <bdi>Runner</bdi>، <bdi>Artifact</bdi> و <bdi>Cache</bdi></li>
+            <li>ساخت و Push کردن <bdi>Docker Image</bdi>، <bdi>Deploy</bdi> و <bdi>Rollback</bdi></li>
+            <li>بر اساس جزوه‌های <bdi>CI-CD-01</bdi> و <bdi>CI-CD-02</bdi> · تکمیل تدریجی مطالب</li>
+          </ul>
+          <a class="button-link" href="../courses/gitlab-cicd/">شروع مطالعه</a>
+        </article>
+
+        <article class="course-card course-card--azure">
+          <div class="course-art" aria-hidden="true">AZURE</div>
+          <p class="status">سرفصل‌ها آماده</p>
+          <h2>آموزش <bdi>Azure</bdi> برای توسعه‌دهندگان <bdi>.NET</bdi></h2>
+          <p>مسیر پروژه‌محور استقرار و نگهداری برنامه‌های <bdi>ASP.NET Core</bdi> روی <bdi>Azure</bdi>؛ از مبانی Cloud تا پروژهٔ Microservices.</p>
+          <ul>
+            <li>۱۲ ماژول آموزشی · مسیر پیشنهادی ۱۶ هفته‌ای</li>
+            <li><bdi>App Service</bdi>، <bdi>Azure SQL</bdi>، <bdi>Service Bus</bdi> و <bdi>Managed Identity</bdi></li>
+            <li><bdi>Docker</bdi>، <bdi>CI/CD</bdi>، مانیتورینگ و پروژهٔ نهایی</li>
+          </ul>
+          <a class="button-link" href="../courses/azure/">مشاهدهٔ سرفصل‌ها</a>
+        </article>
+
+        <article class="course-card course-card--az900">
+          <div class="course-art" aria-hidden="true">AZ-900</div>
+          <p class="status">سرفصل‌ها آماده</p>
+          <h2><bdi>Exam AZ-900: Microsoft Azure Fundamentals</bdi></h2>
+          <p>مسیر آمادگی برای آزمون مبانی Azure؛ از مفاهیم Cloud تا سرویس‌ها، امنیت، مدیریت هزینه و ابزارهای حاکمیتی.</p>
+          <ul>
+            <li>۱۳ سرفصل در ۳ حوزهٔ آزمون</li>
+            <li>مبانی Cloud، معماری و سرویس‌های Azure</li>
+            <li>مدیریت، حاکمیت و پایش منابع</li>
+          </ul>
+          <a class="button-link" href="../courses/az-900/">مشاهدهٔ سرفصل‌ها</a>
         </article>
       </div>
     </section>

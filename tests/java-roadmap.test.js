@@ -5,18 +5,18 @@ const path = require('node:path');
 
 const root = path.join(__dirname, '..');
 
-test('home page links to the Java Backend curriculum', () => {
-  const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const card = home.match(/<article class="course-card course-card--java">([\s\S]*?)<\/article>/);
+test('Java curriculum is listed within the backend group', () => {
+  const backend = fs.readFileSync(path.join(root, 'Backend', 'index.html'), 'utf8');
+  const card = backend.match(/<article class="course-card course-card--java">([\s\S]*?)<\/article>/);
 
   assert.ok(card, 'Java course card must be present');
   assert.match(card[1], /آموزش <bdi>Java Backend<\/bdi>/);
   assert.match(card[1], /۱۵ فصل و ۱۴۹ ریزدرس/);
-  assert.match(card[1], /href="courses\/java\/"/);
+  assert.match(card[1], /href="java\/"/);
 });
 
 test('Java curriculum exposes all 15 PDF chapters as cards', () => {
-  const page = fs.readFileSync(path.join(root, 'courses', 'java', 'index.html'), 'utf8');
+  const page = fs.readFileSync(path.join(root, 'Backend', 'java', 'index.html'), 'utf8');
   const chapterCards = page.match(/<article class="chapter-card(?: [^"]+)?">/g) || [];
 
   assert.equal(chapterCards.length, 15);
@@ -41,7 +41,7 @@ test('Java curriculum exposes all 15 PDF chapters as cards', () => {
 });
 
 test('Java chapter one contains all 10 supplied lessons', () => {
-  const chapter = fs.readFileSync(path.join(root, 'courses', 'java', 'chapters', 'chapter-01.html'), 'utf8');
+  const chapter = fs.readFileSync(path.join(root, 'Backend', 'java', 'chapters', 'chapter-01.html'), 'utf8');
   const lessonSections = chapter.match(/class="lesson-section"/g) || [];
 
   assert.equal(lessonSections.length, 10);
@@ -52,7 +52,7 @@ test('Java chapter one contains all 10 supplied lessons', () => {
 });
 
 test('Java chapter two contains all 10 supplied OOP lessons', () => {
-  const chapter = fs.readFileSync(path.join(root, 'courses', 'java', 'chapters', 'Java_Chapter_02.html'), 'utf8');
+  const chapter = fs.readFileSync(path.join(root, 'Backend', 'java', 'chapters', 'Java_Chapter_02.html'), 'utf8');
   const lessonSections = chapter.match(/class="lesson-section"/g) || [];
 
   assert.equal(lessonSections.length, 10);
@@ -63,7 +63,7 @@ test('Java chapter two contains all 10 supplied OOP lessons', () => {
 });
 
 test('Java chapter three contains all 8 supplied essentials lessons', () => {
-  const chapter = fs.readFileSync(path.join(root, 'courses', 'java', 'chapters', 'Java_Chapter_03.html'), 'utf8');
+  const chapter = fs.readFileSync(path.join(root, 'Backend', 'java', 'chapters', 'Java_Chapter_03.html'), 'utf8');
   const lessonSections = chapter.match(/class="lesson-section"/g) || [];
 
   assert.equal(lessonSections.length, 8);
@@ -74,7 +74,7 @@ test('Java chapter three contains all 8 supplied essentials lessons', () => {
 });
 
 test('Java chapter four contains all 10 supplied collections lessons', () => {
-  const chapter = fs.readFileSync(path.join(root, 'courses', 'java', 'chapters', 'Java_Chapter_04.html'), 'utf8');
+  const chapter = fs.readFileSync(path.join(root, 'Backend', 'java', 'chapters', 'Java_Chapter_04.html'), 'utf8');
   const lessonSections = chapter.match(/class="lesson-section"/g) || [];
 
   assert.equal(lessonSections.length, 10);
@@ -85,7 +85,7 @@ test('Java chapter four contains all 10 supplied collections lessons', () => {
 });
 
 test('Java chapter five contains all 10 supplied stream lessons', () => {
-  const chapter = fs.readFileSync(path.join(root, 'courses', 'java', 'chapters', 'Java_Chapter_05.html'), 'utf8');
+  const chapter = fs.readFileSync(path.join(root, 'Backend', 'java', 'chapters', 'Java_Chapter_05.html'), 'utf8');
   const lessonSections = chapter.match(/class="lesson-section"/g) || [];
 
   assert.equal(lessonSections.length, 10);
@@ -96,7 +96,7 @@ test('Java chapter five contains all 10 supplied stream lessons', () => {
 });
 
 test('Java chapter six contains all 8 supplied JVM memory lessons', () => {
-  const chapter = fs.readFileSync(path.join(root, 'courses', 'java', 'chapters', 'Java_Chapter_06.html'), 'utf8');
+  const chapter = fs.readFileSync(path.join(root, 'Backend', 'java', 'chapters', 'Java_Chapter_06.html'), 'utf8');
   const lessonSections = chapter.match(/class="lesson-section"/g) || [];
 
   assert.equal(lessonSections.length, 8);
@@ -107,7 +107,7 @@ test('Java chapter six contains all 8 supplied JVM memory lessons', () => {
 });
 
 test('Java chapter seven contains all 10 supplied concurrency lessons', () => {
-  const chapter = fs.readFileSync(path.join(root, 'courses', 'java', 'chapters', 'Java_Chapter_07.html'), 'utf8');
+  const chapter = fs.readFileSync(path.join(root, 'Backend', 'java', 'chapters', 'Java_Chapter_07.html'), 'utf8');
   const lessonSections = chapter.match(/class="lesson-section"/g) || [];
 
   assert.equal(lessonSections.length, 10);
@@ -118,7 +118,7 @@ test('Java chapter seven contains all 10 supplied concurrency lessons', () => {
 });
 
 test('Java chapter eight contains all 10 supplied build-tool lessons', () => {
-  const chapter = fs.readFileSync(path.join(root, 'courses', 'java', 'chapters', 'Java_Chapter_08.html'), 'utf8');
+  const chapter = fs.readFileSync(path.join(root, 'Backend', 'java', 'chapters', 'Java_Chapter_08.html'), 'utf8');
   const lessonSections = chapter.match(/class="lesson-section"/g) || [];
 
   assert.equal(lessonSections.length, 10);
@@ -129,7 +129,7 @@ test('Java chapter eight contains all 10 supplied build-tool lessons', () => {
 });
 
 test('Java chapter nine contains all 10 supplied Spring lessons', () => {
-  const chapter = fs.readFileSync(path.join(root, 'courses', 'java', 'chapters', 'Java_Chapter_09.html'), 'utf8');
+  const chapter = fs.readFileSync(path.join(root, 'Backend', 'java', 'chapters', 'Java_Chapter_09.html'), 'utf8');
   const lessonSections = chapter.match(/class="lesson-section"/g) || [];
 
   assert.equal(lessonSections.length, 10);
@@ -140,7 +140,7 @@ test('Java chapter nine contains all 10 supplied Spring lessons', () => {
 });
 
 test('Java chapter eleven contains all 10 supplied Spring Security lessons', () => {
-  const chapter = fs.readFileSync(path.join(root, 'courses', 'java', 'chapters', 'Java_Chapter_11.html'), 'utf8');
+  const chapter = fs.readFileSync(path.join(root, 'Backend', 'java', 'chapters', 'Java_Chapter_11.html'), 'utf8');
   const lessonSections = chapter.match(/class="lesson-section"/g) || [];
 
   assert.equal(lessonSections.length, 10);

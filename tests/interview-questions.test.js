@@ -12,9 +12,11 @@ const behpardazPrepPath = path.join(interviewRoot, 'behpardaz-interview-prep.htm
 const hrInterviewPath = path.join(interviewRoot, 'hr-interview.html');
 const firstAnswerPath = path.join(interviewRoot, 'answers', '01-dotnet-core-vs-framework.html');
 
-test('interview questions are linked from the home navigation', () => {
+test('interview questions are reachable through the career group', () => {
   const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(home, /<a href="interview-questions\/">سوالات مصاحبه<\/a>/);
+  const career = fs.readFileSync(path.join(root, 'career', 'index.html'), 'utf8');
+  assert.match(home, /href="career\/"/);
+  assert.match(career, /href="\.\.\/interview-questions\/"/);
 });
 
 test('the interview landing presents section one as a collection card', () => {

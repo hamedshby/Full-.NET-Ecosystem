@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="مسیر یادگیری فرانت‌اند، از ساختار و ظاهر صفحات وب تا برنامه‌نویسی با JavaScript و ساخت رابط کاربری با React.">
+  <title>فرانت‌اند | آکادمی مهندسی نرم‌افزار</title>
+  <script>
+    (() => {
+      document.documentElement.classList.add('js');
+      let storedTheme = null;
+      let storedHomeTheme = null;
+      try {
+        storedTheme = localStorage.getItem('dotnet-academy-theme');
+        storedHomeTheme = localStorage.getItem('dotnet-academy-home-theme');
+      } catch (_) {}
+      const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = storedTheme === 'dark' || storedTheme === 'light'
+        ? storedTheme
+        : systemDark ? 'dark' : 'light';
+      document.documentElement.dataset.homeTheme = storedHomeTheme === 'classic' ? 'classic' : 'modern';
+    })();
+  </script>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../home-theme.css">
+  <script src="../script.js" defer></script>
+  <script src="../home-theme.js" defer></script>
+  <style>
+    .course-card h2 { margin: 0.85rem 0 0; font-size: 1.16rem; }
+    @media (min-width: 761px) {
+      .frontend-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .frontend-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    #javascript { padding-block-start: 1rem; }
+    .frontend-starter { max-inline-size: 42rem; }
+    .frontend-starter pre {
+      overflow-x: auto;
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      text-align: start;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
+  <header class="site-header" data-sticky-header>
+    <nav class="site-nav" aria-label="ناوبری اصلی">
+      <a class="brand" href="../index.html">آکادمی مهندسی نرم‌افزار</a>
+      <a class="button-link" href="../index.html#courses" aria-label="بازگشت به فهرست دوره‌ها">دوره‌ها</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section aria-labelledby="frontend-title">
+      <div class="section-heading">
+        <h1 id="frontend-title">فرانت‌اند</h1>
+        <p>ابتدا ساختار و ظاهر صفحه را یاد بگیرید، سپس با <bdi>JavaScript</bdi> به آن رفتار اضافه کنید و با <bdi>React</bdi> رابط‌های تعاملی بسازید.</p>
+      </div>
+
+      <div class="course-grid frontend-grid">
+        <article class="course-card">
+          <div class="course-art" aria-hidden="true">HTML</div>
+          <p class="status status-soon">برنامه‌ریزی‌شده</p>
+          <h2><bdi>HTML</bdi></h2>
+          <p>ساختار صفحه را با عنوان‌ها، لینک‌ها، تصاویر و فرم‌ها بسازید.</p>
+        </article>
+
+        <article class="course-card">
+          <div class="course-art" aria-hidden="true">CSS</div>
+          <p class="status status-soon">برنامه‌ریزی‌شده</p>
+          <h2><bdi>CSS</bdi></h2>
+          <p>ظاهر و چیدمان صفحه را برای اندازه‌های مختلف نمایشگر تنظیم کنید.</p>
+        </article>
+
+        <article class="course-card">
+          <div class="course-art" aria-hidden="true">JavaScript</div>
+          <h2><bdi>JavaScript</bdi></h2>
+          <p>با یک مثال ساده از متغیرها و تابع‌ها شروع کنید و برای یادگیری <bdi>React</bdi> آماده شوید.</p>
+          <a class="button-link" href="#javascript">شروع یادگیری JavaScript</a>
+        </article>
+
+        <article class="course-card course-card--react">
+          <div class="course-art" aria-hidden="true">React</div>
+          <p class="status">سرفصل‌ها آماده</p>
+          <h2>آموزش <bdi>React</bdi></h2>
+          <p>مسیر جامع یادگیری <bdi>React</bdi> تا ساخت برنامه‌های واقعی متصل به <bdi>ASP.NET Core</bdi>.</p>
+          <ul>
+            <li>۲۶ فصل و ۲۱۱ موضوع آموزشی</li>
+            <li><bdi>TypeScript</bdi>، مدیریت وضعیت و آزمون‌نویسی</li>
+            <li>معماری، استقرار و پروژهٔ نهایی</li>
+          </ul>
+          <a class="button-link" href="../frontend/react/">مشاهدهٔ سرفصل‌های React</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="javascript" aria-labelledby="javascript-title">
+      <div class="frontend-starter">
+        <div class="section-heading">
+          <h2 id="javascript-title">شروع یادگیری <bdi>JavaScript</bdi></h2>
+          <p>کد زیر نامی را می‌گیرد و یک پیام سلام می‌سازد. آن را در <bdi>Console</bdi> ابزار توسعهٔ مرورگر اجرا کنید.</p>
+        </div>
+        <pre dir="ltr"><code>const learnerName = "سارا";
+
+function greet(person) {
+  return "سلام " + person;
+}
+
+console.log(greet(learnerName));</code></pre>
+        <p><code>const</code> نام را در متغیر <code>learnerName</code> نگه می‌دارد. <code>greet</code> یک تابع است که نام را می‌گیرد و متن سلام را برمی‌گرداند. <code>console.log</code> نتیجهٔ «سلام سارا» را نمایش می‌دهد.</p>
+        <p>تمرین کنید و مقدار <code>learnerName</code> را با نام خودتان جایگزین کنید. پیش از ورود به <bdi>React</bdi>، شرط‌ها، آرایه‌ها و کار با رویدادهایی مثل کلیک را هم تمرین کنید.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© آکادمی مهندسی نرم‌افزار</p>
+    <a href="../index.html">صفحهٔ اصلی</a>
+  </footer>
+</body>
+</html>

@@ -6,14 +6,14 @@ const path = require('node:path');
 const root = process.env.SQL_SERVER_SITE_ROOT || path.resolve(__dirname, '..');
 const pagePath = path.join(root, 'courses/sql-server-senior/index.html');
 
-test('thematic tutorials link to the SQL Server senior course', () => {
-  const topics = fs.readFileSync(path.join(root, 'topics/index.html'), 'utf8');
-  const card = topics.match(/<article[^>]+course-card--sql-server-senior[\s\S]*?<\/article>/)?.[0];
+test('the .NET group links to the SQL Server senior course', () => {
+  const dotnet = fs.readFileSync(path.join(root, 'Backend/dotnet/index.html'), 'utf8');
+  const card = dotnet.match(/<article[^>]+course-card--sql-server-senior[\s\S]*?<\/article>/)?.[0];
 
-  assert.ok(card, 'The topics page must expose the SQL Server course');
+  assert.ok(card, 'The .NET group must expose the SQL Server course');
   assert.match(card, /در دسترس/);
   assert.match(card, /۲۵ درس/);
-  assert.match(card, /href="\.\.\/courses\/sql-server-senior\/"/);
+  assert.match(card, /href="\.\.\/\.\.\/courses\/sql-server-senior\/"/);
   assert.ok(fs.existsSync(pagePath), 'The SQL Server course page must exist');
 });
 

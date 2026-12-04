@@ -36,7 +36,7 @@ if (-not (Test-Path $stylesPath)) {
 foreach ($contract in @(
   @{ Pattern = ':root'; Message = 'The stylesheet must define root design tokens.' },
   @{ Pattern = '\[data-theme="dark"\]'; Message = 'The stylesheet must define dark theme tokens.' },
-  @{ Pattern = '@media\s*\(max-width:\s*760px\)'; Message = 'The stylesheet must define the mobile breakpoint.' },
+  @{ Pattern = '@media\s*\(max-width:\s*\d+px\)[\s\S]*?\.course-grid[^{}]*\{[^}]*grid-template-columns:\s*1fr'; Message = 'The course grid must stack at a mobile breakpoint.' },
   @{ Pattern = 'prefers-reduced-motion'; Message = 'The stylesheet must respect reduced-motion preferences.' },
   @{ Pattern = '\.course-grid'; Message = 'The stylesheet must define the course grid.' },
   @{ Pattern = '\.course-card:focus-within'; Message = 'The stylesheet must visibly support focused course cards.' },
@@ -51,15 +51,15 @@ foreach ($id in 'courses', 'resources', 'newsletter', 'theme-toggle', 'language-
   Assert-Contains "id=`"$id`"" "The $id identifier is missing."
 }
 
-Assert-Contains '<button[^>]+id="language-toggle"[^>]*>انگلیسی</button>' 'The language control must use Persian visible copy.'
+Assert-Contains '<button[^>]+id="language-toggle"[^>]+aria-label="[^"]*انگلیسی[^"]*"' 'The language control must have a Persian accessible label.'
 
-foreach ($title in 'سوالات <bdi>.NET</bdi>', 'مسیر حرفه‌ای <bdi>.NET</bdi>', 'راهنمای طراحی سیستم') {
+foreach ($title in 'فرانت‌اند', 'بک‌اند', 'معماری و طراحی سیستم', 'دوآپس و کلاد', 'هوش مصنوعی در مهندسی نرم‌افزار', 'رشد شغلی و مصاحبه') {
   Assert-Contains ([regex]::Escape($title)) "The course title is missing: $title"
 }
 
 $courseCardCount = ([regex]::Matches($html, '<article[^>]+class="[^"]*course-card')).Count
-if ($courseCardCount -ne 9) {
-  $failures.Add("Expected 9 course cards; found $courseCardCount.")
+if ($courseCardCount -ne 6) {
+  $failures.Add("Expected 6 group cards; found $courseCardCount.")
 }
 
 $headerMatch = [regex]::Match($html, '<header\b[\s\S]*?</header>', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase)

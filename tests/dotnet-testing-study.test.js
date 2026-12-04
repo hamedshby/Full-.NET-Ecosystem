@@ -6,14 +6,14 @@ const path = require('node:path');
 const root = process.env.DOTNET_TESTING_SITE_ROOT || path.resolve(__dirname, '..');
 const pagePath = path.join(root, 'courses/dotnet-testing/index.html');
 
-test('thematic tutorials link to the .NET testing course', () => {
-  const topics = fs.readFileSync(path.join(root, 'topics/index.html'), 'utf8');
-  const card = topics.match(/<article[^>]+course-card--dotnet-testing[\s\S]*?<\/article>/)?.[0];
+test('the .NET group links to the .NET testing course', () => {
+  const dotnet = fs.readFileSync(path.join(root, 'Backend/dotnet/index.html'), 'utf8');
+  const card = dotnet.match(/<article[^>]+course-card--dotnet-testing[\s\S]*?<\/article>/)?.[0];
 
-  assert.ok(card, 'The topics page must expose the .NET testing course');
+  assert.ok(card, 'The .NET group must expose the .NET testing course');
   assert.match(card, /در دسترس/);
   assert.match(card, /۲۵ درس/);
-  assert.match(card, /href="\.\.\/courses\/dotnet-testing\/"/);
+  assert.match(card, /href="\.\.\/\.\.\/courses\/dotnet-testing\/"/);
   assert.ok(fs.existsSync(pagePath), 'The .NET testing course page must exist');
 });
 

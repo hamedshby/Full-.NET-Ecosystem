@@ -6,7 +6,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 
 test('React curriculum exposes every supplied chapter and topic in order', () => {
-  const { reactChapters, renderReactNavigation } = require('../courses/react/course-navigation.js');
+  const { reactChapters, renderReactNavigation } = require('../frontend/react/course-navigation.js');
   const topics = reactChapters.flatMap(chapter => chapter.lessons);
 
   assert.equal(reactChapters.length, 26);
@@ -47,11 +47,13 @@ test('React curriculum exposes every supplied chapter and topic in order', () =>
   assert.match(html, /Payment Admin Dashboard/);
 });
 
-test('React course page uses the Microservices course shell and is linked from home', () => {
-  const pagePath = path.join(root, 'courses', 'react', 'index.html');
+test('React course uses the Microservices course shell and is reachable through the home frontend card', () => {
+  const pagePath = path.join(root, 'frontend', 'react', 'index.html');
   const page = fs.readFileSync(pagePath, 'utf8');
   const landing = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const card = landing.match(/<article class="course-card course-card--react">([\s\S]*?)<\/article>/);
+  const frontendCard = landing.match(/<article class="course-card course-card--frontend">([\s\S]*?)<\/article>/);
+  const frontend = fs.readFileSync(path.join(root, 'frontend', 'index.html'), 'utf8');
+  const card = frontend.match(/<article class="course-card course-card--react">([\s\S]*?)<\/article>/);
 
   assert.match(page, /class="course-shell"/);
   assert.match(page, /id="course-sidebar"/);
@@ -59,7 +61,10 @@ test('React course page uses the Microservices course shell and is linked from h
   assert.match(page, /src="course-navigation\.js"/);
   assert.match(page, /src="course\.js"/);
   assert.match(page, /۲۶ فصل/);
-  assert.ok(card, 'React course card must be present');
-  assert.match(card[1], /<h3>آموزش <bdi>React<\/bdi><\/h3>/);
-  assert.match(card[1], /href="courses\/react\/"/);
+  assert.ok(frontendCard, 'Frontend card must be present on home');
+  assert.match(frontendCard[1], /<h3>فرانت‌اند<\/h3>/);
+  assert.match(frontendCard[1], /href="frontend\/"/);
+  assert.ok(card, 'React course card must be present in frontend');
+  assert.match(card[1], /<h2>آموزش <bdi>React<\/bdi><\/h2>/);
+  assert.match(card[1], /href="\.\.\/frontend\/react\/"/);
 });

@@ -5,11 +5,11 @@ const path = require('node:path');
 const root = process.env.RABBITMQ_SITE_ROOT || path.resolve(__dirname, '..');
 const pagePath = path.join(root, 'courses/rabbitmq/index.html');
 
-test('RabbitMQ is reachable from the homepage with an honest learning status', () => {
-  const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  const card = home.match(/<article[^>]*course-card--rabbitmq[\s\S]*?<\/article>/)?.[0];
-  assert.ok(card, 'The homepage must expose RabbitMQ');
-  assert.match(card, /href="courses\/rabbitmq\/"/);
+test('RabbitMQ is reachable from the architecture group with an honest learning status', () => {
+  const architecture = fs.readFileSync(path.join(root, 'architecture', 'index.html'), 'utf8');
+  const card = architecture.match(/<article[^>]*course-card--rabbitmq[\s\S]*?<\/article>/)?.[0];
+  assert.ok(card, 'The architecture group must expose RabbitMQ');
+  assert.match(card, /href="\.\.\/courses\/rabbitmq\/"/);
   assert.match(card, /در حال تکمیل/);
   assert.ok(fs.existsSync(pagePath), 'The study link must open an existing page');
 });

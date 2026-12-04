@@ -4,12 +4,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..');
-const landing = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const architecture = fs.readFileSync(path.join(root, 'architecture', 'index.html'), 'utf8');
 const coursePath = path.join(root, 'courses', 'system-design', 'index.html');
 const course = fs.readFileSync(coursePath, 'utf8');
 
 test('the System Design card opens the syllabus page', () => {
-  assert.match(landing, /href="courses\/system-design\/"[^>]*>مشاهدهٔ سرفصل‌ها<\/a>/);
+  assert.match(architecture, /href="\.\.\/courses\/system-design\/"[^>]*>مشاهدهٔ سرفصل‌ها<\/a>/);
   assert.ok(fs.existsSync(coursePath));
 });
 

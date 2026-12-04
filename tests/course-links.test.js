@@ -3,9 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.join(__dirname, '..');
-test('all local course links resolve and landing opens first question', () => {
-  const landing = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.ok(landing.includes('courses/dotnet-senior/csharp/types/value-vs-reference.html'));
+test('all local course links resolve and the career group opens the first question', () => {
+  const career = fs.readFileSync(path.join(root, 'career', 'index.html'), 'utf8');
+  assert.ok(career.includes('../courses/dotnet-senior/csharp/types/value-vs-reference.html'));
   const base = path.join(root, 'courses', 'dotnet-senior', 'csharp');
   const files = fs.readdirSync(base, {recursive:true}).filter(x=>x.endsWith('.html')).map(x=>path.join(base,x));
   for (const file of files) {
