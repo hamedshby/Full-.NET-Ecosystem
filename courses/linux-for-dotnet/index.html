@@ -7,6 +7,7 @@
   <title>آموزش لینوکس توسط چت‌جی‌پی‌تی | آکادمی مهندسی نرم‌افزار</title>
   <script>
     (() => {
+      document.documentElement.classList.add('js');
       let storedTheme = null;
       try { storedTheme = localStorage.getItem('dotnet-academy-theme'); } catch (_) { }
       const systemDark = matchMedia('(prefers-color-scheme: dark)').matches;
@@ -16,6 +17,9 @@
     })();
   </script>
   <link rel="stylesheet" href="../microservices/course.css">
+  <link rel="stylesheet" href="course.css">
+  <script defer src="course-navigation.js"></script>
+  <script defer src="course.js"></script>
   <style>
     .outline-nav ol {
       display: grid;
@@ -42,11 +46,19 @@
   </style>
 </head>
 <body>
-  <a class="skip-link" href="#course-content">پرش به سرفصل‌ها</a>
+  <a class="skip-link" href="#lesson-content">پرش به سرفصل‌ها</a>
   <header class="course-header">
     <a href="../../index.html">آکادمی مهندسی نرم‌افزار</a>
+    <span class="course-name">آموزش <bdi lang="en">Linux</bdi> برای برنامه‌نویسان <bdi lang="en">.NET</bdi></span>
+    <button id="course-menu-toggle" type="button" aria-expanded="false" aria-controls="course-sidebar">فهرست فصل‌ها</button>
+    <button id="theme-toggle" type="button" aria-pressed="false" aria-label="فعال‌کردن تم تیره" title="فعال‌کردن تم تیره">تم</button>
   </header>
-  <main id="course-content" class="lesson-content">
+  <div class="course-shell">
+    <aside id="course-sidebar" class="course-sidebar" aria-label="سرفصل‌های آموزش Linux" data-lesson-base="lessons/">
+      <h2>سرفصل‌های آموزش <bdi lang="en">Linux</bdi></h2>
+      <p><a href="#outline-title">مشاهدهٔ فهرست سرفصل‌ها</a></p>
+    </aside>
+    <main id="lesson-content" class="lesson-content">
     <nav class="breadcrumb" aria-label="مسیر راهنما">
       <a href="../../devops/">آموزش‌های دوآپس</a>
     </nav>
@@ -128,6 +140,7 @@
         <li>تمرین پایانی: اجرای یک <bdi lang="en">ASP.NET Core Web API</bdi>، تنظیم محیط و بررسی پاسخ محلی</li>
       </ul>
     </section>
-  </main>
+    </main>
+  </div>
 </body>
 </html>

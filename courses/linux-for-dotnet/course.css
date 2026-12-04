@@ -1,0 +1,19 @@
+@media (max-width: 800px) {
+  .course-header {
+    gap: .5rem;
+    padding-inline: .75rem;
+  }
+
+  .course-header > a {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .course-header button {
+    flex: 0 0 auto;
+    padding-inline: .55rem;
+  }
+}

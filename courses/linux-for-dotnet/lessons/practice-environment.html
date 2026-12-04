@@ -7,6 +7,7 @@
   <title>محیط تمرین: WSL در ویندوز، ماشین مجازی یا لینوکس موجود | آموزش لینوکس توسط چت‌جی‌پی‌تی</title>
   <script>
     (() => {
+      document.documentElement.classList.add('js');
       let storedTheme = null;
       try { storedTheme = localStorage.getItem('dotnet-academy-theme'); } catch (_) { }
       const systemDark = matchMedia('(prefers-color-scheme: dark)').matches;
@@ -16,13 +17,24 @@
     })();
   </script>
   <link rel="stylesheet" href="../../microservices/course.css">
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course-navigation.js"></script>
+  <script defer src="../course.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#lesson-content">پرش به محتوای درس</a>
   <header class="course-header">
-    <a href="../">آموزش لینوکس توسط چت‌جی‌پی‌تی</a>
+    <a href="../../../index.html">آکادمی مهندسی نرم‌افزار</a>
+    <span class="course-name">آموزش <bdi lang="en">Linux</bdi> برای برنامه‌نویسان <bdi lang="en">.NET</bdi></span>
+    <button id="course-menu-toggle" type="button" aria-expanded="false" aria-controls="course-sidebar">فهرست فصل‌ها</button>
+    <button id="theme-toggle" type="button" aria-pressed="false" aria-label="فعال‌کردن تم تیره" title="فعال‌کردن تم تیره">تم</button>
   </header>
-  <main id="lesson-content" class="lesson-content">
+  <div class="course-shell">
+    <aside id="course-sidebar" class="course-sidebar" aria-label="سرفصل‌های آموزش Linux" data-current-lesson="practice-environment">
+      <h2>سرفصل‌های آموزش <bdi lang="en">Linux</bdi></h2>
+      <p><a href="../#outline-title">مشاهدهٔ فهرست کامل سرفصل‌ها</a></p>
+    </aside>
+    <main id="lesson-content" class="lesson-content">
     <nav class="breadcrumb" aria-label="مسیر راهنما">
       <a href="../../../devops/">دوآپس</a>
       <span aria-hidden="true">/</span>
@@ -63,6 +75,7 @@
       <a href="../#getting-started">بازگشت به سرفصل‌های فصل اول</a>
       <a rel="next" href="terminal-and-bash.html">درس بعدی: ترمینال و Bash</a>
     </nav>
-  </main>
+    </main>
+  </div>
 </body>
 </html>
