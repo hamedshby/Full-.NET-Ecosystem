@@ -1,0 +1,231 @@
+.observability-shell {
+  display: grid;
+  grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1rem, 3vw, 2rem);
+  inline-size: var(--content);
+  margin-inline: auto;
+  padding-block-start: 1.5rem;
+}
+
+.observability-sidebar {
+  position: sticky;
+  inset-block-start: 6rem;
+  max-block-size: calc(100dvh - 7rem);
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.observability-sidebar h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.05rem;
+}
+
+.observability-sidebar ol {
+  margin: 0;
+  padding-inline-start: 1.5rem;
+}
+
+.observability-sidebar a {
+  display: block;
+  padding: 0.4rem 0.5rem;
+  border-radius: 0.45rem;
+  color: var(--brand-strong);
+  overflow-wrap: anywhere;
+  text-underline-offset: 0.18em;
+}
+
+.observability-sidebar a:hover,
+.observability-sidebar a[aria-current="location"] {
+  background: var(--surface-soft);
+}
+
+.observability-sidebar a[aria-current="location"] {
+  font-weight: 800;
+}
+
+.observability-course > section {
+  inline-size: 100%;
+  padding-block: clamp(2rem, 5vw, 4rem);
+}
+
+.observability-course > section:first-child {
+  padding-block-start: 0;
+}
+
+.observability-course > section + section {
+  border-block-start: 1px solid var(--line);
+}
+
+.observability-course :is(p, li, summary) {
+  overflow-wrap: anywhere;
+}
+
+.observability-course :is(h2, h3, h4) {
+  margin-block: 0 0.6rem;
+  line-height: 1.55;
+}
+
+.observability-course h1 {
+  margin-block: 0.55rem 1rem;
+  line-height: 1.35;
+}
+
+.observability-course a:not(.button-link) {
+  color: var(--brand-strong);
+  text-underline-offset: 0.18em;
+}
+
+.observability-course .section-heading {
+  max-inline-size: 55rem;
+}
+
+.observability-course .breadcrumb {
+  margin-block-end: 1.25rem;
+}
+
+.observability-toc {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+
+.observability-toc > div,
+.observability-chapter {
+  min-inline-size: 0;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.observability-toc h3 {
+  font-size: 1rem;
+}
+
+.observability-chapter + .observability-chapter {
+  margin-block-start: 1rem;
+}
+
+.observability-course :is(ul, ol) {
+  margin-block: 0.5rem 1rem;
+  padding-inline-start: 1.5rem;
+}
+
+.observability-course li + li {
+  margin-block-start: 0.35rem;
+}
+
+.observability-course .chapter-lab {
+  padding: 0.75rem 1rem;
+  border-inline-start: 3px solid var(--aqua);
+  background: var(--surface-soft);
+}
+
+.observability-course .chapter-interview {
+  margin-block-start: 1rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.chapter-interview summary {
+  padding-block: 0.75rem 0.25rem;
+  color: var(--brand-strong);
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.chapter-interview li[lang="en"] {
+  text-align: start;
+}
+
+.observability-reader > header {
+  margin-block-end: 1rem;
+}
+
+.observability-reader > header h1 {
+  font-size: clamp(1.45rem, 3vw, 2.2rem);
+}
+
+.observability-lesson {
+  min-inline-size: 0;
+  max-inline-size: 49rem;
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.observability-lesson + .observability-lesson {
+  margin-block-start: 1rem;
+}
+
+.observability-lesson :is(h3, h4) {
+  margin-block-start: 1.4rem;
+}
+
+.observability-lesson pre {
+  max-inline-size: 100%;
+  overflow: auto;
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  direction: ltr;
+  text-align: left;
+}
+
+.observability-lesson .table-region {
+  overflow: auto;
+  margin-block: 1rem;
+}
+
+.observability-lesson table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.observability-lesson :is(th, td) {
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.observability-lesson caption {
+  margin-block-end: 0.4rem;
+  font-weight: 750;
+  text-align: start;
+}
+
+.observability-lesson :is(th, tfoot) {
+  background: var(--surface-soft);
+}
+
+.observability-lesson details {
+  margin-block: 0.75rem;
+}
+
+.observability-lesson summary {
+  color: var(--brand-strong);
+  cursor: pointer;
+  font-weight: 750;
+}
+
+.observability-lesson .lesson-next {
+  margin-block-start: 1.45rem;
+  padding-block-start: 0.8rem;
+  border-block-start: 1px solid var(--line);
+}
+
+@media (max-width: 760px) {
+  .observability-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .observability-sidebar {
+    position: static;
+    max-block-size: none;
+  }
+}

@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="فصل اول Monitoring &amp; Observability برای .NET، با پنج درس، مثال PaymentService و سؤال‌های مصاحبه.">
+  <title>فصل اول Monitoring &amp; Observability | آکادمی مهندسی نرم‌افزار</title>
+  <script>
+    (() => {
+      document.documentElement.classList.add('js');
+      let storedTheme = null;
+      try { storedTheme = localStorage.getItem('dotnet-academy-theme'); } catch (_) {}
+      const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = storedTheme === 'dark' || storedTheme === 'light'
+        ? storedTheme : systemDark ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="course.css">
+  <script src="../../script.js" defer></script>
+  <script src="fundamentals.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#lesson-content">پرش به محتوای درس</a>
+  <header class="site-header" data-sticky-header>
+    <nav class="site-nav" aria-label="ناوبری اصلی">
+      <a class="brand" href="../../index.html">آکادمی مهندسی نرم‌افزار</a>
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">منو</button>
+      <div id="primary-navigation" class="nav-links">
+        <a href="../../devops/">دوآپس و کلاد</a>
+        <a href="./#chapters">سرفصل‌های دوره</a>
+      </div>
+      <div class="nav-actions">
+        <button id="theme-toggle" class="icon-button" type="button" aria-label="فعال‌کردن تم تیره" title="فعال‌کردن تم تیره" aria-pressed="false">
+          <svg class="nav-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 15.2A8.5 8.5 0 0 1 8.8 3.6 8.6 8.6 0 1 0 20.4 15.2Z"></path></svg>
+          <svg class="nav-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.7"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="observability-shell">
+    <aside class="observability-sidebar" aria-labelledby="course-sidebar-title">
+      <h2 id="course-sidebar-title">درس‌های فصل اول</h2>
+      <nav aria-labelledby="course-sidebar-title">
+        <ol>
+          <li><a href="#monitoring">Monitoring و Observability</a></li>
+          <li><a href="#signals">Metrics، Logs و Traces</a></li>
+          <li><a href="#monitoring-views">Black-box و White-box</a></li>
+          <li><a href="#golden-signals">Golden Signals، RED و USE</a></li>
+          <li><a href="#practice-interview">تمرین و سؤال‌های مصاحبه</a></li>
+        </ol>
+      </nav>
+    </aside>
+
+    <main id="lesson-content" class="observability-course observability-reader">
+      <header>
+        <nav class="breadcrumb" aria-label="مسیر راهنما">
+          <a href="./"><bdi lang="en">Monitoring &amp; Observability</bdi></a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">فصل اول</span>
+        </nav>
+        <h1>فصل اول · مبانی پایش و <bdi lang="en">Telemetry</bdi></h1>
+      </header>
+
+      <article id="monitoring" class="observability-lesson" aria-labelledby="monitoring-title">
+        <h2 id="monitoring-title" tabindex="-1">۱. تفاوت Monitoring و Observability</h2>
+        <p>تا پیش از ساعت ۱۰، <bdi lang="en">PaymentService</bdi> به‌طور میانگین در ۲۰۰ میلی‌ثانیه پاسخ می‌داد. بعد از ساعت ۱۰، میانگین به ۹۰۰ میلی‌ثانیه رسید. چند کاربر هرچند با تأخیر، پرداختشان را کامل کردند. بعضی هم اصلاً نتوانستند پرداخت کنند. اول باید بفهمیم مشکل چه زمانی و برای چه کسی شروع شد. بعد سراغ علت می‌رویم.</p>
+
+        <h3>Monitoring را با یک سؤال مشخص شروع کنید</h3>
+        <p><strong>Monitoring</strong> یعنی رفتار سرویس را در طول زمان اندازه بگیریم و تغییر مهم را ببینیم. برای مثال، در بازه‌های پنج‌دقیقه‌ای تعداد درخواست، زمان پاسخ و میزان خطا را دنبال می‌کنیم. اگر میانگین زمان پاسخ از حد مورد انتظار بگذرد، نمودار زمان شروع تغییر را نشان می‌دهد و در صورت تعریف Alert می‌توانیم از آن خبر بگیریم.</p>
+        <p>دیدن عدد ۹۰۰ میلی‌ثانیه به‌تنهایی نمی‌گوید زمان در خود API، شبکه یا پایگاه‌داده صرف شده است. این عدد <strong>نشانه</strong> است. برای پیدا کردن علت، باید بتوانیم پرسش تازه‌ای از داده‌ها بپرسیم.</p>
+
+        <h3>Observability کمک می‌کند دامنهٔ بررسی را کوچک کنیم</h3>
+        <p><strong>Observability</strong> توانایی بررسی وضعیت داخلی سیستم از روی داده‌هایی است که بیرون می‌دهد. مثلاً می‌توانیم بپرسیم «آیا درخواست‌هایی که بعد از ساعت ۱۰ کند شدند، اغلب در اجرای دستور SQL زمان زیادی صرف کردند؟» اگر بتوانیم زمان هر بخش از درخواست را ببینیم و رخدادهای همان درخواست را پیدا کنیم، می‌شود این فرضیه را بررسی کرد؛ حتی اگر کسی پیش از وقوع اختلال برای آن داشبورد اختصاصی نساخته باشد.</p>
+        <p><strong>Telemetry</strong> نام داده‌هایی است که برای این بررسی از سرویس می‌گیریم؛ مثل تعداد درخواست‌ها، شرح یک خطا یا زمان اجرای بخشی از یک درخواست. <strong>Instrumentation</strong> افزودن قابلیت تولید این داده‌ها به برنامه است. برای نمونه، ASP.NET Core می‌تواند زمان پاسخ HTTP را گزارش کند و برنامه می‌تواند رخداد نتیجهٔ پرداخت را هم ثبت کند.</p>
+
+        <h3>یک تمرین قبل از ادامه</h3>
+        <p>بعد از مشاهدهٔ کندی، یکی از هم‌تیمی‌ها می‌گوید «حتماً CPU پر شده است». این جمله را به یک فرضیهٔ قابل بررسی تبدیل کنید. برای آزمودن آن به چه داده‌ای نیاز دارید؟</p>
+        <details>
+          <summary>پاسخ تمرین</summary>
+          <p>یک صورت دقیق‌تر این است: «آیا هم‌زمان با افزایش زمان پاسخ، مصرف CPU و انتظار برای دریافت زمان CPU در همان نمونه‌های API بالا رفته است؟» اگر CPU اشباع شده باشد انتظار داریم شواهدی از محدودیت CPU یا کار منتظر اجرا ببینیم. اگر درخواست‌ها عمدتاً منتظر پاسخ دیتابیس باشند، ممکن است CPU پایین بماند. زمان شروع یکسان فقط به انتخاب فرضیه کمک می‌کند و هنوز علت را ثابت نمی‌کند.</p>
+        </details>
+
+        <p>منابع <a href="https://opentelemetry.io/docs/concepts/observability-primer/">مبانی Observability در OpenTelemetry</a> و <a href="https://learn.microsoft.com/en-us/dotnet/core/diagnostics/observability-with-otel">پایش برنامه‌های .NET با OpenTelemetry</a></p>
+        <p class="lesson-next"><a href="#signals">درس بعد · Metrics، Logs و Traces</a></p>
+      </article>
+
+      <article id="signals" class="observability-lesson" aria-labelledby="signals-title">
+        <h2 id="signals-title" tabindex="-1">۲. Metrics، Logs و Traces در یک درخواست پرداخت</h2>
+        <p>در پنج دقیقهٔ اخیر ۱۰۰ درخواست پرداخت ثبت شده است. برای اینکه هم دامنهٔ مشکل را ببینیم و هم یکی از درخواست‌های کند را بررسی کنیم، سه نوع دادهٔ متفاوت به کارمان می‌آید.</p>
+
+        <h3>Metric · چند درخواست تحت تأثیر قرار گرفت؟</h3>
+        <p><strong>Metric</strong> یک اندازه‌گیری عددی است که می‌توان آن را در بازه‌های زمانی و برای گروه‌های مختلف بررسی کرد. در این مثال، با دانستن تعداد کل درخواست‌ها و تعداد خطاهای سرور می‌گوییم ۸ درخواست از ۱۰۰ درخواست، یعنی ۸٪، با خطای 5xx تمام شده‌اند. عدد خطا بدون دانستن تعداد کل، شدت مشکل را نشان نمی‌دهد.</p>
+        <div class="table-region" role="region" aria-label="مقایسهٔ دو بازهٔ زمانی" tabindex="0">
+          <table>
+            <caption>نمونهٔ داده برای مسیر پرداخت</caption>
+            <thead>
+              <tr><th scope="col">بازه</th><th scope="col">درخواست‌ها</th><th scope="col">خطاهای 5xx</th><th scope="col">میانگین زمان پاسخ</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row"><bdi dir="ltr">09:55–10:00</bdi></th><td>۱۰۰</td><td>۱</td><td>۲۰۰ میلی‌ثانیه</td></tr>
+              <tr><th scope="row"><bdi dir="ltr">10:00–10:05</bdi></th><td>۱۰۰</td><td>۸</td><td>۹۰۰ میلی‌ثانیه</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>با تقسیم ۱۰۰ بر ۳۰۰ ثانیه می‌فهمیم نرخ متوسط در هر دو بازه حدود ۰٫۳۳ درخواست در ثانیه بوده است. این مقایسه جهش ترافیک میانگین را نشان نمی‌دهد. برای بررسی یک موج کوتاه ترافیک باید بازه‌های کوچک‌تر را ببینیم.</p>
+
+        <h3>Log · در یک لحظه چه اتفاقی افتاد؟</h3>
+        <p><strong>Log</strong> ثبت یک رخداد مشخص در یک زمان مشخص است. این نمونهٔ ساده‌شده نشان می‌دهد برنامه یک عملیات SQL کند را هنگام پردازش یکی از درخواست‌ها ثبت کرده است. فیلدهای جداگانه را می‌توان جست‌وجو کرد. به این روش <strong>Structured Logging</strong> می‌گوییم.</p>
+        <pre tabindex="0" aria-label="نمونهٔ Log ساخت‌یافته"><code>{
+  "time": "10:02:14.820Z",
+  "level": "Warning",
+  "event": "DatabaseCommandSlow",
+  "commandType": "SELECT",
+  "elapsedMs": 720,
+  "traceId": "4bf92f3577b34da6a3ce929d0e0e4736"
+}</code></pre>
+        <p>در ASP.NET Core می‌توان رخداد را با <bdi lang="en"><code>ILogger&lt;T&gt;</code></bdi> ثبت کرد. ثبت مدت‌زمان و نوع عملیات به بررسی کمک می‌کند. اطلاعات کارت یا شناسه‌های حساس برای توضیح کندی لازم نیستند. قالب خروجی به تنظیمات دستگاه ثبت Log بستگی دارد. <a href="https://learn.microsoft.com/dotnet/core/extensions/logging">راهنمای Logging در .NET</a></p>
+
+        <h3>Trace · زمان همان درخواست کجا صرف شد؟</h3>
+        <p><strong>Trace</strong> مسیر پردازش یک درخواست است. <strong>Span</strong> یک عملیات زمان‌دار در آن مسیر است؛ مثلاً پردازش HTTP در API یا اجرای یک دستور SQL. این نمایش سادهٔ Trace به همان <bdi><code>traceId</code></bdi> در Log مربوط است.</p>
+        <pre tabindex="0" aria-label="خط زمانی نمونه برای یک درخواست"><code>POST /payments    0–900 ms  (HTTP 200)
+└─ SQL SELECT   100–820 ms  (720 ms)</code></pre>
+        <p>عملیات SQL از میلی‌ثانیهٔ ۱۰۰ تا ۸۲۰ طول کشیده؛ یعنی ۷۲۰ میلی‌ثانیه از اجرای همین درخواست. Span مربوط به SQL داخل Span مربوط به HTTP است. مجموع ۹۰۰ و ۷۲۰ زمان پاسخ را نشان نمی‌دهد، چون این دو بازه روی هم قرار دارند. Trace دلیل کندبودن SQL یا علت هشت خطای 5xx را به‌تنهایی تعیین نمی‌کند؛ درخواست نمونه با HTTP 200 تمام شده است.</p>
+
+        <h3>یک تمرین قبل از ادامه</h3>
+        <p>برای هر پرسش دادهٔ مناسب را انتخاب کنید. «بعد از ساعت ۱۰ چند خطای 5xx داشتیم؟» «این درخواست وقتش را کجا صرف کرد؟» «در زمان اجرای دستور SQL چه رخدادی ثبت شد؟»</p>
+        <details>
+          <summary>پاسخ تمرین</summary>
+          <p>تعداد خطا از Metric، مسیر و مدت عملیات از Trace و شرح رخداد از Log. با <bdi><code>traceId</code></bdi> یکسان، Log و Trace یک درخواست را به هم وصل کنید. برای شمارش کل خطاها به مجموعه‌ای از چند Trace نمونه تکیه نکنید.</p>
+        </details>
+        <p class="lesson-next"><a href="#monitoring-views">درس بعد · Black-box و White-box</a></p>
+      </article>
+
+      <article id="monitoring-views" class="observability-lesson" aria-labelledby="monitoring-views-title">
+        <h2 id="monitoring-views-title" tabindex="-1">۳. Black-box و White-box Monitoring</h2>
+        <p>فرض کنید تیم می‌گوید API روی شبکهٔ داخلی سالم است، اما کاربر خطای پرداخت می‌بیند. هر مشاهده ممکن است برای نقطه‌ای که از آن اندازه‌گیری شده درست باشد. باید مسیر هر بررسی را مشخص کنیم.</p>
+
+        <h3>Black-box · آیا مسیر از بیرون کار می‌کند؟</h3>
+        <p>در <strong>Black-box Monitoring</strong> یک درخواست از بیرون می‌فرستیم و نتیجهٔ قابل مشاهده را بررسی می‌کنیم. برای مثال، یک <strong>Synthetic Check</strong> یا درخواست آزمایشی خودکار، مسیر پرداخت را از ورودی مشابه مسیر کاربر و با دادهٔ آزمایشی طی می‌کند. وضعیت HTTP، زمان پاسخ و نتیجهٔ مورد انتظار را بررسی می‌کنیم. یک پاسخ <bdi><code>200 OK</code></bdi> از <bdi><code>/health</code></bdi> فقط همان پاسخ را تأیید می‌کند. برای سنجش پرداخت، باید مسیر یا نتیجهٔ خود پرداخت را بررسی کنیم.</p>
+
+        <h3>White-box · داخل سرویس چه رفتاری دیده می‌شود؟</h3>
+        <p>در <strong>White-box Monitoring</strong> به داده‌های خود سرویس و وابستگی‌هایش نگاه می‌کنیم. مثلاً زمان انتظار برای گرفتن اتصال SQL، تعداد عملیات در حال اجرا و Logهای خطا به ما می‌گویند بررسی را روی کدام بخش ادامه دهیم. نمونهٔ کند از دید کاربر و شواهد داخل API وقتی قابل مقایسه‌اند که بازه، محیط و مسیر یکسانی را بررسی کنیم.</p>
+
+        <h3>وقتی دو دید با هم فرق دارند</h3>
+        <p>اگر بررسی بیرونی خطای ۵۰۲ می‌گیرد و API هیچ درخواست متناظری ثبت نکرده است، مسیر رسیدن درخواست به API را بررسی کنید. برای مثال، ورودی یا Gateway که درخواست را به API می‌رساند ممکن است نتوانسته باشد آن را منتقل کند. هم‌زمان مطمئن شوید ثبت Telemetry برقرار است؛ نداشتن Log به‌تنهایی ثابت نمی‌کند که درخواست به API نرسیده است.</p>
+
+        <details>
+          <summary>تمرین · بررسی بیرونی ۲۰۰ است، اما پرداخت ناموفق است. چرا؟</summary>
+          <p>شاید بررسی بیرونی فقط <bdi><code>/health</code></bdi> را صدا می‌زند، یا تنها وضعیت HTTP را می‌سنجد و نتیجهٔ واقعی پرداخت را نمی‌خواند. یک بررسی آزمایشی متناسب با مسیر پرداخت تعریف کنید و با شمارش نتیجهٔ پرداخت و Traceهای داخل سرویس آن را مقایسه کنید.</p>
+        </details>
+        <p>منبع <a href="https://sre.google/sre-book/monitoring-distributed-systems/">Monitoring Distributed Systems در Google SRE</a></p>
+        <p class="lesson-next"><a href="#golden-signals">درس بعد · Golden Signals، RED و USE</a></p>
+      </article>
+
+      <article id="golden-signals" class="observability-lesson" aria-labelledby="golden-signals-title">
+        <h2 id="golden-signals-title" tabindex="-1">۴. انتخاب شاخص‌ها با Golden Signals، RED و USE</h2>
+        <p>کاربران می‌گویند پرداخت کند است و نمودار CPU حدود ۳۵٪ را نشان می‌دهد. اگر فقط CPU را نگاه کنیم، تجربهٔ کند کاربران را نمی‌بینیم. چهار شاخص اول را حول رفتار سرویس انتخاب می‌کنیم و سپس سراغ منابع داخلی می‌رویم.</p>
+
+        <h3>چهار نشانهٔ اصلی در PaymentService</h3>
+        <div class="table-region" role="region" aria-label="جدول چهار نشانهٔ اصلی" tabindex="0">
+          <table>
+            <caption>شاخص و پرسشی که پاسخ می‌دهد</caption>
+            <thead><tr><th scope="col">شاخص</th><th scope="col">پرسش عملی</th><th scope="col">اندازه‌گیری پیشنهادی</th></tr></thead>
+            <tbody>
+              <tr><th scope="row" lang="en" dir="ltr">Latency</th><td>هر پرداخت چقدر منتظر پاسخ می‌ماند؟</td><td>توزیع زمان پاسخ، جداگانه برای پاسخ‌های موفق و ناموفق</td></tr>
+              <tr><th scope="row" lang="en" dir="ltr">Traffic</th><td>چه حجمی از کار به API می‌رسد؟</td><td>نرخ درخواست در ثانیه برای مسیر پرداخت</td></tr>
+              <tr><th scope="row" lang="en" dir="ltr">Errors</th><td>چه سهمی از تلاش‌ها بی‌نتیجه بوده‌اند؟</td><td>نسبت 5xx به کل درخواست‌ها، همراه با دسته‌بندی نتیجهٔ کسب‌وکار</td></tr>
+              <tr><th scope="row" lang="en" dir="ltr">Saturation</th><td>کار برای کدام منبع محدود منتظر است؟</td><td>تعداد یا مدت انتظار درخواست‌ها برای اتصال SQL در این سناریو</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>توزیع زمان پاسخ نشان می‌دهد چند درخواست سریع و چند درخواست کند بوده‌اند. مثلاً اگر ۹۰ درخواست در ۱۰۰ میلی‌ثانیه و ۱۰ درخواست در یک ثانیه پاسخ بگیرند، میانگین فقط ۱۹۰ میلی‌ثانیه است. <strong>p95</strong> زمانی است که حدود ۹۵٪ درخواست‌ها در آن زمان یا کمتر پاسخ گرفته‌اند؛ در این دادهٔ نمونه حدود یک ثانیه. وقتی خطا سریع‌تر از موفقیت برمی‌گردد، میانگین مشترک حتی می‌تواند افت کند. برای همین زمان موفقیت و شکست را جدا نگاه می‌کنیم.</p>
+
+        <h3>RED برای سرویس، USE برای منبع</h3>
+        <p>با <strong>RED</strong>، یعنی <bdi lang="en">Rate, Errors, Duration</bdi>، می‌پرسیم هر سرویس چه حجمی از کار می‌گیرد، چه مقدار خطا می‌دهد و پردازش چقدر طول می‌کشد. می‌توانیم یک ردیف برای Payment API و ردیف دیگری برای سرویس اعتبارسنجی بسازیم تا دامنهٔ اختلال مشخص شود.</p>
+        <p>با <strong>USE</strong>، یعنی <bdi lang="en">Utilization, Saturation, Errors</bdi>، منبع مشخصی را بررسی می‌کنیم. مثلاً برای استخر اتصال SQL، یعنی مجموعه‌ای محدود از اتصال‌هایی که درخواست‌ها دوباره استفاده می‌کنند، درصد اتصالات مشغول نشان‌دهندهٔ Utilization است. تعداد درخواست‌های منتظر اتصال نشان‌دهندهٔ Saturation است. Timeout هنگام گرفتن اتصال یک خطای مرتبط با همین منبع است.</p>
+
+        <details>
+          <summary>تمرین · نرخ درخواست ثابت است، خطا بالا رفته و CPU پایین است. چه چیزی را می‌سنجید؟</summary>
+          <p>در RED ابتدا مسیر و نوع خطا را تفکیک می‌کنیم و توزیع زمان پاسخ را می‌بینیم. Trace چند درخواست کند و چند درخواست ناموفق نشان می‌دهد وقت در کدام بخش صرف شده است. اگر گرفتن اتصال SQL مظنون باشد، با USE میزان استفاده، تعداد منتظرها و Timeoutهای همان استخر را بررسی می‌کنیم. کندی دستور SQL و انتظار برای گرفتن اتصال دو مرحلهٔ متفاوت‌اند.</p>
+        </details>
+        <p>منابع <a href="https://sre.google/sre-book/monitoring-distributed-systems/#the-four-golden-signals" lang="en" dir="ltr">The Four Golden Signals</a>، <a href="https://grafana.com/blog/the-red-method-how-to-instrument-your-services/" lang="en" dir="ltr">The RED Method</a> و <a href="https://www.brendangregg.com/usemethod.html" lang="en" dir="ltr">The USE Method</a></p>
+        <p class="lesson-next"><a href="#practice-interview">درس بعد · تمرین و سؤال‌های مصاحبه</a></p>
+      </article>
+
+      <article id="practice-interview" class="observability-lesson" aria-labelledby="practice-interview-title">
+        <h2 id="practice-interview-title" tabindex="-1">۵. تمرین عیب‌یابی و سؤال‌های مصاحبه</h2>
+        <p>در پنج دقیقهٔ بعد از ساعت ۱۰، ترافیک PaymentService ثابت مانده، خطاهای 5xx از ۱٪ به ۸٪ رسیده و میانگین پاسخ از ۲۰۰ به ۹۰۰ میلی‌ثانیه افزایش یافته است. یک Trace موفق نشان می‌دهد SQL در یکی از درخواست‌ها ۷۲۰ میلی‌ثانیه زمان گرفته است. هنوز Trace درخواست‌های 5xx را نداریم.</p>
+
+        <h3>تمرین · از نشانه به فرضیه</h3>
+        <ol>
+          <li>در یک جمله اثر اختلال بر کاربران را بیان کنید. بازه، مسیر و نرخ خطا را در نتیجه بیاورید.</li>
+          <li>برای کندی و خطا دو توضیح قابل بررسی پیشنهاد کنید. بگویید چه داده‌ای می‌تواند هر توضیح را ضعیف یا قوی کند.</li>
+          <li>یک Metric، یک Log و یک Trace دیگر درخواست کنید. برای هرکدام بنویسید دقیقاً به چه پرسشی پاسخ می‌دهد.</li>
+          <li>یک معیار برای تأیید بهبود از دید کاربر پیشنهاد کنید.</li>
+        </ol>
+        <details>
+          <summary>پاسخ نمونهٔ تمرین</summary>
+          <p>در بازهٔ پنج دقیقه بعد از ساعت ۱۰ روی مسیر پرداخت، از هر ۱۰۰ درخواست، ۸ مورد به خطای سرور رسیدند و میانگین پاسخ به ۹۰۰ میلی‌ثانیه افزایش یافت. طولانی‌شدن اجرای Query یا انتظار برای اتصال SQL دو توضیح محتمل‌اند. یک Trace موفق، هیچ‌کدام را برای کل خطاها قطعی نمی‌کند.</p>
+          <p>Metric زمان انتظار برای اتصال را بگیرید تا بدانید آیا درخواست‌ها پشت استخر مانده‌اند. Log خطای یکی از درخواست‌های 5xx را برای تشخیص نوع خرابی بررسی کنید. با شناسهٔ همان درخواست، Trace را باز کنید و زمان گرفتن اتصال را از اجرای Query جدا کنید. پس از اقدام اصلاحی، با بازه و حجم ترافیک قابل مقایسه، برگشت نرخ خطا و زمان پرداخت به محدودهٔ معمول را بررسی کنید.</p>
+        </details>
+
+        <h3>سؤال‌های مصاحبهٔ فصل اول</h3>
+        <ol>
+          <li>
+            <details>
+              <summary>Monitoring چه تفاوتی با Observability دارد و در یک اختلال تازه از هر دو چگونه استفاده می‌کنید؟</summary>
+              <p>با Monitoring می‌فهمم از چه زمانی نرخ خطا یا تأخیر غیرعادی شده و کدام مسیر درگیر است. برای Observability باید بتوانم سؤال تازه‌ای مثل «آیا فقط یک نمونهٔ API یا یک وابستگی درگیر است؟» را با دادهٔ قابل تفکیک بررسی کنم. یک Alert نقطهٔ شروع است. نتیجهٔ بررسی باید یک فرضیه را با شواهد مشخص پشتیبانی کند.</p>
+            </details>
+          </li>
+          <li>
+            <details>
+              <summary>اگر تعداد پرداخت‌های موفق کم شده، ولی CPU پایین است، چه چیزی را اول بررسی می‌کنید؟</summary>
+              <p>ابتدا تعداد کل تلاش و نسبت موفقیت را کنار هم قرار می‌دهم. اگر ترافیک افت کرده باشد، کم‌شدن تعداد موفقیت ممکن است طبیعی باشد. اگر نسبت موفقیت افت کرده، زمان پاسخ و دستهٔ خطا را برای همان مسیر می‌سنجم و چند Trace را برای انتظار شبکه، استخر اتصال یا Query بررسی می‌کنم. CPU پایین با منتظربودن عملیات برای I/O سازگار است.</p>
+            </details>
+          </li>
+          <li>
+            <details>
+              <summary>برای یک خطای پرداخت، چه زمانی از Metric، Log یا Trace استفاده می‌کنید؟</summary>
+              <p>Counter با دستهٔ محدود خطا برای شمارش و هشدار مفید است. Log می‌گوید در یک پرداخت مشخص چه خطایی در چه مرحله‌ای رخ داده است. Trace نشان می‌دهد همین درخواست بین سرویس‌ها چه مسیری رفته و کدام مرحله دیر پاسخ داده است. می‌توان رخداد را در چند نوع داده ثبت کرد، به شرطی که هر کدام به پرسش مستقلی پاسخ دهند.</p>
+            </details>
+          </li>
+          <li>
+            <details>
+              <summary lang="en" dir="ltr">How would you combine black-box and white-box monitoring for a payment API?</summary>
+              <p lang="en" dir="ltr">I would run a synthetic payment in a test path to measure whether a client can complete the flow within the expected time. I would then correlate failures with the API's error ratio, dependency spans, and logs from the same time window. The synthetic check measures impact from its vantage point, while the internal signals help identify where the failure occurred.</p>
+            </details>
+          </li>
+        </ol>
+
+        <p class="lesson-next"><a href="./#local-environment">مشاهدهٔ سرفصل فصل دوم · نصب ابزارها و راه‌اندازی آزمایشگاه محلی</a></p>
+      </article>
+    </main>
+  </div>
+</body>
+</html>

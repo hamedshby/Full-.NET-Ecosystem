@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="سرفصل‌های Monitoring &amp; Observability برای .NET، از نصب Prometheus و Grafana تا OpenTelemetry، عیب‌یابی Production و مصاحبهٔ Senior .NET.">
+  <title>Monitoring &amp; Observability برای .NET | آکادمی مهندسی نرم‌افزار</title>
+  <script>
+    (() => {
+      document.documentElement.classList.add('js');
+      let storedTheme = null;
+      try { storedTheme = localStorage.getItem('dotnet-academy-theme'); } catch (_) {}
+      const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = storedTheme === 'dark' || storedTheme === 'light'
+        ? storedTheme : systemDark ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="course.css">
+  <script src="../../script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
+  <header class="site-header" data-sticky-header>
+    <nav class="site-nav" aria-label="ناوبری اصلی">
+      <a class="brand" href="../../index.html">آکادمی مهندسی نرم‌افزار</a>
+      <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">منو</button>
+      <div id="primary-navigation" class="nav-links">
+        <a href="../../devops/">دوآپس و کلاد</a>
+        <a href="#chapters">سرفصل‌ها</a>
+        <a href="#capstone">پروژهٔ نهایی</a>
+      </div>
+      <div class="nav-actions">
+        <button id="theme-toggle" class="icon-button" type="button" aria-label="فعال‌کردن تم تیره" title="فعال‌کردن تم تیره" aria-pressed="false">
+          <svg class="nav-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 15.2A8.5 8.5 0 0 1 8.8 3.6 8.6 8.6 0 1 0 20.4 15.2Z"></path></svg>
+          <svg class="nav-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.7"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="observability-shell">
+  <aside class="observability-sidebar" aria-labelledby="course-sidebar-title">
+    <h2 id="course-sidebar-title">درس‌های فصل اول</h2>
+    <nav aria-labelledby="course-sidebar-title">
+      <ol>
+        <li><a href="fundamentals.html#monitoring">Monitoring و Observability</a></li>
+        <li><a href="fundamentals.html#signals">Metrics، Logs و Traces</a></li>
+        <li><a href="fundamentals.html#monitoring-views">Black-box و White-box</a></li>
+        <li><a href="fundamentals.html#golden-signals">Golden Signals، RED و USE</a></li>
+        <li><a href="fundamentals.html#practice-interview">تمرین و سؤال‌های مصاحبه</a></li>
+      </ol>
+    </nav>
+  </aside>
+
+  <main id="main-content" class="observability-course">
+    <section aria-labelledby="course-title">
+      <nav class="breadcrumb" aria-label="مسیر راهنما">
+        <a href="../../devops/">دوآپس و کلاد</a> <span aria-hidden="true">/</span>
+        <span aria-current="page"><bdi lang="en">Monitoring &amp; Observability</bdi></span>
+      </nav>
+      <div class="section-heading">
+        <h1 id="course-title"><bdi lang="en">Monitoring &amp; Observability</bdi> برای توسعه‌دهندگان <bdi lang="en">.NET</bdi></h1>
+        <p>وقتی درخواست پرداخت کند می‌شود، از کجا می‌فهمیم مشکل در API، پایگاه‌داده یا سرویس وابسته است؟ با یک <bdi lang="en">ASP.NET Core Web API</bdi> محلی شروع می‌کنیم و مسیر را تا پیدا کردن علت یک اختلال و توضیح تصمیم‌ها در مصاحبهٔ <bdi lang="en">Senior .NET</bdi> ادامه می‌دهیم.</p>
+        <p><strong>پیش‌نیاز</strong> آشنایی مقدماتی با C#، Web API و ترمینال. راه‌اندازی Docker و ابزارهای پایش در خود مسیر آمده است.</p>
+        <p><strong>مسیر شروع دو‌روزه</strong> در روز اول، فصل‌های ۱ تا ۵ را تا ثبت و بررسی اولین درخواست پیش ببرید. در روز دوم، با فصل‌های ۶ و ۷ داشبورد و اولین هشدار را بسازید. برای هر تمرین ابتدا نتیجهٔ همان مرحله را بررسی کنید و سپس جلو بروید.</p>
+        <p>۱۶ فصل، هر کدام با یک تمرین و چهار سؤال مصاحبه. یک سؤال از هر فصل به انگلیسی است تا توضیح فنی را با زبان مصاحبه هم تمرین کنید.</p>
+        <a class="button-link" href="fundamentals.html">شروع فصل اول</a>
+      </div>
+    </section>
+
+    <section id="chapters" aria-labelledby="chapters-title">
+      <h2 id="chapters-title">فهرست فصل‌ها</h2>
+      <nav class="observability-toc" aria-labelledby="chapters-title">
+        <div>
+          <h3>مقدماتی</h3>
+          <ol>
+            <li><a href="#fundamentals">مبانی پایش و Telemetry</a></li>
+            <li><a href="#local-environment">نصب و آزمایشگاه محلی</a></li>
+            <li><a href="#dotnet-metrics">ثبت Metrics در ASP.NET Core</a></li>
+            <li><a href="#prometheus">جمع‌آوری Metrics با Prometheus</a></li>
+          </ol>
+        </div>
+        <div>
+          <h3>کاربردی</h3>
+          <ol start="5">
+            <li><a href="#promql">تحلیل Metrics با PromQL</a></li>
+            <li><a href="#grafana">طراحی داشبورد Grafana</a></li>
+            <li><a href="#alerting">Health Checks و Alerting</a></li>
+            <li><a href="#logging">Structured Logging و Loki</a></li>
+          </ol>
+        </div>
+        <div>
+          <h3>پیشرفته</h3>
+          <ol start="9">
+            <li><a href="#tracing">Distributed Tracing</a></li>
+            <li><a href="#collector">OpenTelemetry Collector</a></li>
+            <li><a href="#slo">SLI، SLO و Error Budget</a></li>
+            <li><a href="#dotnet-diagnostics">عیب‌یابی و Profiling در .NET</a></li>
+          </ol>
+        </div>
+        <div>
+          <h3>سطح Senior</h3>
+          <ol start="13">
+            <li><a href="#platform">Kubernetes، زیرساخت و Cloud</a></li>
+            <li><a href="#production-architecture">معماری، امنیت و هزینه</a></li>
+            <li><a href="#incident-response">Incident Response و عملیات</a></li>
+            <li><a href="#capstone">پروژهٔ نهایی و مصاحبهٔ آزمایشی</a></li>
+          </ol>
+        </div>
+      </nav>
+    </section>
+
+    <section aria-labelledby="beginner-title">
+      <h2 id="beginner-title">مقدماتی · از رفتار API تا اولین Metric</h2>
+
+      <article id="fundamentals" class="observability-chapter" aria-labelledby="fundamentals-title">
+        <h3 id="fundamentals-title">۱. مبانی Monitoring، Observability و Telemetry</h3>
+        <p>فرض کنید زمان پاسخ پرداخت ناگهان دو برابر شده است. نمودار تغییر را نشان می‌دهد، ثبت یک خطا دربارهٔ یک رخداد جزئیات می‌دهد و Trace مسیر همان درخواست را در اجزای سیستم نشان می‌دهد. داده‌هایی که سرویس برای این بررسی تولید می‌کند، Telemetry نام دارند.</p>
+        <ul>
+          <li>تفاوت Monitoring برای دنبال‌کردن وضعیت و تشخیص اختلال با Observability برای بررسی علت، حتی وقتی از قبل پرسش دقیقی نداشتیم.</li>
+          <li>تشخیص مزیت هر Signal در یک مثال واحد. Metrics برای اندازه‌گیری روند، Logs برای جزئیات رخداد و Traces برای دنبال‌کردن یک درخواست بین عملیات‌ها.</li>
+          <li>تفاوت نشانه و علت، بررسی رفتار بیرونی سرویس با Black-box Monitoring و بررسی داده‌های درون سرویس با White-box Monitoring.</li>
+          <li>چهار نشانهٔ اصلی شامل Latency، Traffic، Errors و Saturation. شاخص‌های کاربردی RED برای سرویس و USE برای منابع سیستم.</li>
+        </ul>
+        <p><a class="button-link" href="fundamentals.html">مطالعهٔ فصل اول</a></p>
+        <p class="chapter-lab"><strong>تمرین</strong> برای یک پرداخت کند، یک Metric، یک Log و یک Trace مورد نیاز را مشخص کنید و بگویید هرکدام به چه پرسشی پاسخ می‌دهد.</p>
+        <details class="chapter-interview">
+          <summary>سؤال‌های مصاحبهٔ فصل ۱</summary>
+          <ol>
+            <li>Monitoring چه تفاوتی با Observability دارد و برای یک اختلال ناشناخته چگونه از هر دو استفاده می‌کنید؟</li>
+            <li>اگر درخواست‌های موفق کم شده‌اند ولی CPU پایین است، کدام Signal و کدام شاخص را اول بررسی می‌کنید و چرا؟</li>
+            <li>چه زمانی برای ثبت یک رخداد از Metric استفاده می‌کنید و چه زمانی به Log یا Trace نیاز دارید؟</li>
+            <li lang="en" dir="ltr">How would you combine black-box and white-box monitoring for a payment API?</li>
+          </ol>
+        </details>
+      </article>
+
+      <article id="local-environment" class="observability-chapter" aria-labelledby="local-environment-title">
+        <h3 id="local-environment-title">۲. نصب ابزارها و راه‌اندازی آزمایشگاه محلی</h3>
+        <p>ابتدا مطمئن شوید API بدون ابزار پایش پاسخ می‌دهد. اگر بعد از اضافه‌کردن Prometheus داده نمی‌بینید، این بررسی کمک می‌کند مشکل برنامه را از مشکل شبکه یا جمع‌آوری داده جدا کنید.</p>
+        <ul>
+          <li>نصب .NET SDK پشتیبانی‌شده و Docker با Compose. بررسی نصب با <bdi><code>dotnet --info</code></bdi>، <bdi><code>docker version</code></bdi> و <bdi><code>docker compose version</code></bdi>.</li>
+          <li>ساخت <bdi lang="en">PaymentService</bdi> با <bdi lang="en">ASP.NET Core Web API</bdi>. آزمایش درخواست موفق، پاسخ ۵۰۰ و تأخیر کنترل‌شده با Swagger UI یا ابزار HTTP محلی.</li>
+          <li>راه‌اندازی API، Prometheus و Grafana با Docker Compose. انتخاب نسخه‌های ثابت برای Imageها و شناخت Port، شبکه، Volume و فایل پیکربندی.</li>
+          <li>تفاوت آدرس روی Host و داخل Container. داخل شبکهٔ Compose از نام سرویس مانند <bdi><code>payment-api:8080</code></bdi> استفاده کنید و وضعیت Containerها، Log و Port Mapping را جداگانه بررسی کنید.</li>
+        </ul>
+        <p class="chapter-lab"><strong>تمرین</strong> ابتدا یک پاسخ موفق از API بگیرید. بعد با <bdi><code>docker compose up -d</code></bdi> ابزارها را بالا بیاورید و باز شدن Prometheus و Grafana را جداگانه تأیید کنید.</p>
+        <p>مرجع <a href="https://docs.docker.com/compose/gettingstarted/" lang="en" dir="ltr">Docker Compose Quickstart</a></p>
+        <details class="chapter-interview">
+          <summary>سؤال‌های مصاحبهٔ فصل ۲</summary>
+          <ol>
+            <li>چرا API از مرورگر Host باز می‌شود ولی Prometheus داخل Container با همان <bdi><code>localhost</code></bdi> به API نمی‌رسد؟</li>
+            <li>برای خطای اتصال بین دو Container، چطور خرابی برنامه، DNS و Port Mapping را از هم جدا می‌کنید؟</li>
+            <li>ثابت‌کردن نسخهٔ Image و ذخیره‌کردن داده در Volume هر کدام چه مشکلی از آزمایشگاه را حل می‌کنند؟</li>
+            <li lang="en" dir="ltr">What would you verify before blaming the monitoring stack for an unreachable API?</li>
+          </ol>
+        </details>
+      </article>
+
+      <article id="dotnet-metrics" class="observability-chapter" aria-labelledby="dotnet-metrics-title">
+        <h3 id="dotnet-metrics-title">۳. ثبت Metrics در ASP.NET Core با OpenTelemetry</h3>
+        <p>برای فهمیدن تعداد تلاش‌های پرداخت از یک مقدار تجمعی شروع کنید. صف انتظار ممکن است بالا و پایین برود و برای زمان پاسخ لازم است توزیع اندازه‌گیری‌ها را داشته باشیم. انتخاب ابزار ثبت به همین رفتار بستگی دارد.</p>
+        <ul>
+          <li>شناخت Counter، Gauge و Histogram در مثال تعداد پرداخت، عمق صف و توزیع تأخیر. آشنایی با Summary در Prometheus و محدودیت تجمیع quantileهای محاسبه‌شده در برنامه.</li>
+          <li>خواندن Metrics داخلی ASP.NET Core برای HTTP، Routing و Kestrel؛ شناخت دستگاه اندازه‌گیری یا <bdi><code>Instrument</code></bdi>، گروه‌بندی آن با <bdi><code>Meter</code></bdi> و ثبت متریک کسب‌وکار با <bdi><code>System.Diagnostics.Metrics</code></bdi>.</li>
+          <li>پیکربندی OpenTelemetry SDK برای جمع‌آوری Metrics داخلی و سفارشی. افزودن مسیر <bdi><code>/metrics</code></bdi> با Prometheus Exporter در آزمایشگاه. بررسی نام، واحد و Label واقعی سری‌ها در خروجی.</li>
+          <li>نام‌گذاری و واحدهای همسان، Histogram Bucketها، تنظیم aggregation با View و محدود کردن Cardinality، یعنی تعداد ترکیب‌های متمایز Labelها. استفاده از Route Template یا نتیجهٔ محدود به‌جای Order ID یا URL خام.</li>
+        </ul>
+        <p class="chapter-lab"><strong>تمرین</strong> زمان پاسخ HTTP و یک Counter برای نتیجهٔ پرداخت را ثبت کنید. از Swagger UI درخواست بفرستید و در <bdi><code>/metrics</code></bdi> تغییر سری مورد انتظار را پیدا کنید.</p>
+        <p>مرجع <a href="https://learn.microsoft.com/en-us/dotnet/core/diagnostics/observability-with-otel" lang="en" dir="ltr">.NET observability with OpenTelemetry</a></p>
+        <details class="chapter-interview">
+          <summary>سؤال‌های مصاحبهٔ فصل ۳</summary>
+          <ol>
+            <li>برای تعداد پرداخت، پرداخت‌های در حال اجرا و مدت پرداخت چه Instrumentهایی انتخاب می‌کنید و چرا؟</li>
+            <li>چرا باید نام و Label متریک HTTP را در خروجی Exporter بررسی کرد؟</li>
+            <li>اگر به متریک پرداخت <bdi><code>order_id</code></bdi> اضافه شود، چه مشکلی پیش می‌آید و جزئیات هر سفارش را کجا نگه می‌دارید؟</li>
+            <li lang="en" dir="ltr">How would you choose latency histogram buckets for an API with a 300 ms target?</li>
+          </ol>
+        </details>
+      </article>
+
+      <article id="prometheus" class="observability-chapter" aria-labelledby="prometheus-title">
+        <h3 id="prometheus-title">۴. جمع‌آوری Metrics با Prometheus</h3>
+        <p>وقتی <bdi><code>/metrics</code></bdi> پاسخ می‌دهد، Prometheus باید بتواند بارها و با فاصلهٔ زمانی مشخص آن را بخواند. هر بار خواندن یک Target را Scrape می‌گوییم.</p>
+        <ul>
+          <li>مدل Pull، فرق Target، Job و Instance، تنظیم <bdi><code>scrape_interval</code></bdi> و <bdi><code>scrape_timeout</code></bdi>، فرمت خروجی Metric و ذخیرهٔ نمونه‌ها در Time Series Database.</li>
+          <li>تنظیم <bdi><code>prometheus.yml</code></bdi>، Static Target، مقدمات Service Discovery و Relabeling. تفاوت تغییر مشخصات Target پیش از Scrape با فیلتر Metricهای دریافت‌شده.</li>
+          <li>بررسی صفحهٔ Targets و Metric <bdi><code>up</code></bdi>. تشخیص پاسخ ۴۰۴، خطای نام سرویس، Timeout، سری گمشده و تفاوت «Scrape شکست خورده» با «Target پیکربندی نشده».</li>
+          <li>مقایسهٔ Scrape با دریافت داده به روش Push یا OTLP، آشنایی با Exporterهای Host و Database و جایگاه Pushgateway برای Batch Jobهای کوتاه‌عمر در سطح سرویس.</li>
+        </ul>
+        <p class="chapter-lab"><strong>تمرین</strong> Target سرویس پرداخت را اضافه کنید. یک بار نشانی آن را اشتباه تنظیم کنید، خطا را از صفحهٔ Targets پیدا کنید و بعد از اصلاح، <bdi><code>up</code></bdi> را بررسی کنید.</p>
+        <p>مرجع <a href="https://prometheus.io/docs/prometheus/latest/configuration/configuration/" lang="en" dir="ltr">Prometheus configuration</a></p>
+        <details class="chapter-interview">
+          <summary>سؤال‌های مصاحبهٔ فصل ۴</summary>
+          <ol>
+            <li>فرق <bdi><code>up == 0</code></bdi> با نبودن سری <bdi><code>up</code></bdi> برای یک Target چیست؟</li>
+            <li>اگر نصف درخواست‌ها پاسخ ۵۰۰ داشته باشند، چگونه ممکن است Target همچنان Up باشد؟</li>
+            <li>چه زمانی Service Discovery را به Static Target ترجیح می‌دهید و Relabeling چه نقشی دارد؟</li>
+            <li lang="en" dir="ltr">How would you choose between scraping a long-running service and collecting metrics from a short-lived batch job?</li>
+          </ol>
+        </details>
+      </article>
+    </section>
+
+    <section aria-labelledby="practical-title">
+      <h2 id="practical-title">کاربردی · از Query تا Dashboard و Alert</h2>
+
+      <article id="promql" class="observability-chapter" aria-labelledby="promql-title">
+        <h3 id="promql-title">۵. تحلیل تعداد، خطا و زمان پاسخ با PromQL</h3>
+        <p>عدد خام Counter از شروع پردازه جمع می‌شود. برای پاسخ به «در پنج دقیقهٔ اخیر چند درخواست داشته‌ایم؟» باید تغییر Counter را در همان بازه بررسی کنیم.</p>
+        <ul>
+          <li>انتخاب سری با Label Matcher، تفاوت Instant Vector و Range Vector، گام ارزیابی، انتخاب پنجره نسبت به Scrape Interval و تشخیص Counter Reset.</li>
+          <li><bdi><code>rate()</code></bdi> برای نرخ در ثانیه، <bdi><code>increase()</code></bdi> برای افزایش برآوردشده در بازه، کاربرد محدود <bdi><code>irate()</code></bdi> و اعمال نرخ پیش از جمع‌زدن Replicaها.</li>
+          <li>نوشتن Queryهای RPS و نسبت خطای 5xx، جداسازی Routeها، تجمیع با <bdi><code>by</code></bdi> و <bdi><code>without</code></bdi> و تطبیق سری‌ها در عملگرها با <bdi><code>on</code></bdi> و <bdi><code>ignoring</code></bdi>.</li>
+          <li>محاسبهٔ p50، p95 و p99 با <bdi><code>histogram_quantile()</code></bdi>، حفظ Label <bdi><code>le</code></bdi> برای Classic Histogram، مبانی Native Histogram، Recording Rule و تشخیص صفر، نبود داده و مخرج صفر.</li>
+        </ul>
+        <p class="chapter-lab"><strong>تمرین</strong> در Prometheus نرخ درخواست و نسبت 5xx را برای سرویس پرداخت بنویسید. Burst و Restart ایجاد کنید و توضیح دهید چرا نتیجهٔ <bdi><code>increase()</code></bdi> ممکن است اعشاری باشد.</p>
+        <p>مراجع <a href="https://prometheus.io/docs/prometheus/latest/querying/functions/" lang="en" dir="ltr">PromQL functions</a> و <a href="https://prometheus.io/docs/practices/histograms/" lang="en" dir="ltr">Histograms and summaries</a></p>
+        <details class="chapter-interview">
+          <summary>سؤال‌های مصاحبهٔ فصل ۵</summary>
+          <ol>
+            <li>چرا برای Counter چند Replica ابتدا <bdi><code>rate()</code></bdi> را اعمال می‌کنید و بعد جمع می‌زنید؟</li>
+            <li>اگر میانگین زمان پاسخ ثابت است و p99 بالا رفته، چه اتفاقی ممکن است برای بخشی از درخواست‌ها افتاده باشد؟</li>
+            <li>در محاسبهٔ نسبت خطا چطور مخرج صفر و سری گمشده را مدیریت و برای خواننده قابل تشخیص می‌کنید؟</li>
+            <li lang="en" dir="ltr">How would you calculate fleet-wide p95 latency from classic histogram buckets, and why is averaging per-instance p95 wrong?</li>
+          </ol>
+        </details>
+      </article>
+
+      <article id="grafana" class="observability-chapter" aria-labelledby="grafana-title">
+        <h3 id="grafana-title">۶. طراحی داشبورد و عیب‌یابی Query در Grafana</h3>
+        <p>با یک درخواست از Swagger UI شروع کنید و ببینید خط مربوط به مسیر پرداخت تغییر می‌کند یا نه. اگر پنل عدد صفر یا <bdi lang="en">No Data</bdi> نشان داد، از خود Query و زمان آن شروع کنید.</p>
+        <ul>
+          <li>اتصال Prometheus به‌عنوان Data Source، اجرای Query در Explore و ساخت داشبورد RED برای مسیر پرداخت و مسیر آزمایشی <bdi><code>WeatherForecast</code></bdi>.</li>
+          <li>انتخاب Time series، Stat، Gauge، Table یا Heatmap متناسب با سؤال. تنظیم Unit، Legend، Threshold، Time Range، Refresh و تفاوت ارزیابی Instant با Range.</li>
+          <li>اشکال‌زدایی از راستای مسیر درخواست. ارسال ترافیک آزمایشی، مشاهدهٔ Metric خام، پیدا کردن Label واقعی Route، کنارگذاشتن ترافیک <bdi><code>/metrics</code></bdi> در Query داشبورد و تطبیق بازهٔ Scrape با Query.</li>
+          <li>Variables برای محیط و Instance، Annotation زمان انتشار و Drill-down به Logs و Traces. تفکیک CPU و RAM برنامه، Container و Host و تعیین Data Source درست برای هرکدام.</li>
+          <li>وارد کردن Dashboard آماده، بررسی تفاوت Metric و Label‌ها، ثبت تعریف Data Source و Dashboard در Git با Provisioning و بررسی هزینهٔ Queryهای سنگین.</li>
+        </ul>
+        <p class="chapter-lab"><strong>تمرین</strong> پنل‌های تعداد، خطا و تأخیر را بسازید. با یک درخواست واقعی از Swagger UI، سری مسیر پرداخت را از درخواست‌های <bdi><code>/metrics</code></bdi> جدا کنید و تفاوت خروجی Instant و Range را مقایسه کنید.</p>
+        <p>مرجع <a href="https://grafana.com/docs/grafana/latest/administration/provisioning/" lang="en" dir="ltr">Grafana provisioning</a></p>
+        <details class="chapter-interview">
+          <summary>سؤال‌های مصاحبهٔ فصل ۶</summary>
+          <ol>
+            <li>چرا یک نمودار Time series افزایش درخواست را نشان می‌دهد ولی Stat در لحظهٔ آخر صفر است؟</li>
+            <li>وقتی فقط <bdi><code>/metrics</code></bdi> ترافیک نشان می‌دهد، به چه ترتیبی API، Target، Metric و Query را بررسی می‌کنید؟</li>
+            <li>برای داشبورد تیم On-call، کدام پنل‌ها را در نمای اول نگه می‌دارید و Drill-down را چطور طراحی می‌کنید؟</li>
+            <li lang="en" dir="ltr">A Grafana panel says “No Data” after a deploy. How would you isolate the cause?</li>
+          </ol>
+        </details>
+      </article>
+
+      <article id="alerting" class="observability-chapter" aria-labelledby="alerting-title">
+        <h3 id="alerting-title">۷. Health Checks، Synthetic Monitoring و Alerting</h3>
+        <p>ممکن است پردازهٔ پرداخت زنده باشد و بتواند به یک Health Check ساده پاسخ بدهد، ولی کاربر نتواند پرداخت انجام دهد. برای پوشش این فاصله، وضعیت پردازه، آمادگی پذیرش ترافیک و نتیجهٔ مسیر کاربر را جدا اندازه بگیرید.</p>
+        <ul>
+          <li>ساخت Health Check در ASP.NET Core، تفکیک Liveness، Readiness و Startup و انتخاب Dependencyهایی که واقعاً بر پذیرش ترافیک اثر می‌گذارند.</li>
+          <li>Synthetic Check برای ارسال دوره‌ای درخواست تست از بیرون، بررسی Endpoint با Blackbox Exporter و تفاوت دسترس‌پذیری از دید کاربر، وضعیت Health Check و موفقیت Scrape.</li>
+          <li>تعریف Alert Rule در Prometheus یا Grafana، پنجره و شرط <bdi><code>for</code></bdi>، آستانه و حداقل حجم درخواست، آزمایش Rule با <bdi><code>promtool</code></bdi> و تفکیک No Data، Error و پاسخ صفر.</li>
+          <li>ارسال و مدیریت اعلان با Alertmanager یا Grafana، Routing، Grouping، Deduplication، Silence و Inhibition. اتصال هر هشدار به مالک و Runbook، یعنی راهنمای واکنش اولیه.</li>
+        </ul>
+        <p class="chapter-lab"><strong>تمرین</strong> هشدار 5xx و هشدار اختلال Telemetry را جدا بسازید. با تولید خطا و سپس قطع Target، چرخهٔ Pending، Firing و Resolved را در آزمایشگاه بررسی کنید.</p>
+        <p>مراجع <a href="https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/" lang="en" dir="ltr">Prometheus alerting rules</a> و <a href="https://grafana.com/docs/grafana/latest/alerting/guides/missing-data/" lang="en" dir="ltr">Grafana missing data</a></p>
+        <details class="chapter-interview">
+          <summary>سؤال‌های مصاحبهٔ فصل ۷</summary>
+          <ol>
+            <li>اگر دیتابیس مشترک قطع شود، قرار دادن آن در Liveness Check چه اتفاقی برای Replicaهای API ایجاد می‌کند؟</li>
+            <li>یک خطای ۵۰۰ در ده درخواست داشتید. برای جلوگیری از هشدار پرسر‌وصدا در ترافیک کم چه معیارهایی انتخاب می‌کنید؟</li>
+            <li>چه زمانی No Data باید هشدار دهد و چه زمانی ممکن است پیامد طبیعی Scale-to-zero باشد؟</li>
+            <li lang="en" dir="ltr">How would you make a payment failure alert actionable for an on-call engineer?</li>
+          </ol>
+        </details>
+      </article>
+
+      <article id="logging" class="observability-chapter" aria-labelledby="logging-title">
+        <h3 id="logging-title">۸. Structured Logging در .NET و جست‌وجو در Loki</h3>
+        <p>وقتی پرداخت شکست می‌خورد، رشتهٔ «خطا رخ داد» برای جست‌وجو کافی نیست. Structured Logging مقادیری مثل مرحلهٔ پرداخت و نوع خطا را در فیلدهای جدا ثبت می‌کند تا بتوان آن‌ها را فیلتر کرد.</p>
+        <ul>
+          <li>استفاده از <bdi><code>ILogger&lt;T&gt;</code></bdi>، Message Template، Level و Category، <bdi><code>EventId</code></bdi>، Scope و <bdi><code>LoggerMessage</code></bdi>. مقایسهٔ Console JSON و Serilog به‌عنوان انتخاب ساخت‌یافته.</li>
+          <li>ثبت Exception با جزئیات قابل استفاده، سیاست جلوگیری از Log تکراری در Middleware و لایه‌های پایین‌تر، و پیوند Log با <bdi><code>TraceId</code></bdi> و <bdi><code>SpanId</code></bdi>.</li>
+          <li>ارسال Logs به Loki، تفکیک Label کم‌تنوع از فیلدهای با تنوع بالا، جست‌وجوی <bdi lang="en">LogQL</bdi>، شناسهٔ هم‌بستگی و مسیر جایگزین با OpenSearch یا Azure Log Analytics.</li>
+          <li>ثبت داده به‌صورت Allowlist، Redaction پیش از Export، حذف Token، اطلاعات کارت و اطلاعات شخصی؛ تنظیم Retention و جداسازی کاربرد Audit Log از Log عملیاتی.</li>
+        </ul>
+        <p class="chapter-lab"><strong>تمرین</strong> یک خطای کنترل‌شده بفرستید. Log آن را با نام سرویس و شناسهٔ Trace در Loki پیدا کنید و خروجی را برای نبود فیلدهای حساس بررسی کنید.</p>
+        <details class="chapter-interview">
+          <summary>سؤال‌های مصاحبهٔ فصل ۸</summary>
+          <ol>
+            <li>Message Template نسبت به ساختن رشتهٔ Log با String Interpolation چه داده‌ای برای جست‌وجو حفظ می‌کند؟</li>
+            <li>وقتی Exception در سه لایه ثبت شده، مالکیت ثبت رخداد را کجا تعریف می‌کنید؟</li>
+            <li>چرا <bdi><code>TraceId</code></bdi> برای پیدا کردن رخداد ارزشمند است و چرا قرار دادن آن در Label ایندکس Loki هزینه دارد؟</li>
+            <li lang="en" dir="ltr">What would you log for a failed payment, and how would you verify that sensitive data never reaches the backend?</li>
+          </ol>
+        </details>
+      </article>
+    </section>
+
+    <section aria-labelledby="advanced-title">
+      <h2 id="advanced-title">پیشرفته · ردگیری درخواست و تحلیل Reliability</h2>
+
+      <article id="tracing" class="observability-chapter" aria-labelledby="tracing-title">
+        <h3 id="tracing-title">۹. Distributed Tracing در HTTP و Messaging</h3>
+        <p>یک پرداخت ممکن است در API آغاز شود، به سرویس اعتبارسنجی برسد و با یک پیام در Worker ادامه پیدا کند. Trace این مسیر را کنار هم نشان می‌دهد و هر Span زمان و جزئیات یکی از عملیات‌ها را ثبت می‌کند.</p>
+        <ul>
+          <li>مدل Trace، Span، Parent، Link، Attributes، Events، Status و تفاوت خط زمانی عملیات‌های موازی با مسیر بحرانی درخواست.</li>
+          <li>Instrumentation خودکار ASP.NET Core و HttpClient، افزودن Span سفارشی با <bdi><code>ActivitySource</code></bdi> و بررسی <bdi><code>Activity.Current</code></bdi>. آشنایی با Semantic Conventions برای نام‌گذاری سازگار.</li>
+          <li>Context Propagation با W3C Trace Context و Headerهای <bdi><code>traceparent</code></bdi> و <bdi><code>tracestate</code></bdi>؛ تفاوت Baggage با Trace Context و پرهیز از انتشار اطلاعات حساس در هر دو.</li>
+          <li>انتقال Context در RabbitMQ یا Service Bus، انتخاب Parent/Child یا Span Link در پردازش گروهی و Fan-out، پیوند Logs به Trace و رفتن از یک نمونهٔ Metric به Trace با Exemplar در صورت پشتیبانی زنجیره.</li>
+          <li>Head Sampling در شروع Trace و Tail Sampling پس از دریافت Spanها، انتخاب سیاست برای خطا و تأخیر، مشاهدهٔ Waterfall در Tempo یا Jaeger و تشخیص قطعی Propagation.</li>
+        </ul>
+        <p class="chapter-lab"><strong>تمرین</strong> یک Trace از HTTP تا Worker بگیرید. ابتدا Propagation را فعال کنید، سپس در آزمایشگاه Context پیام را حذف کنید و شکسته‌شدن مسیر را در Traceها نشان دهید.</p>
+        <p>مراجع <a href="https://opentelemetry.io/docs/concepts/signals/traces/" lang="en" dir="ltr">OpenTelemetry traces</a> و <a href="https://www.w3.org/TR/trace-context/" lang="en" dir="ltr">W3C Trace Context</a></p>
+        <details class="chapter-interview">
+          <summary>سؤال‌های مصاحبهٔ فصل ۹</summary>
+          <ol>
+            <li>اگر سه Span فرزند موازی هستند، چرا مجموع زمان آن‌ها لزوماً معادل زمان پاسخ نیست؟</li>
+            <li>برای Consumer که چند پیام مستقل را در یک Batch پردازش می‌کند، چرا Span Link می‌تواند از یک Parent مناسب‌تر باشد؟</li>
+            <li>اگر بین Gateway و Worker دو Trace جدا می‌بینید، برای پیدا کردن نقطهٔ قطع Propagation چه چیزهایی را بررسی می‌کنید؟</li>
+            <li lang="en" dir="ltr">How would you retain rare failing traces while keeping sampling costs under control?</li>
+          </ol>
+        </details>
+      </article>
+
+      <article id="collector" class="observability-chapter" aria-labelledby="collector-title">
+        <h3 id="collector-title">۱۰. انتقال و پردازش Telemetry با OpenTelemetry Collector</h3>
+        <p>وقتی چند سرویس داده تولید می‌کنند، Collector می‌تواند دریافت، پردازش و ارسال Telemetry را مدیریت کند. اگر مقصد موقتاً قطع شود، تنظیمات این مسیر تعیین می‌کند چه مقدار داده نگه‌داری یا از دست می‌رود.</p>
+        <ul>
+          <li>نقش API، SDK، Instrumentation، Exporter، Collector و Backend. استفاده از OTLP روی gRPC یا HTTP و تنظیم Endpoint و Metadata سرویس با Resource Attributes.</li>
+          <li>طراحی Pipeline برای هر Signal با Receiver، Processor و Exporter. پیکربندی Batch، Memory Limiter، فیلتر و پاک‌سازی داده قبل از ارسال.</li>
+          <li>تفاوت الگوی Agent و Gateway، مقیاس‌پذیری و فرستادن Spanهای یک Trace به گیرندهٔ مشترک برای Tail Sampling.</li>
+          <li>Retry، Backpressure، صف محدود حافظه، صف پایدار و مرزهای تحمل خرابی. پایش نرخ دادهٔ ورودی، صف، دادهٔ ردشده و Exportهای ناموفق.</li>
+          <li>Cumulative و Delta Temporality در Metrics، سازگاری واحدها و Attributeها هنگام تغییر Backend، و پیشگیری از جمع‌آوری تکراری یک Signal هنگام مهاجرت.</li>
+        </ul>
+        <p class="chapter-lab"><strong>تمرین</strong> Traces سرویس را از طریق OTLP و Collector به Tempo بفرستید. مقصد را موقتاً متوقف کنید و از Telemetry خود Collector نشان دهید چه داده‌ای دوباره ارسال یا از دست می‌رود.</p>
+        <p>مرجع <a href="https://opentelemetry.io/docs/collector/resiliency/" lang="en" dir="ltr">OpenTelemetry Collector resiliency</a></p>
+        <details class="chapter-interview">
+          <summary>سؤال‌های مصاحبهٔ فصل ۱۰</summary>
+          <ol>
+            <li>Exporter مستقیم و Collector مرکزی چه تفاوتی در پیچیدگی، تغییرپذیری و دامنهٔ اختلال دارند؟</li>
+            <li>چرا Retry به‌تنهایی تضمین نمی‌کند که در قطعی Backend داده‌ای گم نشود؟</li>
+            <li>چطور افت داده در Receiver، Processor و Exporter را از هم تفکیک می‌کنید؟</li>
+            <li lang="en" dir="ltr">How would you scale tail sampling across collectors without splitting a single trace across sampling decisions?</li>
+          </ol>
+        </details>
+      </article>
+
+      <article id="slo" class="observability-chapter" aria-labelledby="slo-title">
+        <h3 id="slo-title">۱۱. SLI، SLO، SLA و سیاست Error Budget</h3>
+        <p>فرض کنید تیم می‌خواهد در ۳۰ روز، ۹۹٫۹٪ درخواست‌های واجد شرایط پرداخت موفق باشند. نسبت درخواست‌های موفق همان اندازه‌گیری یا SLI است. مقدار هدف و پنجرهٔ زمانی SLO را می‌سازند و ۰٫۱٪ باقیمانده بودجهٔ خطاست.</p>
+        <ul>
+          <li>تعریف SLI برای موفقیت، تأخیر زیر آستانه و تازگی داده؛ تعریف دقیق رویداد خوب، کل رویدادهای واجد شرایط و مرز مسئولیت از دید کاربر.</li>
+          <li>تفکیک SLO داخلی و SLA قراردادی، مدیریت چند مسیر کاربر و سیاست مصرف Error Budget برای تصمیم‌گیری در مورد انتشار یا کارهای Reliability.</li>
+          <li>محاسبهٔ Burn Rate، یعنی سرعت مصرف بودجه نسبت به سرعتی که طی کل پنجره قابل تحمل است. Alert با چند پنجره و چند نرخ برای تفکیک اختلال سریع و افت آرام.</li>
+          <li>طراحی هشدار برای ترافیک کم و رویدادهای نادر، ترکیب دادهٔ واقعی و Synthetic در صورت نیاز و تعریف نحوهٔ برخورد با دادهٔ ناقص یا تکراری.</li>
+        </ul>
+        <p class="chapter-lab"><strong>تمرین</strong> SLO موفقیت ۹۹٫۹٪ روی ۱۰۰٬۰۰۰ درخواست واجد شرایط را تعریف کنید. بودجه را ۱۰۰ درخواست ناموفق به‌دست آورید و برای دو الگوی خطای متفاوت، شرط Page و Ticket بنویسید.</p>
+        <p>مرجع <a href="https://sre.google/workbook/alerting-on-slos/" lang="en" dir="ltr">Google SRE Workbook: Alerting on SLOs</a></p>
+        <details class="chapter-interview">
+          <summary>سؤال‌های مصاحبهٔ فصل ۱۱</summary>
+          <ol>
+            <li>SLI، SLO و SLA را برای سرویس پرداخت چطور تعریف می‌کنید و هر کدام چه تصمیمی را ممکن می‌کنند؟</li>
+            <li>چرا برای SLI تأخیر، نسبت درخواست‌های زیر آستانه می‌تواند از میانگین یا نمودار p95 به هدف کاربر نزدیک‌تر باشد؟</li>
+            <li>در یک سرویس کم‌ترافیک، چطور جلوی Pageهای بی‌مورد را می‌گیرید و قطعی واقعی را همچنان تشخیص می‌دهید؟</li>
+            <li lang="en" dir="ltr">Given a 99.9% availability SLO and a 1% bad-event ratio, what is the burn rate and how would you alert on it?</li>
+          </ol>
+        </details>
+      </article>
+
+      <article id="dotnet-diagnostics" class="observability-chapter" aria-labelledby="dotnet-diagnostics-title">
+        <h3 id="dotnet-diagnostics-title">۱۲. عیب‌یابی .NET Runtime، Dependencyها و Profiling</h3>
+        <p>اگر زمان پاسخ بالا رفته و CPU کم است، زمان انتظار برای Thread، اتصال پایگاه‌داده یا سرویس وابسته می‌تواند علت باشد. نخست محدودهٔ مشکل را با Metrics و Traces کوچک کنید و بعد سراغ ابزار دقیق‌تر بروید.</p>
+        <ul>
+          <li>پایش CPU، حافظهٔ پردازه، Managed Heap، تخصیص حافظه، Garbage Collection (GC)، مدت توقف GC، Exception Rate و صف ThreadPool. بررسی Sync-over-async، ThreadPool Starvation و Memory Leak.</li>
+          <li>انتخاب <bdi><code>dotnet-counters</code></bdi> برای روند زنده، <bdi><code>dotnet-trace</code></bdi> برای رخدادها و CPU Sampling، <bdi><code>dotnet-gcdump</code></bdi> برای نمای Managed Heap و <bdi><code>dotnet-dump</code></bdi> یا <bdi><code>dotnet-monitor</code></bdi> برای گردآوری شواهد بیشتر.</li>
+          <li>رفتار Kestrel، Connection Pool، EF Core و SQL، تشخیص N+1، کندی Query، Lock و Timeout؛ بررسی HttpClient، Redis و Broker از روی خط زمانی Trace و شاخص‌های اختصاصی هر Dependency.</li>
+          <li>پایش Jobهای پس‌زمینه و Queue با Backlog، نرخ پردازش، سن قدیمی‌ترین پیام، Retry و Dead-letter. مقایسهٔ قبل و بعد تغییر با بار قابل تکرار.</li>
+          <li>تحلیل هزینهٔ Profiling در Production، انتخاب نمونهٔ کوتاه و محدود، کنترل دسترسی به Dumpها و بررسی وجود دادهٔ حساس قبل از اشتراک‌گذاری شواهد.</li>
+        </ul>
+        <p class="chapter-lab"><strong>تمرین</strong> در یک اجرای آزمایشی، بلوکه‌شدن ThreadPool و کندی SQL را جدا شبیه‌سازی کنید. برای هرکدام نمودار، Trace و یک شاهد تکمیلی از ابزار .NET ثبت کنید.</p>
+        <p>مرجع <a href="https://learn.microsoft.com/en-us/dotnet/core/diagnostics/" lang="en" dir="ltr">.NET diagnostics tools</a></p>
+        <details class="chapter-interview">
+          <summary>سؤال‌های مصاحبهٔ فصل ۱۲</summary>
+          <ol>
+            <li>Latency بالا، CPU پایین و صف رو‌به‌رشد ThreadPool را چگونه از خطای SQL Connection Pool تفکیک می‌کنید؟</li>
+            <li>چطور رشد Managed Heap ناشی از Memory Leak را از افزایش Working Set یا تخصیص موقت تشخیص می‌دهید؟</li>
+            <li>برای یک کندی متناوب در Production، چه زمانی Counter کافی است و چه زمانی Trace یا Dump می‌گیرید؟</li>
+            <li lang="en" dir="ltr">How would you prove that a dependency, rather than ASP.NET Core itself, is driving p99 latency?</li>
+          </ol>
+        </details>
+      </article>
+    </section>
+
+    <section aria-labelledby="senior-title">
+      <h2 id="senior-title">سطح Senior · طراحی و بهره‌برداری در Production</h2>
+
+      <article id="platform" class="observability-chapter" aria-labelledby="platform-title">
+        <h3 id="platform-title">۱۳. پایش Kubernetes، زیرساخت و Cloud</h3>
+        <p>وقتی Pod جابه‌جا می‌شود، IP آن تغییر می‌کند. مسیر جمع‌آوری Metrics باید سرویس جدید را پیدا کند و داشبورد باید بتواند داده را در سطح سرویس یا Workload کنار هم قرار دهد.</p>
+        <ul>
+          <li>پایش Node، Pod، Container و Workload. تمایز داده‌های node_exporter، cAdvisor، kube-state-metrics و Metrics برنامه و تفاوت CPU Throttling، Memory Limit و OOMKilled.</li>
+          <li>Prometheus Operator و Service Discovery، انتخاب <bdi><code>ServiceMonitor</code></bdi> یا <bdi><code>PodMonitor</code></bdi>، Scope و Permission لازم برای کشف Targetها و بررسی Label Selectorها.</li>
+          <li>استفاده از Startup، Readiness و Liveness Probe، پیگیری Restart و Eventهای Kubernetes، و حفظ نمودار سطح سرویس پس از جایگزینی Podها یا Canary Release.</li>
+          <li>مقایسهٔ استقرار خودمدیریت‌شده و سرویس مدیریت‌شده. نگاشت Metrics، Logs و Traces در Azure Monitor، Application Insights، Log Analytics و KQL؛ مقایسهٔ مفهومی با AWS CloudWatch و X-Ray.</li>
+        </ul>
+        <p class="chapter-lab"><strong>تمرین</strong> یک Replica را در محیط آزمایشی Kubernetes جایگزین کنید. کشف Target جدید، ادامهٔ نمودار در سطح Workload و رفتار Alert را بررسی کنید.</p>
+        <p>مراجع <a href="https://prometheus-operator.dev/docs/developer/getting-started/" lang="en" dir="ltr">Prometheus Operator</a>، <a href="https://kubernetes.io/docs/concepts/workloads/pods/probes/" lang="en" dir="ltr">Kubernetes probes</a> و <a href="https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-enable?tabs=aspnetcore" lang="en" dir="ltr">Azure Monitor OpenTelemetry</a></p>
+        <details class="chapter-interview">
+          <summary>سؤال‌های مصاحبهٔ فصل ۱۳</summary>
+          <ol>
+            <li>اگر Pod جدید Ready است ولی در Prometheus هیچ Targetی ندارد، کدام Selector، Endpoint و Permission را بررسی می‌کنید؟</li>
+            <li>چگونه علت OOMKilled یک Container را از فشار حافظه روی Node جدا می‌کنید؟</li>
+            <li>بعد از Deploy، درخواست‌ها کند شده‌اند و CPU پردازه پایین است. برای اثبات CPU Throttling چه داده‌ای لازم دارید؟</li>
+            <li lang="en" dir="ltr">What would drive your choice between a managed observability platform and a self-hosted stack for .NET services?</li>
+          </ol>
+        </details>
+      </article>
+
+      <article id="production-architecture" class="observability-chapter" aria-labelledby="production-architecture-title">
+        <h3 id="production-architecture-title">۱۴. معماری مقیاس‌پذیر، امنیت داده و کنترل هزینه</h3>
+        <p>اگر چند تیم و چند Region داده به یک Backend بفرستند، باید بدانیم چه چیزی حجم سیستم را بالا می‌برد، قطع هر بخش چه اثری دارد و چه کسانی مجازند داده‌ها را ببینند.</p>
+        <ul>
+          <li>برآورد فعال بودن Time Series از ترکیب Labelها و Replicaها، ظرفیت ingest، فضای دیسک، Retention، چرخهٔ عمر داده و هزینهٔ Query با بودجهٔ جداگانه برای Metrics، Logs و Traces.</li>
+          <li>Prometheus HA برای ادامهٔ جمع‌آوری هنگام خرابی Replica، Sharding برای تقسیم بار، Remote Write، تفاوت Federation با ذخیره‌سازی بلندمدت و نقش Deduplication در Thanos یا Grafana Mimir.</li>
+          <li>کاهش حجم با Cardinality Budget، فیلتر، Aggregation، Recording Rule، Sampling و سیاست Retention. سنجش هزینه در برابر از دست رفتن دقت یا شواهد اختلال.</li>
+          <li>TLS و mTLS، احراز هویت Endpoint، محدود کردن <bdi><code>/metrics</code></bdi> و OTLP به شبکهٔ مجاز، Secret Management، RBAC، Tenant Isolation و دسترسی کنترل‌شده به دادهٔ Production.</li>
+          <li>کنترل اطلاعات شخصی و مالی، Data Residency، Redaction پیش از Export، Retention و حذف داده. طراحی برای خرابی منطقه، بازیابی، Backup تنظیمات و پایش خود پشتهٔ Observability.</li>
+        </ul>
+        <p class="chapter-lab"><strong>تمرین</strong> مسیر جمع‌آوری چندسرویسی را برای دو Region طراحی کنید. برآورد ظرفیت، کنترل دسترسی، رفتار هنگام قطعی یک مقصد و شواهد مورد نیاز برای تأیید بازیابی را ثبت کنید.</p>
+        <p>مراجع <a href="https://prometheus.io/docs/prometheus/latest/storage/" lang="en" dir="ltr">Prometheus storage</a> و <a href="https://prometheus.io/docs/operating/security/" lang="en" dir="ltr">Prometheus security</a></p>
+        <details class="chapter-interview">
+          <summary>سؤال‌های مصاحبهٔ فصل ۱۴</summary>
+          <ol>
+            <li>وقتی ingest متریک‌ها ده برابر شده، چگونه Label پرتنوع، Scrape مکرر و رشد واقعی سرویس‌ها را از هم تشخیص می‌دهید؟</li>
+            <li>چرا HA و Sharding دو مسئلهٔ متفاوت را حل می‌کنند و سامانهٔ Query کجا به Deduplication نیاز دارد؟</li>
+            <li>اگر یک مشتری درخواست حذف دادهٔ شخصی از Telemetry بدهد، طراحی جمع‌آوری، دسترسی و Retention چه نقشی دارد؟</li>
+            <li lang="en" dir="ltr">How would you design a multi-region telemetry pipeline that survives a regional outage within a fixed storage budget?</li>
+          </ol>
+        </details>
+      </article>
+
+      <article id="incident-response" class="observability-chapter" aria-labelledby="incident-response-title">
+        <h3 id="incident-response-title">۱۵. Incident Response و Observability as Code</h3>
+        <p>پس از انتشار، خطای پرداخت بالا می‌رود. ابتدا اثر روی کاربر را بسنجید، تغییر اخیر را پیدا کنید و تصمیم بگیرید چه کاری سریع‌تر اثر اختلال را کاهش می‌دهد. جمع‌آوری شواهد برای علت‌یابی هم‌زمان ادامه دارد.</p>
+        <ul>
+          <li>تشخیص شدت، تعیین مالک و دامنهٔ اختلال، Triage، مقایسهٔ قبل و بعد از Deploy، استفاده از Annotation و دنبال‌کردن شواهد از Alert به Dashboard، Trace، Log و تغییر کد.</li>
+          <li>آزمودن فرضیه به‌صورت قابل تکرار؛ انتخاب Mitigation مانند Rollback یا کاهش بار و تأیید Recovery از دید کاربر و SLI، همراه با گزارش وضعیت برای تیم.</li>
+          <li>نوشتن Runbook و Postmortem بدون سرزنش، ساخت Timeline، ثبت عوامل مؤثر، مالک و معیار پایان برای اقدام‌ها و استفادهٔ عملی از MTTD و MTTR با تعریف زمان شروع و پایان.</li>
+          <li>مدیریت Dashboard، Alert Rule و تنظیمات Collector در Git، بازبینی در CI، بررسی <bdi><code>promtool check rules</code></bdi>، آزمون Rule، Smoke Test سیگنال‌ها و آزمون مسیر هشدار تا گیرنده.</li>
+          <li>اعتبارسنجی فرضیه با Load Test و Fault Injection کنترل‌شده در آزمایشگاه، سنجش Canary با SLI و پایش خود پشته با Synthetic Check یا هشدار Heartbeat.</li>
+        </ul>
+        <p class="chapter-lab"><strong>تمرین</strong> اختلال 5xx بعد از Deploy آزمایشی را بازسازی کنید. یک Timeline از زمان هشدار تا تأیید Recovery و یک اقدام اصلاحی قابل اندازه‌گیری تحویل دهید.</p>
+        <p>مرجع <a href="https://sre.google/workbook/incident-response/" lang="en" dir="ltr">Google SRE Workbook: Incident Response</a></p>
+        <details class="chapter-interview">
+          <summary>سؤال‌های مصاحبهٔ فصل ۱۵</summary>
+          <ol>
+            <li>پنج دقیقهٔ اول بعد از هشدار افزایش 5xx چه کار می‌کنید و در چه شرایطی Rollback را انتخاب می‌کنید؟</li>
+            <li>چگونه نشان می‌دهید Deploy عامل اختلال بوده و افزایش خطا صرفاً با آن هم‌زمان نشده است؟</li>
+            <li>اگر داشبورد و Alert هر دو پس از تغییر یک Label خراب شوند، چه بررسی‌ای این Regression را پیش از Merge می‌گیرد؟</li>
+            <li lang="en" dir="ltr">Walk me through a production incident you handled, including customer impact, mitigation, recovery evidence, and follow-up.</li>
+          </ol>
+        </details>
+      </article>
+
+      <article id="capstone" class="observability-chapter" aria-labelledby="capstone-title">
+        <h3 id="capstone-title">۱۶. پروژهٔ نهایی سیستم پرداخت و مصاحبهٔ آزمایشی Senior .NET</h3>
+        <p>آزمایشگاه دو‌روزه را به یک سیستم کوچک شامل Payment API، Worker، صف پیام و پایگاه‌داده تبدیل کنید. در پایان باید بتوانید یک اختلال را بازسازی کنید و تصمیم خود را بر پایهٔ داده توضیح دهید.</p>
+        <ul>
+          <li>تحویل استک قابل راه‌اندازی با Docker Compose، تنظیمات OpenTelemetry Collector، Prometheus و Grafana و دسترسی به Logs در Loki و Traces در Tempo یا Jaeger.</li>
+          <li>تحویل یک داشبورد سرویس، یک داشبورد وابستگی‌ها، دو SLI قابل اندازه‌گیری، یک SLO با Error Budget، هشدار مصرف بودجه و هشدار مستقل قطع Telemetry.</li>
+          <li>آزمایش چهار سناریو شامل افزایش 5xx، کندی SQL، رشد Backlog و قطعی مقصد Telemetry. برای هر سناریو Signal اولیه، شواهد تأیید و نتیجهٔ بازیابی را ثبت کنید.</li>
+          <li>آمادگی برای سه بخش مصاحبه شامل نوشتن Query، System Design زیر محدودیت هزینه و پیاده‌روی در یک Incident. پاسخ را با اثر بر کاربر، فرضیه، شاهد، اقدام و نتیجه ساختاربندی کنید.</li>
+        </ul>
+        <p class="chapter-lab"><strong>معیار پذیرش پروژه</strong> یک هم‌تیمی بتواند آزمایشگاه را بالا بیاورد، یک هشدار را بازسازی کند، از خود هشدار به شواهد Trace و Log برسد و رفع اختلال را با SLI تأیید کند.</p>
+        <details class="chapter-interview">
+          <summary>سؤال‌های مصاحبهٔ فصل ۱۶</summary>
+          <ol>
+            <li>برای یک پلتفرم پرداخت با سه Region و چند تیم، مسیر Telemetry، SLO و مرز مالکیت را چطور طراحی می‌کنید؟</li>
+            <li>اگر SLO موفقیت خوب است اما صف تأیید پرداخت طولانی شده، SLI از دید کاربر را چگونه اصلاح می‌کنید؟</li>
+            <li>اگر بودجهٔ Observability نصف شود، چه Signalsی را حفظ می‌کنید و چطور مطمئن می‌شوید تشخیص اختلال تضعیف نشده است؟</li>
+            <li lang="en" dir="ltr">Design an observability strategy for a slow payment flow spanning an ASP.NET Core API, SQL, and a message consumer. Show how you would validate it during an incident.</li>
+          </ol>
+        </details>
+      </article>
+    </section>
+  </main>
+  </div>
+
+  <footer class="site-footer">
+    <p>© آکادمی مهندسی نرم‌افزار</p>
+    <nav aria-label="پیوندهای پایانی">
+      <a href="#chapters">بازگشت به فهرست فصل‌ها</a>
+      <a href="../../devops/">دوره‌های دوآپس و کلاد</a>
+    </nav>
+  </footer>
+</body>
+</html>
