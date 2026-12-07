@@ -15,11 +15,12 @@ test('Linux course catalog renders all chapters and marks the selected lesson', 
   const html = renderLinuxNavigation('linux-and-ubuntu');
 
   assert.equal(linuxChapters.length, 7);
-  assert.equal(availableLessons.length, 4);
+  assert.equal(availableLessons.length, 8);
   assert.equal((html.match(/class="course-chapter"/g) || []).length, 7);
   assert.match(html, /href="linux-and-ubuntu\.html" aria-current="page"/);
-  assert.match(html, /data-lesson-id="filesystem-structure"[\s\S]*به‌زودی/);
-  assert.doesNotMatch(html, /href="filesystem-structure\.html"/);
+  assert.match(renderLinuxNavigation('filesystem-structure'), /href="filesystem-structure\.html" aria-current="page"/);
+  assert.match(html, /data-lesson-id="reading-files"[\s\S]*به‌زودی/);
+  assert.doesNotMatch(html, /href="reading-files\.html"/);
 });
 
 test('Linux course overview and lessons use the right-hand course shell', () => {
@@ -44,6 +45,12 @@ test('Linux course overview and lessons use the right-hand course shell', () => 
 test('Linux overview navigation prefixes lesson links with the lessons directory', () => {
   const html = renderLinuxNavigation('', 'lessons/');
   assert.match(html, /href="lessons\/linux-and-ubuntu\.html"/);
+  const overview = fs.readFileSync(path.join(courseRoot, 'index.html'), 'utf8');
+  for (const id of ['filesystem-structure', 'paths-and-navigation', 'file-operations', 'file-naming']) {
+    const lessonLink = new RegExp(`href="lessons/${id}\\.html"`);
+    assert.match(html, lessonLink);
+    assert.match(overview, lessonLink);
+  }
   assert.match(html, /<details class="course-chapter" open>/);
 });
 

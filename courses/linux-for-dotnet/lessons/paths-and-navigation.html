@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="شناخت مسیر مطلق و نسبی و تمرین pwd، ls، cd و تبدیل مسیر ویندوز در WSL.">
+  <title>مسیرها و حرکت بین پوشه‌ها | آموزش لینوکس توسط چت‌جی‌پی‌تی</title>
+  <script>
+    (() => {
+      document.documentElement.classList.add('js');
+      let storedTheme = null;
+      try { storedTheme = localStorage.getItem('dotnet-academy-theme'); } catch (_) { }
+      const systemDark = matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = storedTheme === 'dark' || storedTheme === 'light'
+        ? storedTheme
+        : systemDark ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="stylesheet" href="../../microservices/course.css">
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course-navigation.js"></script>
+  <script defer src="../course.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#lesson-content">پرش به محتوای درس</a>
+  <header class="course-header">
+    <a href="../../../index.html">آکادمی مهندسی نرم‌افزار</a>
+    <span class="course-name">آموزش <bdi lang="en">Linux</bdi> برای برنامه‌نویسان <bdi lang="en">.NET</bdi></span>
+    <button id="course-menu-toggle" type="button" aria-expanded="false" aria-controls="course-sidebar">فهرست فصل‌ها</button>
+    <button id="theme-toggle" type="button" aria-pressed="false" aria-label="فعال‌کردن تم تیره" title="فعال‌کردن تم تیره">تم</button>
+  </header>
+  <div class="course-shell">
+    <aside id="course-sidebar" class="course-sidebar" aria-label="سرفصل‌های آموزش Linux" data-current-lesson="paths-and-navigation">
+      <h2>سرفصل‌های آموزش <bdi lang="en">Linux</bdi></h2>
+      <p><a href="../#outline-title">مشاهدهٔ فهرست کامل سرفصل‌ها</a></p>
+    </aside>
+    <main id="lesson-content" class="lesson-content">
+    <nav class="breadcrumb" aria-label="مسیر راهنما">
+      <a href="../../../devops/">دوآپس</a>
+      <span aria-hidden="true">/</span>
+      <a href="../#files-and-paths">فایل‌ها و مسیرها</a>
+    </nav>
+    <article class="lesson-body">
+      <header class="article-header">
+        <span class="article-tag">فصل دوم · درس ۲ از ۴</span>
+        <h1>مسیرها و حرکت بین پوشه‌ها</h1>
+      </header>
+      <div class="divider"></div>
+      <p>در Bash خط اول یک پوشهٔ تمرینی و دو زیرپوشهٔ <code>src</code> و <code>docs</code> می‌سازد. <bdi dir="ltr"><code>mkdir -p</code></bdi> پوشه‌های والدِ لازم را هم می‌سازد. Bash مقدار <bdi dir="ltr"><code>$HOME</code></bdi> را با مسیر پوشهٔ شخصی جایگزین می‌کند. با <bdi dir="ltr"><code>&amp;&amp;</code></bdi>، فرمان بعدی فقط وقتی اجرا می‌شود که فرمان قبلی موفق باشد.</p>
+      <div class="code-block"><div class="code-header" lang="en">Bash</div><pre><code>mkdir -p "$HOME/linux-practice/chapter-02/src" "$HOME/linux-practice/chapter-02/docs" &amp;&amp;&#10;  cd "$HOME/linux-practice/chapter-02" &amp;&amp;&#10;  pwd &amp;&amp;&#10;  ls</code></pre></div>
+      <p><code>cd</code> پوشهٔ جاری Bash را عوض می‌کند. <code>pwd</code> مسیر پوشهٔ جاری را چاپ می‌کند و <code>ls</code> محتوای آن را نشان می‌دهد. اگر نام کاربر <code>sara</code> باشد، <code>pwd</code> مسیری مثل <bdi dir="ltr"><code>/home/sara/linux-practice/chapter-02</code></bdi> می‌دهد. در خروجی <code>ls</code> باید دست‌کم <code>docs</code> و <code>src</code> را ببینی.</p>
+      <h2>مسیر از کجا شروع می‌شود؟</h2>
+      <ul>
+        <li><strong>مسیر مطلق</strong> با <bdi dir="ltr"><code>/</code></bdi> شروع می‌شود و از ریشه خوانده می‌شود. از هر پوشه‌ای می‌توانی <bdi dir="ltr"><code>cd /etc</code></bdi> را اجرا کنی.</li>
+        <li><strong>مسیر نسبی</strong> از پوشهٔ جاری خوانده می‌شود. <bdi dir="ltr"><code>cd src</code></bdi> یعنی «در پوشهٔ فعلی دنبال پوشهٔ <code>src</code> بگرد».</li>
+      </ul>
+      <p>از <code>chapter-02</code> دستورهای زیر را به‌ترتیب اجرا کن. <bdi dir="ltr"><code>..</code></bdi> یعنی پوشهٔ والد و <bdi dir="ltr"><code>.</code></bdi> یعنی همین پوشه. <bdi dir="ltr"><code>cd -</code></bdi> به پوشهٔ قبلی برمی‌گردد و مسیرش را چاپ می‌کند.</p>
+      <div class="code-block"><div class="code-header" lang="en">Bash</div><pre><code>cd src &amp;&amp; pwd&#10;cd ../docs &amp;&amp; pwd&#10;cd -&#10;ls .</code></pre></div>
+      <p>مسیر اول به <bdi dir="ltr"><code>/src</code></bdi> و مسیر دوم به <bdi dir="ltr"><code>/docs</code></bdi> ختم می‌شود. <bdi dir="ltr"><code>cd -</code></bdi> تو را به <code>src</code> برمی‌گرداند. <bdi dir="ltr"><code>ls .</code></bdi> در پوشهٔ تازه و خالی چیزی چاپ نمی‌کند. اگر <bdi dir="ltr"><code>cd</code></bdi> بدون آرگومان بزنی، به پوشهٔ شخصی می‌روی.</p>
+      <p>محل اجرای فرمان برای پروژهٔ .NET هم مهم است. اگر پروژه‌ای در <bdi dir="ltr"><code>src/WebApi/WebApi.csproj</code></bdi> داری، <bdi dir="ltr"><code>dotnet build ./src/WebApi/WebApi.csproj</code></bdi> را از پوشهٔ اصلی همان پروژه اجرا کن. اگر از داخل <code>src</code> اجرا می‌کنی، مسیر نسبی فایل <bdi dir="ltr"><code>./WebApi/WebApi.csproj</code></bdi> است.</p>
+      <h2>در WSL مسیر ویندوز را چطور وارد کنیم؟</h2>
+      <p>مسیرهای لینوکس از <bdi dir="ltr"><code>/</code></bdi> استفاده می‌کنند. در Bash مسیر ویندوز را در کوتیشن تک به <code>wslpath</code> بده تا شکل لینوکسی آن را ببینی. اگر پوشهٔ نمونه در سیستم تو وجود ندارد، مسیر پوشهٔ دلخواهت را جایگزین کن.</p>
+      <div class="code-block"><div class="code-header" lang="en">Bash</div><pre><code>wslpath 'D:\Work\My App'</code></pre></div>
+      <p>با تنظیمات پیش‌فرض و در صورت دسترسی به درایو D، خروجی می‌تواند <bdi dir="ltr"><code>/mnt/d/Work/My App</code></bdi> باشد. برای ورود به این پوشه بنویس <bdi dir="ltr"><code>cd "/mnt/d/Work/My App"</code></bdi>. کوتیشن باعث می‌شود Bash کل مسیر دارای فاصله را یک آرگومان ببیند. اگر <bdi lang="en">No such file or directory</bdi> دیدی، با <code>pwd</code> موقعیت فعلی و با <code>ls</code> محتوای پوشهٔ والد را بررسی کن.</p>
+      <h2>تمرین کوتاه</h2>
+      <p>از <code>src</code>، با یک مسیر نسبی وارد <code>docs</code> شو. سپس بدون تغییر پوشهٔ جاری، محتوای پوشهٔ والد را فهرست کن و با <code>pwd</code> موقعیت فعلی را دوباره ببین.</p>
+      <details>
+        <summary>پاسخ تمرین</summary>
+        <div class="code-block"><div class="code-header" lang="en">Bash</div><pre><code>cd "$HOME/linux-practice/chapter-02/src" &amp;&amp;&#10;  cd ../docs &amp;&amp;&#10;  ls .. &amp;&amp;&#10;  pwd</code></pre></div>
+        <p><bdi dir="ltr"><code>ls ..</code></bdi> دست‌کم <code>docs</code> و <code>src</code> را نشان می‌دهد و خروجی <code>pwd</code> همچنان به <bdi dir="ltr"><code>/docs</code></bdi> ختم می‌شود.</p>
+      </details>
+      <p><a href="https://learn.microsoft.com/windows/dev-environment/wsl-interop#path-translation">تبدیل مسیرها با <code>wslpath</code> در Microsoft Learn</a>.</p>
+    </article>
+    <nav class="lesson-pager" aria-label="جابه‌جایی بین درس‌ها">
+      <a rel="prev" href="filesystem-structure.html">درس قبلی، ساختار پوشه‌های Linux</a>
+      <a href="../#files-and-paths">بازگشت به سرفصل‌های فصل دوم</a>
+      <a rel="next" href="file-operations.html">درس بعدی، ساخت، کپی، جابه‌جایی و حذف</a>
+    </nav>
+    </main>
+  </div>
+</body>
+</html>

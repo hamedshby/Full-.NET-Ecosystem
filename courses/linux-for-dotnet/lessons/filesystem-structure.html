@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="شناخت ریشه، پوشهٔ شخصی و پوشه‌های سیستمی لینوکس و تفاوت آن‌ها با درایوهای ویندوز در WSL.">
+  <title>ساختار پوشه‌های Linux | آموزش لینوکس توسط چت‌جی‌پی‌تی</title>
+  <script>
+    (() => {
+      document.documentElement.classList.add('js');
+      let storedTheme = null;
+      try { storedTheme = localStorage.getItem('dotnet-academy-theme'); } catch (_) { }
+      const systemDark = matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = storedTheme === 'dark' || storedTheme === 'light'
+        ? storedTheme
+        : systemDark ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="stylesheet" href="../../microservices/course.css">
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course-navigation.js"></script>
+  <script defer src="../course.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#lesson-content">پرش به محتوای درس</a>
+  <header class="course-header">
+    <a href="../../../index.html">آکادمی مهندسی نرم‌افزار</a>
+    <span class="course-name">آموزش <bdi lang="en">Linux</bdi> برای برنامه‌نویسان <bdi lang="en">.NET</bdi></span>
+    <button id="course-menu-toggle" type="button" aria-expanded="false" aria-controls="course-sidebar">فهرست فصل‌ها</button>
+    <button id="theme-toggle" type="button" aria-pressed="false" aria-label="فعال‌کردن تم تیره" title="فعال‌کردن تم تیره">تم</button>
+  </header>
+  <div class="course-shell">
+    <aside id="course-sidebar" class="course-sidebar" aria-label="سرفصل‌های آموزش Linux" data-current-lesson="filesystem-structure">
+      <h2>سرفصل‌های آموزش <bdi lang="en">Linux</bdi></h2>
+      <p><a href="../#outline-title">مشاهدهٔ فهرست کامل سرفصل‌ها</a></p>
+    </aside>
+    <main id="lesson-content" class="lesson-content">
+    <nav class="breadcrumb" aria-label="مسیر راهنما">
+      <a href="../../../devops/">دوآپس</a>
+      <span aria-hidden="true">/</span>
+      <a href="../#files-and-paths">فایل‌ها و مسیرها</a>
+    </nav>
+    <article class="lesson-body">
+      <header class="article-header">
+        <span class="article-tag">فصل دوم · درس ۱ از ۴</span>
+        <h1>ساختار پوشه‌های <bdi lang="en">Linux</bdi></h1>
+      </header>
+      <div class="divider"></div>
+      <p>در ترمینال Ubuntu، یک‌بار محتوای <bdi dir="ltr"><code>/</code></bdi> و یک‌بار محتوای <bdi dir="ltr"><code>~</code></bdi> را ببین. در اولی معمولاً نام‌هایی مثل <code>etc</code> و <code>usr</code> می‌بینی. دومی پوشهٔ شخصی توست و ممکن است در یک نصب تازه تقریباً خالی به نظر برسد.</p>
+      <div class="code-block"><div class="code-header" lang="en">Bash</div><pre><code>ls /&#10;ls ~</code></pre></div>
+      <h2>از ریشه تا پوشهٔ شخصی</h2>
+      <p>پوشه‌ها در لینوکس یک درخت می‌سازند. <bdi dir="ltr"><code>/</code></bdi> بالاترین نقطهٔ درخت و «ریشه» است. در مسیر <bdi dir="ltr"><code>/home/sara</code></bdi>، از ریشه وارد <code>home</code> و بعد وارد <code>sara</code> می‌شوی. Bash علامت <bdi dir="ltr"><code>~</code></bdi> را به مسیر پوشهٔ شخصی تو تبدیل می‌کند.</p>
+      <table>
+        <caption>پوشه‌های رایج در Ubuntu</caption>
+        <thead><tr><th scope="col">مسیر</th><th scope="col">چه چیزی آنجا پیدا می‌کنی؟</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><bdi dir="ltr"><code>/home</code></bdi></th><td>پوشه‌های شخصی کاربران عادی، مثل <bdi dir="ltr"><code>/home/sara</code></bdi>.</td></tr>
+          <tr><th scope="row"><bdi dir="ltr"><code>/root</code></bdi></th><td>پوشهٔ شخصی کاربر مدیر سیستم، یعنی <code>root</code>.</td></tr>
+          <tr><th scope="row"><bdi dir="ltr"><code>/etc</code></bdi></th><td>تنظیمات سیستم و سرویس‌ها. <bdi dir="ltr"><code>/etc/os-release</code></bdi> اطلاعات توزیع را نشان می‌دهد.</td></tr>
+          <tr><th scope="row"><bdi dir="ltr"><code>/usr/bin</code></bdi></th><td>بسیاری از برنامه‌های خط فرمان، مثل <code>ls</code>.</td></tr>
+          <tr><th scope="row"><bdi dir="ltr"><code>/var/log</code></bdi></th><td>محل بسیاری از گزارش‌های سیستم و سرویس‌ها. هر برنامه می‌تواند گزارشش را در جای دیگری بنویسد.</td></tr>
+          <tr><th scope="row"><bdi dir="ltr"><code>/tmp</code></bdi></th><td>فایل‌های موقتی که ممکن است پاک شوند.</td></tr>
+          <tr><th scope="row"><bdi dir="ltr"><code>/mnt</code></bdi></th><td>یکی از محل‌هایی که سیستم‌فایل دیگری را به درخت وصل می‌کند. در WSL معمولاً درایوهای ویندوز را اینجا می‌بینی.</td></tr>
+        </tbody>
+      </table>
+      <h2>در WSL فایل‌های ویندوز و لینوکس کجا هستند؟</h2>
+      <p>وقتی WSL یک درایو ویندوز را «mount» می‌کند، فایل‌های همان درایو از یک مسیر لینوکسی در دسترس قرار می‌گیرند. با تنظیمات پیش‌فرض، <bdi dir="ltr"><code>C:\</code></bdi> از <bdi dir="ltr"><code>/mnt/c</code></bdi> و، اگر درایو <bdi dir="ltr"><code>D:\</code></bdi> وصل شده باشد، فایل‌های آن از <bdi dir="ltr"><code>/mnt/d</code></bdi> دیده می‌شوند. مثلاً <bdi dir="ltr"><code>D:\Work\My App</code></bdi> می‌شود <bdi dir="ltr"><code>/mnt/d/Work/My App</code></bdi>.</p>
+      <p>اگر <code>dotnet build</code> و Git را عمدتاً داخل WSL اجرا می‌کنی، پروژه را در سیستم‌فایل لینوکس، مثلاً در <bdi dir="ltr"><code>~/projects</code></bdi>، نگه دار. به‌خصوص در WSL 2، کار با تعداد زیادی فایل از مسیرهای <bdi dir="ltr"><code>/mnt/c</code></bdi> یا <bdi dir="ltr"><code>/mnt/d</code></bdi> می‌تواند کندتر باشد. اگر بیشتر با ابزارهای بومی ویندوز کار می‌کنی، نگه‌داشتن پروژه روی درایو ویندوز مناسب‌تر است. تمرین‌های این فصل را با کاربر عادی در پوشهٔ شخصی لینوکس انجام بده.</p>
+      <p>برای دیدن پوشهٔ شخصی لینوکس در File Explorer، داخل Ubuntu این دستورها را بزن. نقطهٔ انتهای دستور یعنی «همین پوشه». در نوار آدرس Explorer هم می‌توانی <bdi dir="ltr"><code>\\wsl$</code></bdi> را وارد و توزیع خودت را انتخاب کنی.</p>
+      <div class="code-block"><div class="code-header" lang="en">Bash</div><pre><code>cd ~ &amp;&amp; explorer.exe .</code></pre></div>
+      <h2>تمرین کوتاه</h2>
+      <p>مسیر پوشهٔ شخصی‌ات را چاپ کن و نام درایوهای در دسترس را در <bdi dir="ltr"><code>/mnt</code></bdi> ببین. کدام مسیر محل تمرین‌های لینوکسی توست؟</p>
+      <details>
+        <summary>پاسخ تمرین</summary>
+        <div class="code-block"><div class="code-header" lang="en">Bash</div><pre><code>cd ~ &amp;&amp; pwd&#10;ls /mnt</code></pre></div>
+        <p>خط اول معمولاً مسیری مثل <bdi dir="ltr"><code>/home/sara</code></bdi> نشان می‌دهد. تمرین‌ها را زیر همان مسیر نگه دار. اگر در خروجی خط دوم <code>c</code> یا <code>d</code> دیدی، می‌توانی با <bdi dir="ltr"><code>ls /mnt/c</code></bdi> یا <bdi dir="ltr"><code>ls /mnt/d</code></bdi> محتوای آن درایو را ببینی. خروجی به درایوها و تنظیمات WSL تو بستگی دارد.</p>
+      </details>
+      <p><a href="https://ubuntu.com/project/docs/how-ubuntu-is-made/concepts/filesystem-hierarchy-standard/">ساختار پوشه‌ها در مستندات Ubuntu</a> و <a href="https://learn.microsoft.com/windows/wsl/filesystems">کار با سیستم‌فایل‌های Windows و WSL در Microsoft Learn</a>.</p>
+    </article>
+    <nav class="lesson-pager" aria-label="جابه‌جایی بین درس‌ها">
+      <a rel="prev" href="commands-and-help.html">درس قبلی، ساختار دستور و راهنما</a>
+      <a href="../#files-and-paths">بازگشت به سرفصل‌های فصل دوم</a>
+      <a rel="next" href="paths-and-navigation.html">درس بعدی، مسیرها و حرکت بین پوشه‌ها</a>
+    </nav>
+    </main>
+  </div>
+</body>
+</html>

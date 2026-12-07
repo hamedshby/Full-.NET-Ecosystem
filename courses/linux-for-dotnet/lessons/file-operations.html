@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="کار با mkdir، touch، cp، mv، rm و rmdir در یک پوشهٔ تمرینی و توجه به اثر حذف فایل‌ها در WSL.">
+  <title>ساخت، کپی، جابه‌جایی و حذف فایل و پوشه | آموزش لینوکس توسط چت‌جی‌پی‌تی</title>
+  <script>
+    (() => {
+      document.documentElement.classList.add('js');
+      let storedTheme = null;
+      try { storedTheme = localStorage.getItem('dotnet-academy-theme'); } catch (_) { }
+      const systemDark = matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = storedTheme === 'dark' || storedTheme === 'light'
+        ? storedTheme
+        : systemDark ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="stylesheet" href="../../microservices/course.css">
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course-navigation.js"></script>
+  <script defer src="../course.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#lesson-content">پرش به محتوای درس</a>
+  <header class="course-header">
+    <a href="../../../index.html">آکادمی مهندسی نرم‌افزار</a>
+    <span class="course-name">آموزش <bdi lang="en">Linux</bdi> برای برنامه‌نویسان <bdi lang="en">.NET</bdi></span>
+    <button id="course-menu-toggle" type="button" aria-expanded="false" aria-controls="course-sidebar">فهرست فصل‌ها</button>
+    <button id="theme-toggle" type="button" aria-pressed="false" aria-label="فعال‌کردن تم تیره" title="فعال‌کردن تم تیره">تم</button>
+  </header>
+  <div class="course-shell">
+    <aside id="course-sidebar" class="course-sidebar" aria-label="سرفصل‌های آموزش Linux" data-current-lesson="file-operations">
+      <h2>سرفصل‌های آموزش <bdi lang="en">Linux</bdi></h2>
+      <p><a href="../#outline-title">مشاهدهٔ فهرست کامل سرفصل‌ها</a></p>
+    </aside>
+    <main id="lesson-content" class="lesson-content">
+    <nav class="breadcrumb" aria-label="مسیر راهنما">
+      <a href="../../../devops/">دوآپس</a>
+      <span aria-hidden="true">/</span>
+      <a href="../#files-and-paths">فایل‌ها و مسیرها</a>
+    </nav>
+    <article class="lesson-body">
+      <header class="article-header">
+        <span class="article-tag">فصل دوم · درس ۳ از ۴</span>
+        <h1>ساخت، کپی، جابه‌جایی و حذف فایل و پوشه</h1>
+      </header>
+      <div class="divider"></div>
+      <p>در Bash یک پوشهٔ تازه برای این درس بساز. <bdi dir="ltr"><code>mktemp -d</code></bdi> بخش <bdi dir="ltr"><code>XXXXXX</code></bdi> را با یک پسوند یکتا جایگزین می‌کند و مسیر پوشهٔ ساخته‌شده را چاپ می‌کند. <bdi dir="ltr"><code>$(...)</code></bdi> آن مسیر را در متغیر <code>lab</code> می‌گذارد تا بتوانی بعداً با <bdi dir="ltr"><code>"$lab"</code></bdi> به همان پوشه برگردی.</p>
+      <div class="code-block"><div class="code-header" lang="en">Bash</div><pre><code>lab=$(mktemp -d "$HOME/linux-files-ch02.XXXXXX") &amp;&amp; cd "$lab" &amp;&amp; pwd</code></pre></div>
+      <p>اگر مسیری زیر پوشهٔ شخصی‌ات دیدی، بلوک‌های بعدی را به‌ترتیب در همین ترمینال اجرا کن. اگر خطا دیدی، پیش از ادامه ساخت پوشه و ورود به آن را بررسی کن.</p>
+      <h2>ساخت فایل و پوشه</h2>
+      <div class="code-block"><div class="code-header" lang="en">Bash</div><pre><code>mkdir -p src backup&#10;touch src/notes.txt&#10;ls -l src</code></pre></div>
+      <p><code>mkdir</code> دو پوشهٔ <code>src</code> و <code>backup</code> می‌سازد. <code>touch</code> اگر فایل وجود نداشته باشد، یک فایل خالی می‌سازد و اگر وجود داشته باشد، زمان‌های فایل را به‌روزرسانی می‌کند؛ محتوای آن حفظ می‌شود. در خروجی <bdi dir="ltr"><code>ls -l src</code></bdi> نام <bdi dir="ltr"><code>notes.txt</code></bdi> و اندازهٔ صفر را می‌بینی.</p>
+      <h2>کپی، تغییر نام و جابه‌جایی</h2>
+      <div class="code-block"><div class="code-header" lang="en">Bash</div><pre><code>cp -i src/notes.txt backup/&#10;mv -i backup/notes.txt backup/notes-v1.txt&#10;mv -i src/notes.txt .&#10;ls&#10;ls backup</code></pre></div>
+      <p>در <code>cp</code> و <code>mv</code>، اول مبدأ را می‌نویسی و بعد مقصد را. خط اول یک نسخه در <code>backup</code> می‌سازد و اصل فایل را در <code>src</code> نگه می‌دارد. خط دوم نام نسخهٔ کپی را عوض می‌کند. خط سوم فایل اصلی را از <code>src</code> به پوشهٔ جاری منتقل می‌کند. بعد از اجرا، <bdi dir="ltr"><code>notes.txt</code></bdi> را با <code>ls</code> و <bdi dir="ltr"><code>notes-v1.txt</code></bdi> را با <bdi dir="ltr"><code>ls backup</code></bdi> می‌بینی.</p>
+      <p>اگر مقصد یک پوشهٔ موجود باشد، فایل با نام فعلی‌اش وارد آن می‌شود. اگر مقصد نامی مثل <bdi dir="ltr"><code>backup/notes-v1.txt</code></bdi> باشد، همان نام برای فایل مقصد استفاده می‌شود. گزینهٔ <bdi dir="ltr"><code>-i</code></bdi> پیش از بازنویسی مقصد از تو تأیید می‌گیرد.</p>
+      <p>گزینهٔ <bdi dir="ltr"><code>-R</code></bdi> کپی را به محتویات پوشه و زیرپوشه‌ها گسترش می‌دهد. بار اول، چون <code>backup-copy</code> هنوز وجود ندارد، <code>cp</code> آن را می‌سازد و <code>ls</code> فایل <bdi dir="ltr"><code>notes-v1.txt</code></bdi> را در آن نشان می‌دهد.</p>
+      <div class="code-block"><div class="code-header" lang="en">Bash</div><pre><code>cp -Ri backup backup-copy &amp;&amp; ls backup-copy</code></pre></div>
+      <h2>حذف در پوشهٔ تمرینی</h2>
+      <p><code>rm</code> فایل را مستقیماً حذف می‌کند. <code>rmdir</code> فقط پوشهٔ خالی را حذف می‌کند و اگر پوشه هنوز فایل داشته باشد، خطا می‌دهد. در مثال زیر <code>pwd</code> محل حذف را نشان می‌دهد. در پرسش <bdi dir="ltr"><code>rm -i</code></bdi> فقط برای حذف <bdi dir="ltr"><code>notes.txt</code></bdi> تمرینی تأیید بده.</p>
+      <div class="code-block"><div class="code-header" lang="en">Bash</div><pre><code>cd "$lab" &amp;&amp; pwd &amp;&amp; ls -l -- notes.txt &amp;&amp; rm -i -- notes.txt&#10;cd "$lab" &amp;&amp; rmdir -- src</code></pre></div>
+      <p>پس از تأیید، <bdi dir="ltr"><code>notes.txt</code></bdi> و پوشهٔ خالی <code>src</code> از فهرست حذف می‌شوند. <bdi dir="ltr"><code>--</code></bdi> پایان گزینه‌ها را مشخص می‌کند تا دستور نام‌های پس از آن را به‌عنوان مسیر بخواند.</p>
+      <p><strong>نکتهٔ WSL.</strong> اگر فایل زیر <bdi dir="ltr"><code>/mnt/c</code></bdi> یا <bdi dir="ltr"><code>/mnt/d</code></bdi> باشد، <code>rm</code> روی همان فایل ویندوزی عمل می‌کند. برای بازیابی روی Recycle Bin حساب نکن. گزینهٔ <bdi dir="ltr"><code>-r</code></bdi> حذف را به زیرپوشه‌ها گسترش می‌دهد و <bdi dir="ltr"><code>-f</code></bdi> پرسش تأیید را غیرفعال می‌کند. این تمرین برای حذف فایل‌ها از نام دقیق و پرسش تأیید استفاده می‌کند.</p>
+      <h2>تمرین کوتاه</h2>
+      <p>در پوشهٔ تمرینی، <bdi dir="ltr"><code>backup/notes-v1.txt</code></bdi> را با نام <bdi dir="ltr"><code>draft.txt</code></bdi> در پوشهٔ جاری کپی کن. اسم نسخهٔ جدید را به <bdi dir="ltr"><code>notes-final.txt</code></bdi> تغییر بده و فقط همان نسخه را با تأیید حذف کن.</p>
+      <details>
+        <summary>پاسخ تمرین</summary>
+        <div class="code-block"><div class="code-header" lang="en">Bash</div><pre><code>cd "$lab" &amp;&amp;&#10;  cp -i backup/notes-v1.txt draft.txt &amp;&amp;&#10;  mv -i draft.txt notes-final.txt &amp;&amp;&#10;  ls -l backup/notes-v1.txt notes-final.txt&#10;cd "$lab" &amp;&amp; rm -i -- notes-final.txt&#10;cd "$lab" &amp;&amp; ls -l backup/notes-v1.txt</code></pre></div>
+        <p>قبل از حذف، هر دو نام را می‌بینی. پس از تأیید حذف، <bdi dir="ltr"><code>backup/notes-v1.txt</code></bdi> همچنان وجود دارد.</p>
+      </details>
+      <p><a href="https://www.gnu.org/software/coreutils/manual/coreutils.html">راهنمای دستورهای فایل در GNU Coreutils</a> و <a href="https://learn.microsoft.com/windows/wsl/file-permissions">رفتار مجوزهای فایل روی درایوهای ویندوز در WSL</a>.</p>
+    </article>
+    <nav class="lesson-pager" aria-label="جابه‌جایی بین درس‌ها">
+      <a rel="prev" href="paths-and-navigation.html">درس قبلی، مسیرها و حرکت بین پوشه‌ها</a>
+      <a href="../#files-and-paths">بازگشت به سرفصل‌های فصل دوم</a>
+      <a rel="next" href="file-naming.html">درس بعدی، فایل‌های مخفی و قواعد نام‌گذاری</a>
+    </nav>
+    </main>
+  </div>
+</body>
+</html>

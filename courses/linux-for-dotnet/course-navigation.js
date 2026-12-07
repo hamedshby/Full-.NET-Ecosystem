@@ -3,7 +3,11 @@
     'linux-and-ubuntu',
     'practice-environment',
     'terminal-and-bash',
-    'commands-and-help'
+    'commands-and-help',
+    'filesystem-structure',
+    'paths-and-navigation',
+    'file-operations',
+    'file-naming'
   ]);
 
   const linuxChapters = [

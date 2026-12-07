@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="مشاهدهٔ فایل‌های مخفی، کار با نام‌های دارای فاصله و بررسی حساسیت به حروف در Linux و WSL.">
+  <title>فایل‌های مخفی و قواعد نام‌گذاری | آموزش لینوکس توسط چت‌جی‌پی‌تی</title>
+  <script>
+    (() => {
+      document.documentElement.classList.add('js');
+      let storedTheme = null;
+      try { storedTheme = localStorage.getItem('dotnet-academy-theme'); } catch (_) { }
+      const systemDark = matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = storedTheme === 'dark' || storedTheme === 'light'
+        ? storedTheme
+        : systemDark ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="stylesheet" href="../../microservices/course.css">
+  <link rel="stylesheet" href="../course.css">
+  <script defer src="../course-navigation.js"></script>
+  <script defer src="../course.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#lesson-content">پرش به محتوای درس</a>
+  <header class="course-header">
+    <a href="../../../index.html">آکادمی مهندسی نرم‌افزار</a>
+    <span class="course-name">آموزش <bdi lang="en">Linux</bdi> برای برنامه‌نویسان <bdi lang="en">.NET</bdi></span>
+    <button id="course-menu-toggle" type="button" aria-expanded="false" aria-controls="course-sidebar">فهرست فصل‌ها</button>
+    <button id="theme-toggle" type="button" aria-pressed="false" aria-label="فعال‌کردن تم تیره" title="فعال‌کردن تم تیره">تم</button>
+  </header>
+  <div class="course-shell">
+    <aside id="course-sidebar" class="course-sidebar" aria-label="سرفصل‌های آموزش Linux" data-current-lesson="file-naming">
+      <h2>سرفصل‌های آموزش <bdi lang="en">Linux</bdi></h2>
+      <p><a href="../#outline-title">مشاهدهٔ فهرست کامل سرفصل‌ها</a></p>
+    </aside>
+    <main id="lesson-content" class="lesson-content">
+    <nav class="breadcrumb" aria-label="مسیر راهنما">
+      <a href="../../../devops/">دوآپس</a>
+      <span aria-hidden="true">/</span>
+      <a href="../#files-and-paths">فایل‌ها و مسیرها</a>
+    </nav>
+    <article class="lesson-body">
+      <header class="article-header">
+        <span class="article-tag">فصل دوم · درس ۴ از ۴</span>
+        <h1>فایل‌های مخفی و قواعد نام‌گذاری</h1>
+      </header>
+      <div class="divider"></div>
+      <p>در یک پوشهٔ تمرینی تازه، <code>ls</code> معمولی فقط <bdi dir="ltr"><code>visible.txt</code></bdi> را نشان می‌دهد. <bdi dir="ltr"><code>ls -A</code></bdi> فایل <bdi dir="ltr"><code>.config-demo</code></bdi> را هم نشان می‌دهد.</p>
+      <div class="code-block"><div class="code-header" lang="en">Bash</div><pre><code>naming_lab=$(mktemp -d "$HOME/linux-names-ch02.XXXXXX") &amp;&amp; cd "$naming_lab" &amp;&amp; pwd&#10;cd "$naming_lab" &amp;&amp; touch visible.txt .config-demo &amp;&amp; ls &amp;&amp; ls -A</code></pre></div>
+      <h2>نام‌هایی که با نقطه شروع می‌شوند</h2>
+      <p>در ابزارهای رایج لینوکس، نامی که با نقطه شروع می‌شود «مخفی» محسوب می‌شود. این قرارداد فقط روی نمایش پیش‌فرض اثر می‌گذارد و مجوز خواندن را تغییر نمی‌دهد. <bdi dir="ltr"><code>ls -a</code></bdi> دو ورودی <bdi dir="ltr"><code>.</code></bdi> و <bdi dir="ltr"><code>..</code></bdi> را هم نشان می‌دهد. <bdi dir="ltr"><code>ls -A</code></bdi> این دو ورودی را کنار می‌گذارد. برای دیدن نامی که می‌دانی وجود دارد، می‌توانی مستقیم بنویسی <bdi dir="ltr"><code>ls -l .config-demo</code></bdi>.</p>
+      <p>در پروژهٔ .NET ممکن است نام‌هایی مثل <bdi dir="ltr"><code>.gitignore</code></bdi> یا <bdi dir="ltr"><code>.editorconfig</code></bdi> ببینی. اگر این نام‌ها در <code>ls</code> عادی پیدا نشدند، <bdi dir="ltr"><code>ls -A</code></bdi> را امتحان کن.</p>
+      <h2>فاصله، خط تیره و کوتیشن</h2>
+      <p>Bash فاصله‌های بدون کوتیشن را مرز آرگومان می‌داند. <bdi dir="ltr"><code>touch build notes.txt</code></bdi> دو فایل می‌سازد. برای ساخت یک فایل، کل نام را در کوتیشن بگذار. اگر نامی با خط تیره شروع می‌شود، از <bdi dir="ltr"><code>./</code></bdi> در ابتدای مسیر یا از <bdi dir="ltr"><code>--</code></bdi> پیش از نام استفاده کن تا با گزینهٔ دستور اشتباه نشود.</p>
+      <div class="code-block"><div class="code-header" lang="en">Bash</div><pre><code>touch "build notes.txt"&#10;ls -l "build notes.txt"&#10;touch -- -draft.txt&#10;ls -l ./-draft.txt</code></pre></div>
+      <p>خروجی‌های <code>ls</code> نام دو فایل ساخته‌شده را نشان می‌دهند. برای نام فایل‌های تازهٔ تمرینی، نام‌های ساده‌ای مثل <bdi dir="ltr"><code>build-notes.txt</code></bdi> کار با خط فرمان را آسان می‌کنند. در پروژهٔ واقعی قرارداد خود پروژه را رعایت کن.</p>
+      <h2>بزرگی و کوچکی حروف در WSL</h2>
+      <p>در سیستم‌فایل لینوکسی WSL، <bdi dir="ltr"><code>Report.txt</code></bdi> و <bdi dir="ltr"><code>report.txt</code></bdi> به‌طور پیش‌فرض دو فایل متفاوت‌اند. این رفتار را در همان پوشهٔ تمرینی زیر <bdi dir="ltr"><code>$HOME</code></bdi> امتحان کن.</p>
+      <div class="code-block"><div class="code-header" lang="en">Bash</div><pre><code>cd "$naming_lab" &amp;&amp; touch Report.txt report.txt &amp;&amp; ls -A</code></pre></div>
+      <p>در خروجی باید هر دو نام را ببینی. روی درایو ویندوز، مثلاً زیر <bdi dir="ltr"><code>/mnt/c</code></bdi>، پوشه‌ها معمولاً به حروف حساس نیستند و این دو نام می‌توانند به یک فایل اشاره کنند. رفتار به تنظیمات پوشه و WSL هم بستگی دارد. برای پروژهٔ مشترک بین Windows و Linux، مسیر را با حروف دقیق بنویس و فایل‌هایی نساز که تنها تفاوتشان بزرگی و کوچکی حروف باشد.</p>
+      <p>مثلاً اگر مسیر واقعی فایل پروژه <bdi dir="ltr"><code>src/WebApi/WebApi.csproj</code></bdi> باشد، مسیر <bdi dir="ltr"><code>src/webapi/WebApi.csproj</code></bdi> روی سیستم‌فایل حساس به حروف پیدا نمی‌شود، حتی اگر همان فرمان روی ویندوز موفق شده باشد.</p>
+      <p>برای فایل‌هایی که قرار است در Windows هم باز شوند، از نام‌های رزروشده مثل <bdi dir="ltr"><code>CON.txt</code></bdi> و نویسه‌هایی مثل <bdi dir="ltr"><code>:</code></bdi> و <bdi dir="ltr"><code>?</code></bdi> در نام استفاده نکن. نام را با نقطه یا فاصله تمام نکن. <a href="https://learn.microsoft.com/windows/win32/fileio/naming-a-file#naming-conventions">قواعد نام‌گذاری فایل در Microsoft Learn</a>.</p>
+      <h2>تمرین کوتاه</h2>
+      <p>یک فایل مخفی با نام <bdi dir="ltr"><code>.release notes</code></bdi> بساز. با دو فرمان فهرست‌گیری بررسی کن چه زمانی نمایش داده می‌شود. سپس همان فایل را با مسیر <bdi dir="ltr"><code>./.release notes</code></bdi> مستقیم فهرست کن.</p>
+      <details>
+        <summary>پاسخ تمرین</summary>
+        <div class="code-block"><div class="code-header" lang="en">Bash</div><pre><code>cd "$naming_lab" &amp;&amp;&#10;  touch ".release notes" &amp;&amp;&#10;  ls &amp;&amp;&#10;  ls -A &amp;&amp;&#10;  ls -l "./.release notes"</code></pre></div>
+        <p>نام در خروجی <code>ls</code> عادی دیده نمی‌شود. در خروجی <bdi dir="ltr"><code>ls -A</code></bdi> و در فهرست مستقیمِ فایل ظاهر می‌شود. کوتیشن در خط آخر کل مسیر دارای فاصله را یک آرگومان نگه می‌دارد.</p>
+      </details>
+      <p><a href="https://www.gnu.org/software/coreutils/manual/html_node/Which-files-are-listed.html">رفتار <code>ls</code> در GNU Coreutils</a> و <a href="https://learn.microsoft.com/windows/wsl/case-sensitivity">حساسیت نام فایل‌ها به حروف در Microsoft Learn</a>.</p>
+    </article>
+    <nav class="lesson-pager" aria-label="جابه‌جایی بین درس‌ها">
+      <a rel="prev" href="file-operations.html">درس قبلی، ساخت، کپی، جابه‌جایی و حذف</a>
+      <a href="../#files-and-paths">بازگشت به سرفصل‌های فصل دوم</a>
+    </nav>
+    </main>
+  </div>
+</body>
+</html>
