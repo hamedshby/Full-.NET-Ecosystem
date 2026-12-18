@@ -1,9 +1,9 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { dotnetChapters } = require('../courses/dotnet-path/course-navigation.js');
+const { dotnetChapters } = require('../Backend/dotnet/dotnet-path/course-navigation.js');
 
 const root = path.join(__dirname, '..');
-const lessonsRoot = path.join(root, 'courses', 'dotnet-path', 'lessons');
+const lessonsRoot = path.join(root, 'Backend', 'dotnet', 'dotnet-path', 'lessons');
 
 const escapeHtml = value => value.replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -24,7 +24,7 @@ function renderLessonPage(chapter, lesson) {
   <meta name="description" content="صفحه درس ${lessonTitle} از مسیر حرفه‌ای .NET.">
   <title>${lessonTitle} | مسیر حرفه‌ای .NET</title>
   <script>(() => { document.documentElement.classList.add('js'); try { const t = localStorage.getItem('dotnet-academy-theme'); document.documentElement.dataset.theme = t === 'dark' || t === 'light' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light' } catch { } })()</script>
-  <link rel="stylesheet" href="../../microservices/course.css">
+  <link rel="stylesheet" href="../../../../architecture/microservices/course.css">
   <script defer src="../course-navigation.js"></script>
   <script defer src="../course.js"></script>
 </head>
@@ -32,7 +32,7 @@ function renderLessonPage(chapter, lesson) {
 <body>
   <a class="skip-link" href="#lesson-content">پرش به محتوای درس</a>
   <header class="course-header">
-    <a href="../../../index.html">آکادمی مهندسی نرم‌افزار</a>
+    <a href="../../../../index.html">آکادمی مهندسی نرم‌افزار</a>
     <span class="course-name">مسیر حرفه‌ای <bdi>.NET</bdi></span>
     <button id="course-menu-toggle" type="button" aria-expanded="false" aria-controls="course-sidebar">فهرست فصل‌ها</button>
     <button id="theme-toggle" type="button" aria-pressed="false" aria-label="فعال‌کردن تم تیره" title="فعال‌کردن تم تیره">تم</button>
@@ -45,7 +45,7 @@ function renderLessonPage(chapter, lesson) {
     </aside>
 
     <main id="lesson-content" class="lesson-content">
-      <nav class="breadcrumb" aria-label="مسیر راهنما"><a href="../../../index.html#courses">دوره‌ها</a><span>/</span>${chapterTitle}</nav>
+      <nav class="breadcrumb" aria-label="مسیر راهنما"><a href="../../">مسیر <bdi dir="ltr">.NET</bdi></a><span>/</span>${chapterTitle}</nav>
       <div class="lesson-meta"><span class="availability-badge">در دسترس</span></div>
       <div class="lesson-body">
         <div class="article-header">

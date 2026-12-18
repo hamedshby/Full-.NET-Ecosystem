@@ -2,7 +2,7 @@
 // Keep direct links and navigation available even when scripts are disabled.
 const fs = require('node:fs');
 const path = require('node:path');
-const root = path.join(__dirname, '../courses/senior-dotnet-interview');
+const root = path.join(__dirname, '../career/senior-dotnet-interview');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8').replaceAll('\r\n', '\n');
 const syllabus = /<nav class="syllabus"[^>]*>[\s\S]*?<\/nav>/;
 const pager = /<nav class="program-pager"[^>]*>[\s\S]*?<\/nav>/;

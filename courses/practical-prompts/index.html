@@ -1,67 +1,9 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="۱۰۱ پرامپت کاربردی مهندسی نرم‌افزار در ۱۰ سرفصل همراه با قالب قابل کپی، مثال، نمونه خروجی و راه بررسی پاسخ هوش مصنوعی.">
-  <title>پرامپت‌های کاربردی | آکادمی مهندسی نرم‌افزار</title>
-  <script>
-    (() => {
-      let theme;
-      try { theme = localStorage.getItem('dotnet-academy-theme'); } catch (_) {}
-      document.documentElement.dataset.theme = theme === 'dark' || theme === 'light'
-        ? theme : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    })();
-  </script>
-  <link rel="stylesheet" href="../../styles.css">
-  <link rel="stylesheet" href="course.css">
-  <script src="../../script.js" defer></script>
-</head>
-<body>
-  <a class="skip-link" href="#chapter-links">پرش به سرفصل‌ها</a>
-  <header class="site-header">
-    <nav class="site-nav" aria-label="ناوبری دوره">
-      <a class="brand" href="../../index.html">آکادمی مهندسی نرم‌افزار</a>
-      <a href="../../ai/">بازگشت به هوش مصنوعی</a>
-      <div class="nav-actions">
-        <button id="theme-toggle" class="icon-button" type="button" aria-label="تغییر تم">
-          <svg class="nav-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 15.2A8.5 8.5 0 0 1 8.8 3.6 8.6 8.6 0 1 0 20.4 15.2Z"></path></svg>
-          <svg class="nav-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.7"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M17.7 6.3l1.4-1.4M4.9 19.1l1.4-1.4"></path></svg>
-        </button>
-      </div>
-    </nav>
-  </header>
-
-  <main>
-    <div class="intro">
-      <p class="eyebrow">هوش مصنوعی در مهندسی نرم‌افزار</p>
-      <h1>پرامپت‌های کاربردی</h1>
-      <p>یک سرفصل را انتخاب کنید و پرامپت حرفه‌ای را روی مثال همان بخش امتحان کنید. برای پروژهٔ خودتان، نسخهٔ عمومی را کپی کنید و عبارت‌های داخل [کروشه] را با اطلاعات پروژه جایگزین کنید.</p>
-      <p class="note">مثال‌ها از موقعیت‌های روزمرهٔ یک فروشگاه آنلاین با داده‌های ساختگی گرفته شده‌اند. پیش از ارسال متن به مدل، رمزها و اطلاعات شخصی را حذف کنید.</p>
-    </div>
-
-    <nav aria-label="فهرست سرفصل‌ها">
-      <div id="chapter-links">
-        <a href="requirements.html"><span aria-hidden="true">۰۱</span><span>تحلیل نیازمندی‌ها</span></a>
-        <a href="architecture.html"><span aria-hidden="true">۰۲</span><span>معماری و طراحی سیستم</span></a>
-        <a href="coding.html"><span aria-hidden="true">۰۳</span><span>تولید و توسعه کد</span></a>
-        <a href="sql.html"><span aria-hidden="true">۰۴</span><span>پایگاه داده و <bdi dir="ltr">SQL</bdi></span></a>
-        <a href="refactoring.html"><span aria-hidden="true">۰۵</span><span>بازآرایی و بهبود کد</span></a>
-        <a href="debugging.html"><span aria-hidden="true">۰۶</span><span>اشکال‌زدایی و تحلیل خطا</span></a>
-        <a href="testing.html"><span aria-hidden="true">۰۷</span><span>تست نرم‌افزار</span></a>
-        <a href="security.html"><span aria-hidden="true">۰۸</span><span>امنیت و بازبینی کد</span></a>
-        <a href="performance.html"><span aria-hidden="true">۰۹</span><span>عملکرد و مقیاس‌پذیری</span></a>
-        <a href="deployment.html"><span aria-hidden="true">۱۰</span><span>استقرار، عملیات و مستندسازی</span></a>
-      </div>
-    </nav>
-  </main>
-  <script>
-    // Keep bookmarks from the former single-page collection working.
-    const topics = document.querySelectorAll('#chapter-links a');
-    const bookmarked = Array.from(topics).find(link =>
-      link.getAttribute('href') === location.hash.slice(1) + '.html'
-    );
-    location.replace((bookmarked || topics[0]).href);
-  </script>
-</body>
+<meta charset="utf-8">
+<title>انتقال به نشانی جدید</title>
+<link rel="canonical" href="../../ai/practical-prompts/index.html">
+<script>location.replace(document.querySelector("link[rel=canonical]").href + location.search + location.hash)</script>
+<meta http-equiv="refresh" content="0;url=../../ai/practical-prompts/index.html">
+<a href="../../ai/practical-prompts/index.html">رفتن به نشانی جدید</a>
 </html>

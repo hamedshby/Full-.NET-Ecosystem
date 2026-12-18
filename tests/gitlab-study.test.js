@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = process.env.STUDY_SITE_ROOT || path.resolve(__dirname, '..');
-const pagePath = path.join(root, 'courses/gitlab-cicd/index.html');
+const pagePath = path.join(root, 'devops/gitlab-cicd/index.html');
 
 test('the DevOps group opens GitLab learning notes and accurately describe their status', () => {
   const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -13,7 +13,7 @@ test('the DevOps group opens GitLab learning notes and accurately describe their
   const card = html.match(/<article[^>]+course-card--gitlab-cicd[\s\S]*?<\/article>/)?.[0];
   assert.ok(card);
   assert.match(card, /در حال تکمیل/);
-  assert.match(card, /href="\.\.\/courses\/gitlab-cicd\/"/);
+  assert.match(card, /href="gitlab-cicd\/"/);
   assert.doesNotMatch(card, /یک‌روزه/);
   const page = fs.readFileSync(pagePath, 'utf8');
   assert.match(page, /data-study-notes="gitlab-cicd"/);

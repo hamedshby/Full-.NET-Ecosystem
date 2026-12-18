@@ -31,6 +31,6 @@ test('the professional .NET course and interview questions are in their respecti
   assert.match(career, /۸۷۹ پرسش/);
 
   const href = card[1].match(/<a class="button-link" href="([^"]+)">شروع مطالعه<\/a>/)?.[1];
-  assert.equal(href, '../../courses/dotnet-path/oop/whatisoop.html');
+  assert.equal(href, 'dotnet-path/oop/whatisoop.html');
   assert.ok(fs.existsSync(path.resolve(root, 'Backend', 'dotnet', href)));
 });

@@ -4,12 +4,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..');
-const courseRoot = path.join(root, 'courses', 'linux-for-dotnet');
+const courseRoot = path.join(root, 'devops', 'linux-for-dotnet');
 const {
   linuxChapters,
   availableLessons,
   renderLinuxNavigation
-} = require('../courses/linux-for-dotnet/course-navigation.js');
+} = require('../devops/linux-for-dotnet/course-navigation.js');
 
 test('Linux course catalog renders all chapters and marks the selected lesson', () => {
   const html = renderLinuxNavigation('linux-and-ubuntu');

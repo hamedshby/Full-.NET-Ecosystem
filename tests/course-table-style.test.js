@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const css = fs.readFileSync(
-  path.join(__dirname, '../courses/dotnet-senior/course.css'),
+  path.join(__dirname, '../career/dotnet-senior/course.css'),
   'utf8'
 );
 

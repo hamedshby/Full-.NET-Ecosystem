@@ -2,15 +2,15 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { availableLessons } = require('../courses/microservices/course-navigation.js');
+const { availableLessons } = require('../architecture/microservices/course-navigation.js');
 
-const lessonsRoot = path.join(__dirname, '..', 'courses', 'microservices', 'lessons');
+const lessonsRoot = path.join(__dirname, '..', 'architecture', 'microservices', 'lessons');
 
 test('every available Microservices lesson is generated as a standalone accessible page', () => {
   const pages = fs.existsSync(lessonsRoot)
     ? fs.readdirSync(lessonsRoot).filter(file => file.endsWith('.html'))
     : [];
-  assert.equal(pages.length, 37);
+  assert.deepEqual(pages.sort(), availableLessons.map(lesson => lesson.id + '.html').sort());
 
   for (const lesson of availableLessons) {
     const html = fs.readFileSync(path.join(lessonsRoot, `${lesson.id}.html`), 'utf8');
@@ -56,8 +56,9 @@ test('generated lesson pager only links between available lessons', () => {
 test('merged lessons keep their chronological pager sequence', () => {
   const expectedLinks = {
     'ch5-3.html': ['ch5-2.html', 'ch6-1.html'],
-    'ch6-1.html': ['ch5-3.html', 'ch15-1.html'],
-    'ch15-1.html': ['ch6-1.html', 'ch15-2.html'],
+    'ch6-1.html': ['ch5-3.html', 'ch7-1.html'],
+    'ch7-1.html': ['ch6-1.html', 'ch15-1.html'],
+    'ch15-1.html': ['ch7-1.html', 'ch15-2.html'],
     'ch15-2.html': ['ch15-1.html', 'ch15-3.html'],
     'ch15-3.html': ['ch15-2.html', 'ch15-4.html'],
     'ch15-4.html': ['ch15-3.html', 'ch15-5.html'],

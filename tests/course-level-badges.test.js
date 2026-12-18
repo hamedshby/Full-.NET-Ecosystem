@@ -4,8 +4,8 @@ const fs=require('node:fs');
 const path=require('node:path');
 
 const root=path.join(__dirname,'..');
-const css=fs.readFileSync(path.join(root,'courses/dotnet-senior/course.css'),'utf8');
-const courseRoot=path.join(root,'courses/dotnet-senior/csharp');
+const css=fs.readFileSync(path.join(root,'career/dotnet-senior/course.css'),'utf8');
+const courseRoot=path.join(root,'career/dotnet-senior/csharp');
 const pages=fs.readdirSync(courseRoot,{recursive:true}).filter(file=>file.endsWith('.html'));
 const levels=['مقدماتی','متوسط','ارشد'];
 
@@ -24,8 +24,8 @@ function tokenValues(name){
 }
 
 test('every sidebar question exposes its difficulty as a badge',()=>{
-  const navigation=fs.readFileSync(path.join(root,'courses/dotnet-senior/course-navigation.js'),'utf8');
-  const {courseQuestions}=require(path.join(root,'courses/dotnet-senior/course-navigation.js'));
+  const navigation=fs.readFileSync(path.join(root,'career/dotnet-senior/course-navigation.js'),'utf8');
+  const {courseQuestions}=require(path.join(root,'career/dotnet-senior/course-navigation.js'));
   assert.equal(courseQuestions.length,30,'shared sidebar question count');
   assert.equal((navigation.match(/data-source=\\?"gpt\\?"/g)||[]).length,1,'shared Gpt badge template');
   assert.deepEqual([...new Set(courseQuestions.map(question=>question.level))].sort(),[...levels].sort(),'difficulty variants');

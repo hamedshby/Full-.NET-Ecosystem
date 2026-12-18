@@ -38,7 +38,7 @@ test('first question teaches assignment before memory placement',()=>{
 });
 
 test('every generated page renders the rich teaching structure',()=>{
-  const base=path.join(__dirname,'../courses/dotnet-senior/csharp');
+  const base=path.join(__dirname,'../career/dotnet-senior/csharp');
   const pages=fs.readdirSync(base,{recursive:true}).filter(file=>file.endsWith('.html'));
   assert.equal(pages.length,30);
   for(const file of pages){

@@ -6,11 +6,11 @@ const forbidden=['نوع مقداری','نوع‌های مقداری','نوع ا
 test('project permanently loads terminology and inline-execution rules',()=>{
   assert.match(read('AGENTS.md'),/@RTK\.md/);
   const rules=read('RTK.md');
-  for(const phrase of ['اصطلاحات رسمی .NET و C# ترجمه نمی‌شوند','Value Type','Reference Type','Boxing','Unboxing','Runtime Polymorphism','Generic','Collection','اجرا در همین جلسه']) assert.ok(rules.includes(phrase),phrase);
+  for(const phrase of ['اصطلاحات رسمی .NET و C# ترجمه نمی‌شوند','نام رسمی','شکل متعارف انگلیسی','Value Type','Boxing','اجرا در همین جلسه']) assert.ok(rules.includes(phrase),phrase);
 });
 
 test('course source and generated pages never substitute Persian translations for official terms',()=>{
-  const base=path.join(root,'courses/dotnet-senior/csharp');
+  const base=path.join(root,'career/dotnet-senior/csharp');
   const pages=fs.readdirSync(base,{recursive:true}).filter(x=>x.endsWith('.html')).map(x=>path.join(base,x));
   const files=[path.join(root,'tools/generate-course.js'),path.join(root,'tools/course-content.js'),...pages];
   const violations=[];
@@ -19,12 +19,14 @@ test('course source and generated pages never substitute Persian translations fo
 });
 
 test('canonical terms remain present in relevant pages',()=>{
+  const source=read('tools/course-content.js');
+  for(const term of ['Value Type','Reference Type','Boxing','Unboxing','Runtime Polymorphism','Generic','Collection']) assert.ok(source.includes(term),term);
   const checks={
-    'courses/dotnet-senior/csharp/types/value-vs-reference.html':['Value Type','Reference Type'],
-    'courses/dotnet-senior/csharp/types/boxing-unboxing.html':['Boxing','Unboxing'],
-    'courses/dotnet-senior/csharp/oop/runtime-polymorphism.html':['Runtime Polymorphism'],
-    'courses/dotnet-senior/csharp/generics/variance.html':['Covariance','Contravariance'],
-    'courses/dotnet-senior/csharp/collections/concurrent-immutable.html':['Concurrent Collection','Immutable Collection']
+    'career/dotnet-senior/csharp/types/value-vs-reference.html':['Value Type','Reference Type'],
+    'career/dotnet-senior/csharp/types/boxing-unboxing.html':['Boxing','Unboxing'],
+    'career/dotnet-senior/csharp/oop/runtime-polymorphism.html':['Runtime Polymorphism'],
+    'career/dotnet-senior/csharp/generics/variance.html':['Covariance','Contravariance'],
+    'career/dotnet-senior/csharp/collections/concurrent-immutable.html':['Concurrent Collection','Immutable Collection']
   };
   for(const [file,terms] of Object.entries(checks)){const text=read(file);for(const term of terms)assert.ok(text.includes(term),`${file}: ${term}`)}
 });

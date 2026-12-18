@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="سرفصل‌های دورهٔ AI-Driven Software Architecture؛ طراحی، ارزیابی و مستندسازی معماری نرم‌افزار با کمک هوش مصنوعی.">
+  <title>AI-Driven Software Architecture | آکادمی مهندسی نرم‌افزار</title>
+  <script>
+    (() => {
+      document.documentElement.classList.add('js');
+      let storedTheme = null;
+      try { storedTheme = localStorage.getItem('dotnet-academy-theme'); } catch (_) {}
+      const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = storedTheme === 'dark' || storedTheme === 'light'
+        ? storedTheme
+        : systemDark ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="course.css">
+  <script src="../../script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#course-content">پرش به محتوای دوره</a>
+
+  <header class="course-header">
+    <nav class="course-nav" aria-label="ناوبری دوره">
+      <a class="course-brand" href="../../index.html">آکادمی مهندسی نرم‌افزار</a>
+      <span class="course-name"><bdi>AI-Driven Software Architecture</bdi></span>
+      <a class="back-link" href="../">بازگشت به هوش مصنوعی</a>
+      <button id="theme-toggle" class="icon-button" type="button" aria-label="فعال‌کردن تم تیره" title="فعال‌کردن تم تیره" aria-pressed="false">
+        <svg class="nav-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 15.2A8.5 8.5 0 0 1 8.8 3.6 8.6 8.6 0 1 0 20.4 15.2Z"></path></svg>
+        <svg class="nav-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.7"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main id="course-content">
+    <section class="course-hero" aria-labelledby="course-title">
+      <div class="course-badge" aria-hidden="true">AI·SA</div>
+      <p class="eyebrow">مسیر تخصصی معماری نرم‌افزار</p>
+      <h1 id="course-title"><bdi>AI-Driven Software Architecture</bdi></h1>
+      <p class="course-lead">یاد می‌گیرید از هوش مصنوعی به‌عنوان دستیار تحلیل، طراحی، نقد و مستندسازی معماری استفاده کنید؛ درحالی‌که قضاوت و مسئولیت تصمیم نهایی نزد معمار باقی می‌ماند.</p>
+      <ul class="course-facts" aria-label="مشخصات دوره">
+        <li><strong>۱۲</strong><span>فصل</span></li>
+        <li><strong>۹۵</strong><span>درس</span></li>
+        <li><strong>پروژه‌محور</strong><span>از Requirement تا Production</span></li>
+      </ul>
+    </section>
+
+    <section class="learning-path" aria-label="فهرست مطالب دوره">
+      <div class="section-heading">
+        <p class="eyebrow">فهرست مطالب</p>
+      </div>
+
+      <div class="chapters">
+        <details class="chapter" open>
+          <summary><span class="chapter-title">مقدمه بر <bdi>AI-Driven Software Architecture</bdi></span></summary>
+          <ol>
+            <li><a href="lessons/ch1-1.html"><bdi>Software Architecture</bdi> چیست؟</a></li>
+            <li><a href="lessons/ch1-2.html">نقش <bdi>Software Architect</bdi></a></li>
+            <li><a href="lessons/ch1-3.html">معماری به‌عنوان مجموعه‌ای از تصمیم‌ها</a></li>
+            <li><a href="lessons/ch1-4.html"><bdi>ADR</bdi> چیست؟</a></li>
+            <li><a href="lessons/ch1-5.html"><bdi>AI-Driven Software Architecture</bdi> چیست؟</a></li>
+            <li><a href="lessons/ch1-6.html">قابلیت‌ها و محدودیت‌های AI</a></li>
+            <li><a href="lessons/ch1-7.html">فرآیند کلی <bdi>AI-Driven Architecture</bdi></a></li>
+          </ol>
+        </details>
+
+        <details class="chapter">
+          <summary><span class="chapter-title">مهندسی نیازمندی‌ها با کمک AI</span></summary>
+          <ol>
+            <li><a href="lessons/ch2-1.html"><bdi>Requirements Engineering</bdi> چیست؟</a></li>
+            <li><a href="lessons/ch2-2.html"><bdi>Functional Requirements</bdi></a></li>
+            <li><a href="lessons/ch2-3.html"><bdi>Non-Functional Requirements</bdi></a></li>
+            <li><a href="lessons/ch2-4.html"><bdi>Constraints</bdi> و <bdi>Assumptions</bdi></a></li>
+            <li><a href="lessons/ch2-5.html">تحلیل نیازمندی‌ها</a></li>
+            <li><a href="lessons/ch2-6.html">استفاده از AI برای <bdi>Requirement Analysis</bdi></a></li>
+            <li><a href="lessons/ch2-7.html">تولید مستند <bdi>Requirements</bdi> با AI</a></li>
+            <li><a href="lessons/ch2-8.html"><bdi>Spec-Driven Development</bdi></a></li>
+          </ol>
+        </details>
+
+        <details class="chapter">
+          <summary><span class="chapter-title"><bdi>Domain Modeling</bdi> و تحلیل دامنه</span></summary>
+          <ol>
+            <li><a href="lessons/ch3-1.html"><bdi>Domain</bdi> چیست؟</a></li>
+            <li><a href="lessons/ch3-2.html">شناخت <bdi>Problem Domain</bdi></a></li>
+            <li><a href="lessons/ch3-3.html">زبان مشترک دامنه</a></li>
+            <li><a href="lessons/ch3-4.html">شناسایی بخش‌های Domain</a></li>
+            <li><a href="lessons/ch3-5.html"><bdi>Bounded Context</bdi></a></li>
+            <li><a href="lessons/ch3-6.html">عناصر <bdi>Domain Model</bdi></a></li>
+            <li><a href="lessons/ch3-7.html">تحلیل Domain با AI</a></li>
+            <li><a href="lessons/ch3-8.html">مستندسازی Domain</a></li>
+          </ol>
+        </details>
+
+        <details class="chapter">
+          <summary><span class="chapter-title">انتخاب معماری، <bdi>Quality Attributes</bdi> و <bdi>Trade-offs</bdi></span></summary>
+          <ol>
+            <li><a href="lessons/ch4-1.html"><bdi>Architectural Drivers</bdi></a></li>
+            <li><a href="lessons/ch4-2.html"><bdi>Quality Attributes</bdi> چیست؟</a></li>
+            <li><a href="lessons/ch4-3.html">تعریف Quality Attributeهای قابل اندازه‌گیری</a></li>
+            <li><a href="lessons/ch4-4.html"><bdi>Architectural Trade-off</bdi> چیست؟</a></li>
+            <li><a href="lessons/ch4-5.html">بررسی گزینه‌های معماری</a></li>
+            <li><a href="lessons/ch4-6.html">استفاده از AI در تصمیم‌گیری</a></li>
+            <li><a href="lessons/ch4-7.html">ثبت تصمیم نهایی</a></li>
+          </ol>
+        </details>
+
+        <details class="chapter">
+          <summary><span class="chapter-title"><bdi>Architecture Patterns</bdi> و انتخاب الگوی مناسب</span></summary>
+          <ol>
+            <li><a href="lessons/ch5-1.html"><bdi>Architecture Pattern</bdi> چیست؟</a></li>
+            <li><a href="lessons/ch5-2.html"><bdi>Layered Architecture</bdi></a></li>
+            <li><a href="lessons/ch5-3.html"><bdi>Clean / Hexagonal Architecture</bdi></a></li>
+            <li><a href="lessons/ch5-4.html"><bdi>Modular Monolith</bdi></a></li>
+            <li><a href="lessons/ch5-5.html"><bdi>Microservices Architecture</bdi></a></li>
+            <li><a href="lessons/ch5-6.html"><bdi>Event-Driven Architecture</bdi></a></li>
+            <li><a href="lessons/ch5-7.html">انتخاب Pattern مناسب</a></li>
+            <li><a href="lessons/ch5-8.html">انتخاب Pattern با AI</a></li>
+          </ol>
+        </details>
+
+        <details class="chapter">
+          <summary><span class="chapter-title">طراحی اجزا، API و <bdi>Data Model</bdi></span></summary>
+          <ol>
+            <li><a href="lessons/ch6-1.html">تبدیل Architecture به Component</a></li>
+            <li><a href="lessons/ch6-2.html"><bdi>Component Design</bdi></a></li>
+            <li><a href="lessons/ch6-3.html">طراحی ارتباط Componentها</a></li>
+            <li><a href="lessons/ch6-4.html"><bdi>API Design</bdi></a></li>
+            <li><a href="lessons/ch6-5.html"><bdi>API Contracts</bdi></a></li>
+            <li><a href="lessons/ch6-6.html"><bdi>Data Modeling</bdi></a></li>
+            <li><a href="lessons/ch6-7.html"><bdi>Transaction Boundaries</bdi></a></li>
+            <li><a href="lessons/ch6-8.html">طراحی با AI</a></li>
+          </ol>
+        </details>
+
+        <details class="chapter">
+          <summary><span class="chapter-title">امنیت، مقیاس‌پذیری و <bdi>Reliability</bdi></span></summary>
+          <ol>
+            <li><a href="lessons/ch7-1.html"><bdi>Security Architecture</bdi></a></li>
+            <li><a href="lessons/ch7-2.html"><bdi>Authentication</bdi> و <bdi>Authorization</bdi></a></li>
+            <li><a href="lessons/ch7-3.html"><bdi>Threat Modeling</bdi></a></li>
+            <li><a href="lessons/ch7-4.html"><bdi>Scalability</bdi></a></li>
+            <li><a href="lessons/ch7-5.html"><bdi>Reliability</bdi></a></li>
+            <li><a href="lessons/ch7-6.html"><bdi>Resilience</bdi></a></li>
+            <li><a href="lessons/ch7-7.html"><bdi>Failure Analysis</bdi></a></li>
+            <li><a href="lessons/ch7-8.html">تحلیل معماری با AI</a></li>
+          </ol>
+        </details>
+
+        <details class="chapter">
+          <summary><span class="chapter-title">معماری استقرار، <bdi>CI/CD</bdi> و آماده‌سازی Production</span></summary>
+          <ol>
+            <li><a href="lessons/ch8-1.html"><bdi>Deployment Architecture</bdi></a></li>
+            <li><a href="lessons/ch8-2.html">Environmentها</a></li>
+            <li><a href="lessons/ch8-3.html"><bdi>Containerization</bdi></a></li>
+            <li><a href="lessons/ch8-4.html"><bdi>CI/CD</bdi></a></li>
+            <li><a href="lessons/ch8-5.html"><bdi>Deployment Strategy</bdi></a></li>
+            <li><a href="lessons/ch8-6.html"><bdi>Production Readiness</bdi></a></li>
+            <li><a href="lessons/ch8-7.html"><bdi>Observability</bdi></a></li>
+            <li><a href="lessons/ch8-8.html"><bdi>Production Readiness Review</bdi> با AI</a></li>
+          </ol>
+        </details>
+
+        <details class="chapter">
+          <summary><span class="chapter-title">مستندسازی معماری</span></summary>
+          <ol>
+            <li><a href="lessons/ch9-1.html"><bdi>Architecture Documentation</bdi></a></li>
+            <li><a href="lessons/ch9-2.html"><bdi>C4 Model</bdi></a></li>
+            <li><a href="lessons/ch9-3.html"><bdi>System Context Diagram</bdi></a></li>
+            <li><a href="lessons/ch9-4.html"><bdi>Container Diagram</bdi></a></li>
+            <li><a href="lessons/ch9-5.html"><bdi>Component Diagram</bdi></a></li>
+            <li><a href="lessons/ch9-6.html"><bdi>Architecture Decision Record</bdi></a></li>
+            <li><a href="lessons/ch9-7.html"><bdi>Documentation as Code</bdi></a></li>
+            <li><a href="lessons/ch9-8.html">تولید Documentation با AI</a></li>
+          </ol>
+        </details>
+
+        <details class="chapter">
+          <summary><span class="chapter-title">AI به‌عنوان دستیار معمار</span></summary>
+          <ol>
+            <li><a href="lessons/ch10-1.html">نقش <bdi>AI Architecture Assistant</bdi></a></li>
+            <li><a href="lessons/ch10-2.html"><bdi>Architecture Review</bdi> با AI</a></li>
+            <li><a href="lessons/ch10-3.html"><bdi>Risk Analysis</bdi></a></li>
+            <li><a href="lessons/ch10-4.html"><bdi>Alternative Generation</bdi></a></li>
+            <li><a href="lessons/ch10-5.html">AI به‌عنوان منتقد معماری</a></li>
+            <li><a href="lessons/ch10-6.html">تولید مستندات</a></li>
+            <li><a href="lessons/ch10-7.html"><bdi>Human-in-the-Loop</bdi></a></li>
+          </ol>
+        </details>
+
+        <details class="chapter">
+          <summary><span class="chapter-title"><bdi>Prompt Engineering</bdi> و ارزیابی خروجی AI برای معمارها</span></summary>
+          <ol>
+            <li><a href="lessons/ch11-1.html">اهمیت <bdi>Prompt Engineering</bdi> برای Architect</a></li>
+            <li><a href="lessons/ch11-2.html">ساختار Prompt معماری</a></li>
+            <li><a href="lessons/ch11-3.html"><bdi>Context Engineering</bdi></a></li>
+            <li><a href="lessons/ch11-4.html">Promptهای تحلیل</a></li>
+            <li><a href="lessons/ch11-5.html">Promptهای تصمیم‌گیری</a></li>
+            <li><a href="lessons/ch11-6.html">Promptهای Review</a></li>
+            <li><a href="lessons/ch11-7.html">ارزیابی پاسخ AI</a></li>
+            <li><a href="lessons/ch11-8.html">تشخیص مشکلات خروجی AI</a></li>
+            <li><a href="lessons/ch11-9.html"><bdi>Iterative Prompting</bdi></a></li>
+          </ol>
+        </details>
+
+        <details class="chapter">
+          <summary><span class="chapter-title">از مستندات معماری تا <bdi>Production Code</bdi></span></summary>
+          <ol>
+            <li><a href="lessons/ch12-1.html"><bdi>Architecture as AI Context</bdi></a></li>
+            <li><a href="lessons/ch12-2.html">آماده‌سازی <bdi>Architecture Package</bdi></a></li>
+            <li><a href="lessons/ch12-3.html">تبدیل Architecture به <bdi>Implementation Plan</bdi></a></li>
+            <li><a href="lessons/ch12-4.html">تولید ساختار پروژه با AI</a></li>
+            <li><a href="lessons/ch12-5.html">تولید Code</a></li>
+            <li><a href="lessons/ch12-6.html">تولید Test</a></li>
+            <li><a href="lessons/ch12-7.html">بررسی تطابق Code با Architecture</a></li>
+            <li><a href="lessons/ch12-8.html"><bdi>Architecture Drift</bdi></a></li>
+            <li><a href="lessons/ch12-9.html">چرخهٔ کامل <bdi>AI-Driven Development</bdi></a></li>
+          </ol>
+        </details>
+      </div>
+    </section>
+
+    <section class="course-outcomes" aria-labelledby="outcomes-title">
+      <div>
+        <p class="eyebrow">پروژهٔ نهایی</p>
+        <h2 id="outcomes-title">خروجی نهایی دوره</h2>
+        <p>برای یک پروژهٔ واقعی، یک بستهٔ معماری قابل‌استفاده برای تیم توسعه و ابزارهای AI تولید خواهید کرد.</p>
+      </div>
+      <ul>
+        <li>Requirements Document و Domain Model</li>
+        <li>Quality Attributes و Architectural Drivers</li>
+        <li>Architecture Overview و Architecture Decisions</li>
+        <li>Component Design، API Contracts و Data Model</li>
+        <li>Security، Scalability و Reliability Strategy</li>
+        <li>Deployment Architecture و C4 Diagrams</li>
+        <li>ADRs و Production Readiness Checklist</li>
+        <li>AI Context Documentation و Implementation Plan</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="course-footer">
+    <a href="../">بازگشت به هوش مصنوعی</a>
+    <p>آکادمی مهندسی نرم‌افزار</p>
+  </footer>
+</body>
+</html>

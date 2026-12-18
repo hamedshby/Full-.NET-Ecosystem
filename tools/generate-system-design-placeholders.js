@@ -2,11 +2,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const courseRoot = path.join(root, 'courses', 'system-design');
+const courseRoot = path.join(root, 'architecture', 'system-design');
 const lessonsRoot = path.join(courseRoot, 'lessons');
 
 const chapters = [
-  ['Fundamentals', ['Scalability', 'Availability', 'Reliability', 'Latency', 'Throughput', 'Vertical vs Horizontal Scaling', 'Stateless vs Stateful']],
+  ['Fundamentals', ['Scalability', 'Availability', 'Reliability', 'Latency', 'Throughput',
+    ['Vertical vs Horizontal Scaling (GPT)', 'Vertical vs Horizontal Scaling (Claude)'],
+    'Stateless vs Stateful']],
   ['Networking & Request Flow', ['DNS', 'HTTP / HTTPS', 'REST', 'gRPC', 'Reverse Proxy', 'Load Balancer', 'API Gateway']],
   ['Database', ['SQL vs NoSQL', 'Index', 'Replication', 'Read Replica', 'Partitioning', 'Sharding', 'Transactions', 'Isolation Level', 'Optimistic / Pessimistic Concurrency']],
   ['Caching', ['Redis', 'Cache Aside', 'Write Through', 'Cache Invalidation', 'Distributed Cache', 'Cache Stampede']],
@@ -19,11 +21,14 @@ const chapters = [
 ].map(([title, items], chapterIndex) => ({
   number: chapterIndex + 1,
   title,
-  items: items.map((title, lessonIndex) => ({
-    title,
-    lesson: lessonIndex + 1,
-    href: `lessons/ch${chapterIndex + 1}-${lessonIndex + 1}.html`,
-  })),
+  items: items.flatMap((topic, lessonIndex) => {
+    const versions = Array.isArray(topic) ? topic : [topic];
+    return versions.map((title, version) => ({
+      title,
+      lesson: lessonIndex + 1,
+      href: `lessons/ch${chapterIndex + 1}-${lessonIndex + 1}${versions.length > 1 ? '-' + (version + 1) : ''}.html`,
+    }));
+  }),
 }));
 
 const lessons = chapters.flatMap(chapter => chapter.items.map(item => ({
@@ -71,7 +76,7 @@ function lessonPage(current, previous, next) {
   <script>${themeScript}
   </script>
   <link rel="stylesheet" href="../../../styles.css">
-  <link rel="stylesheet" href="../../ai-agent/course.css">
+  <link rel="stylesheet" href="../../../ai/ai-agent/course.css">
   <link rel="stylesheet" href="../course.css">
   <script src="../../../script.js" defer></script>
   <script src="../course-navigation.js" defer></script>
@@ -143,22 +148,23 @@ function linkSyllabus() {
   const indexPath = path.join(courseRoot, 'index.html');
   let html = fs.readFileSync(indexPath, 'utf8');
 
-  for (const chapter of chapters) {
-    for (const item of chapter.items) {
-      const title = escapeHtml(item.title);
-      const statuses = chapter.number === 10 ? ['تمرین', 'محتوا به‌زودی'] : ['به‌زودی', 'محتوا به‌زودی'];
-      const unlinked = `<li class="course-topic"><span><bdi>${title}</bdi></span><small>${statuses[0]}</small></li>`;
-      const linked = `<li class="course-topic"><a href="${item.href}"><bdi>${title}</bdi></a><small>${statuses[1]}</small></li>`;
-      html = html.replace(unlinked, linked);
-    }
-  }
+  const chapterList = /(<details class="chapter(?: chapter-practice)?"[^>]*>\s*<summary>[\s\S]*?<\/summary>\s*<ol>)[\s\S]*?<\/ol>/g;
+  if ([...html.matchAll(chapterList)].length !== chapters.length) throw new Error('Unexpected chapter count');
+  let index = 0;
+  html = html.replace(chapterList, (_, heading) => {
+    const rows = chapters[index++].items.map(item => {
+      const page = fs.readFileSync(path.join(courseRoot, item.href), 'utf8');
+      const status = page.includes('data-content-status="empty"') ? 'محتوا به‌زودی' : 'آمادهٔ مطالعه';
+      return `            <li class="course-topic"><a href="${item.href}"><bdi>${escapeHtml(item.title)}</bdi></a><small>${status}</small></li>`;
+    });
+    return heading + '\n' + rows.join('\n') + '\n          </ol>';
+  });
 
   fs.writeFileSync(indexPath, html, 'utf8');
 }
 
 fs.mkdirSync(lessonsRoot, { recursive: true });
 fs.writeFileSync(path.join(courseRoot, 'course-navigation.js'), navigationScript, 'utf8');
-linkSyllabus();
 
 let created = 0;
 let preserved = 0;
@@ -173,4 +179,5 @@ lessons.forEach((lesson, index) => {
   created += 1;
 });
 
+linkSyllabus();
 console.log(`System Design placeholders: ${created} created, ${preserved} preserved, ${lessons.length} total.`);

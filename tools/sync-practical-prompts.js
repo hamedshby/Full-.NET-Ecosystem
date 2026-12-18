@@ -2,7 +2,7 @@
 // Keep links in the HTML so direct navigation also works without JavaScript.
 const fs = require('node:fs');
 const path = require('node:path');
-const root = path.join(__dirname, '../courses/practical-prompts');
+const root = path.join(__dirname, '../ai/practical-prompts');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8').replaceAll('\r\n', '\n');
 const index = read('index.html');
 const groups = [...index.matchAll(/<a href="([a-z-]+)\.html"><span aria-hidden="true">(.+?)<\/span><span>(.*?)<\/span><\/a>/g)]

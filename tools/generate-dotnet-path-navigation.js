@@ -79,5 +79,5 @@ const output = `(function (globalScope) {
 })(typeof window !== 'undefined' ? window : globalThis);
 `;
 
-fs.writeFileSync(path.join(root, 'courses/dotnet-path/course-navigation.js'), output, 'utf8');
+fs.writeFileSync(path.join(root, 'Backend/dotnet/dotnet-path/course-navigation.js'), output, 'utf8');
 console.log(`Generated ${data.length} chapters and ${data.reduce((sum, chapter) => sum + chapter.lessons.length, 0)} lessons.`);

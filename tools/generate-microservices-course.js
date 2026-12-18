@@ -1,11 +1,11 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { availableLessons, microservicesChapters } = require('../courses/microservices/course-navigation.js');
+const { availableLessons, microservicesChapters } = require('../architecture/microservices/course-navigation.js');
 
 const root = path.join(__dirname, '..');
 const sourceRoot = path.join(root, '..', 'MicroService', 'chapters');
-const localSourceRoot = path.join(root, 'courses', 'microservices', 'content');
-const outputRoot = path.join(root, 'courses', 'microservices', 'lessons');
+const localSourceRoot = path.join(root, 'architecture', 'microservices', 'content');
+const outputRoot = path.join(root, 'architecture', 'microservices', 'lessons');
 
 function escapeAttribute(value) {
   return value.replace(/[&<>"]/g, character => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[character]);
@@ -34,7 +34,7 @@ function chapterTitleFor(lessonId) {
 }
 
 function pagerLink(lesson, relation, label) {
-  if (!lesson) return `<a href="../../../index.html">${label}: صفحهٔ دوره‌ها</a>`;
+  if (!lesson) return `<a href="../../">${label}: معماری و طراحی سیستم</a>`;
   return `<a rel="${relation}" href="${lesson.id}.html">${label}: <bdi>${lesson.title}</bdi></a>`;
 }
 
@@ -73,7 +73,7 @@ function renderPage(lesson, source, index) {
       <p>برای مشاهدهٔ فهرست کامل، JavaScript را فعال کنید.</p>
     </aside>
     <main id="lesson-content" class="lesson-content">
-      <nav class="breadcrumb" aria-label="مسیر راهنما"><a href="../../../index.html">دوره‌ها</a><span>/</span><bdi>${chapterTitleFor(lesson.id)}</bdi></nav>
+      <nav class="breadcrumb" aria-label="مسیر راهنما"><a href="../../">معماری و طراحی سیستم</a><span>/</span><bdi>${chapterTitleFor(lesson.id)}</bdi></nav>
       <div class="lesson-meta"><span class="availability-badge">در دسترس</span></div>
       <div class="lesson-body">
 ${content}

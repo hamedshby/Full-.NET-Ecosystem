@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const courseRoot = path.join(__dirname, '..', 'courses', 'microservices');
+const courseRoot = path.join(__dirname, '..', 'architecture', 'microservices');
 
 test('Microservices shell places navigation on the right and content on the left', () => {
   const css = fs.readFileSync(path.join(courseRoot, 'course.css'), 'utf8');

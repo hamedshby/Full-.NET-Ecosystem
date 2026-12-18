@@ -6,17 +6,17 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 
 test('Microservices catalog preserves every source heading and availability state', () => {
-  const { microservicesChapters, availableLessons } = require('../courses/microservices/course-navigation.js');
+  const { microservicesChapters, availableLessons } = require('../architecture/microservices/course-navigation.js');
   const lessons = microservicesChapters.flatMap(chapter => chapter.lessons);
 
   assert.equal(microservicesChapters.length, 19);
   assert.equal(lessons.length, 154);
   assert.equal(new Set(lessons.map(lesson => lesson.id)).size, 154);
-  assert.equal(availableLessons.length, 37);
-  assert.equal(lessons.filter(lesson => !lesson.available).length, 117);
+  assert.equal(availableLessons.length, 38);
+  assert.equal(lessons.filter(lesson => !lesson.available).length, 116);
   assert.deepEqual(
     availableLessons.slice(22).map(lesson => lesson.id),
-    ['ch5-3', 'ch6-1', 'ch15-1', 'ch15-2', 'ch15-3', 'ch15-4', 'ch15-5', 'ch15-6', 'ch15-7', 'ch15-8', 'ch15-9', 'ch17-1', 'ch17-2', 'ch17-3', 'ch17-4']
+    ['ch5-3', 'ch6-1', 'ch7-1', 'ch15-1', 'ch15-2', 'ch15-3', 'ch15-4', 'ch15-5', 'ch15-6', 'ch15-7', 'ch15-8', 'ch15-9', 'ch17-1', 'ch17-2', 'ch17-3', 'ch17-4']
   );
   assert.deepEqual(
     microservicesChapters.map(chapter => chapter.title),
@@ -42,7 +42,7 @@ test('Microservices catalog preserves every source heading and availability stat
 });
 
 test('navigation renders available lessons as links and upcoming lessons as disabled rows', () => {
-  const { renderMicroservicesNavigation } = require('../courses/microservices/course-navigation.js');
+  const { renderMicroservicesNavigation } = require('../architecture/microservices/course-navigation.js');
   const html = renderMicroservicesNavigation('ch1-1');
 
   assert.match(html, /href="ch1-1\.html"[^>]+aria-current="page"/);
@@ -52,7 +52,7 @@ test('navigation renders available lessons as links and upcoming lessons as disa
 });
 
 test('navigation hides the lesson count and numeric lesson prefixes', () => {
-  const { renderMicroservicesNavigation } = require('../courses/microservices/course-navigation.js');
+  const { renderMicroservicesNavigation } = require('../architecture/microservices/course-navigation.js');
   const html = renderMicroservicesNavigation('ch1-1');
 
   assert.doesNotMatch(html, /درس در دسترس از/);
@@ -63,10 +63,10 @@ test('navigation hides the lesson count and numeric lesson prefixes', () => {
 });
 
 test('every available catalog lesson has a source chapter file', () => {
-  const { availableLessons } = require('../courses/microservices/course-navigation.js');
+  const { availableLessons } = require('../architecture/microservices/course-navigation.js');
   for (const lesson of availableLessons) {
     assert.ok(
-      fs.existsSync(path.join(root, 'courses', 'microservices', 'content', `${lesson.id}.html`)) ||
+      fs.existsSync(path.join(root, 'architecture', 'microservices', 'content', `${lesson.id}.html`)) ||
       fs.existsSync(path.join(root, '..', 'MicroService', 'chapters', `${lesson.id}.html`)),
       lesson.id
     );

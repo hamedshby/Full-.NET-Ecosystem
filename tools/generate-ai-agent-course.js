@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const courseRoot = path.join(root, 'courses', 'ai-agent');
+const courseRoot = path.join(root, 'ai', 'ai-agent');
 const lessonsRoot = path.join(courseRoot, 'lessons');
 
 const parts = [
@@ -146,7 +146,7 @@ const indexHtml = `<!doctype html>
     <nav class="course-nav" aria-label="ناوبری دوره">
       <a class="course-brand" href="../../index.html">آکادمی مهندسی نرم‌افزار</a>
       <span class="course-name"><bdi>AI Agent</bdi></span>
-      <a class="back-link" href="../../index.html#courses">بازگشت به دوره‌ها</a>${themeButton}
+      <a class="back-link" href="../">بازگشت به هوش مصنوعی</a>${themeButton}
     </nav>
   </header>
   <main id="course-content">
@@ -181,7 +181,7 @@ ${partsMarkup}
     </section>
   </main>
   <footer class="course-footer">
-    <a href="../../index.html#courses">بازگشت به فهرست دوره‌ها</a>
+    <a href="../">بازگشت به هوش مصنوعی</a>
     <p>آکادمی مهندسی نرم‌افزار</p>
   </footer>
 </body>
@@ -280,7 +280,7 @@ fs.mkdirSync(lessonsRoot, { recursive: true });
 fs.writeFileSync(path.join(courseRoot, 'index.html'), indexHtml, 'utf8');
 fs.writeFileSync(path.join(courseRoot, 'course-navigation.js'), navigationScript, 'utf8');
 
-const sourceCss = fs.readFileSync(path.join(root, 'courses', 'ai-driven-software-architecture', 'course.css'), 'utf8');
+const sourceCss = fs.readFileSync(path.join(root, 'ai', 'ai-driven-software-architecture', 'course.css'), 'utf8');
 const extraCss = `
 
 .course-part + .course-part { margin-top: clamp(2.5rem, 6vw, 4.5rem); }

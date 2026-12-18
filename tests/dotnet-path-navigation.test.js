@@ -7,7 +7,7 @@ const {
   dotnetChapters,
   availableLessons,
   renderDotnetNavigation
-} = require('../courses/dotnet-path/course-navigation.js');
+} = require('../Backend/dotnet/dotnet-path/course-navigation.js');
 
 test('the professional .NET path exposes the approved training headings in order', () => {
   assert.equal(dotnetChapters.length, 28);
@@ -64,7 +64,7 @@ test('navigation opens only the chapter containing a middle lesson', () => {
 
 test('the Abstraction lesson keeps chapter 7 open in the navigation', () => {
   const page = fs.readFileSync(
-    path.join(__dirname, '..', 'courses', 'dotnet-path', 'lessons', 'chapter-7-lesson-1.html'),
+    path.join(__dirname, '..', 'Backend', 'dotnet', 'dotnet-path', 'lessons', 'chapter-7-lesson-1.html'),
     'utf8'
   );
   const currentLessonId = page.match(/data-current-lesson="([^"]+)"/)?.[1];
@@ -77,7 +77,7 @@ test('the Abstraction lesson keeps chapter 7 open in the navigation', () => {
 test('the Class, Struct and Record lessons keep chapter 13 open', () => {
   for (const lessonId of ['chapter-13-lesson-1', 'chapter-13-lesson-2', 'chapter-13-lesson-3']) {
     const page = fs.readFileSync(
-      path.join(__dirname, '..', 'courses', 'dotnet-path', 'lessons', `${lessonId}.html`),
+      path.join(__dirname, '..', 'Backend', 'dotnet', 'dotnet-path', 'lessons', `${lessonId}.html`),
       'utf8'
     );
     const currentLessonId = page.match(/data-current-lesson="([^"]+)"/)?.[1];
@@ -106,8 +106,8 @@ test('every professional .NET heading links to an existing standalone page', () 
 
   for (const lesson of lessons) {
     const relativePage = lesson.id === 'oop-introduction'
-      ? 'courses/dotnet-path/oop/whatisoop.html'
-      : `courses/dotnet-path/lessons/${lesson.id}.html`;
+      ? 'Backend/dotnet/dotnet-path/oop/whatisoop.html'
+      : `Backend/dotnet/dotnet-path/lessons/${lesson.id}.html`;
     const href = lesson.id === 'oop-introduction'
       ? '../oop/whatisoop.html'
       : `../lessons/${lesson.id}.html`;

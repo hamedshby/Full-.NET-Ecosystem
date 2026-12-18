@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const courseRoot = path.join(root, 'courses', 'gitlab-cicd');
+const courseRoot = path.join(root, 'devops', 'gitlab-cicd');
 const lessonRoot = path.join(courseRoot, 'lessons');
 
 const lessons = [
@@ -75,7 +75,7 @@ function renderLanding() {
     <nav class="course-nav" aria-label="ناوبری دوره">
       <a class="course-brand" href="../../index.html">آکادمی مهندسی نرم‌افزار</a>
       <span class="course-name"><bdi>GitLab CI/CD</bdi></span>
-      <a class="back-link" href="../../topics/">بازگشت به آموزش‌های موضوعی</a>${themeButton}
+      <a class="back-link" href="../">بازگشت به دوآپس و کلاد</a>${themeButton}
     </nav>
   </header>
   <main id="course-content">
@@ -104,7 +104,7 @@ function renderLanding() {
     </section>
   </main>
   <footer class="course-footer">
-    <a href="../../topics/">بازگشت به آموزش‌های موضوعی</a>
+    <a href="../">بازگشت به دوآپس و کلاد</a>
     <p>آکادمی مهندسی نرم‌افزار؛ آموزش برای کار واقعی</p>
   </footer>
 </body>

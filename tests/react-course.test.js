@@ -66,5 +66,5 @@ test('React course uses the Microservices course shell and is reachable through 
   assert.match(frontendCard[1], /href="frontend\/"/);
   assert.ok(card, 'React course card must be present in frontend');
   assert.match(card[1], /<h2>آموزش <bdi>React<\/bdi><\/h2>/);
-  assert.match(card[1], /href="\.\.\/frontend\/react\/"/);
+  assert.match(card[1], /href="react\/"/);
 });

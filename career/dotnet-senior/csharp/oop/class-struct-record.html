@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description"
+        content="پاسخ کامل و مصاحبه‌محور به پرسش Conditional Operator ?: چه زمانی از if مناسب‌تر است؟ همراه مثال‌های ساده، خوانایی، nested ternary، return و assignment.">
+    <title>تفاوت class، struct و record در انتخاب مدل دامنه چیست؟ | آکادمی مهندسی نرم‌افزار</title>
+    <script>(() => { document.documentElement.classList.add('js'); try { const t = localStorage.getItem('dotnet-academy-theme'); document.documentElement.dataset.theme = t === 'dark' || t === 'light' ? t : matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light' } catch { } })()</script>
+    <link rel="stylesheet" href="../../course.css">
+    <script defer src="../../course-navigation.js"></script>
+    <script defer src="../../course.js"></script>
+</head>
+
+<body><a class="skip" href="#answer">پرش به پاسخ</a>
+    <header><a href="../../../../index.html">آکادمی مهندسی نرم‌افزار</a><span>مسیر حرفه‌ای Senior در .NET</span><button
+            id="course-menu-toggle" type="button" aria-expanded="false" aria-controls="course-sidebar">فهرست
+            فصل</button><button id="theme-toggle" type="button" aria-pressed="false" aria-label="فعال‌کردن تم تیره"
+            title="فعال‌کردن تم تیره"><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.4 15.2A8.5 8.5 0 0 1 8.8 3.6 8.6 8.6 0 1 0 20.4 15.2Z" />
+            </svg><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="3.7" />
+                <path
+                    d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+            </svg></button></header>
+    <div class="course-shell">
+        <aside id="course-sidebar" class="course-sidebar" aria-label="فهرست پرسش‌ها"
+            data-current-question="class-struct-record"></aside>
+        <main id="answer" class="answer-content">
+            <nav class="crumb" aria-label="مسیر راهنما"><a href="../../../">رشد شغلی و مصاحبه</a> / <span>OOP,
+                    Classes, Inheritance and Polymorphism</span></nav>
+            <div class="meta"><span class="level-badge" data-level="متوسط">متوسط</span><span>زمان مطالعه: ۱۴
+                    دقیقه</span></div>
+
+            <h1>تفاوت class، struct و record در انتخاب مدل دامنه چیست؟</h1>
+
+            <section class="short">
+                <h2>پاسخ کوتاه مصاحبه‌ای</h2>
+                <p>
+                    برای انتخاب بین <code dir="ltr">class</code>، <code dir="ltr">struct</code> و <code
+                        dir="ltr">record</code> فقط به Syntax نگاه نمی‌کنیم؛
+                    باید ببینیم مدل ما <strong>هویت</strong> دارد یا صرفاً <strong>مقدار</strong> را نشان می‌دهد، آیا
+                    نیاز به Mutation داریم، Semantics کپی چگونه باید باشد و Equality بر چه اساسی معنا پیدا می‌کند.
+                    به طور معمول، Entityهای دارای Identity مثل <code dir="ltr">Customer</code> یا <code
+                        dir="ltr">Order</code> با class مدل می‌شوند.
+                    Valueهای کوچک مثل مختصات یا یک نوع عددی کوچک می‌توانند struct باشند.
+                    و record برای مدل‌هایی مناسب است که Equality مبتنی بر داده و مدل‌سازی Value-oriented برایشان مهم
+                    است؛ مخصوصاً DTOها و Value Objectهای Immutable.
+                </p>
+            </section>
+
+            <section class="mental-model">
+                <h2>مدل ذهنی خیلی ساده</h2>
+                <p>سه سؤال از خودتان بپرسید:</p>
+                <ul>
+                    <li><strong>این Object «چه کسی است» مهم است؟</strong> → معمولاً <code dir="ltr">class</code>.</li>
+                    <li><strong>این Object فقط «چه مقداری دارد» مهم است و کوچک است؟</strong> → ممکن است <code
+                            dir="ltr">struct</code> مناسب باشد.</li>
+                    <li><strong>می‌خواهم دو نمونه با داده یکسان برابر باشند و مدل Value-oriented باشد؟</strong> → <code
+                            dir="ltr">record</code> گزینه بسیار خوبی است.</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>توضیح کامل تفاوت Identity و Value</h2>
+                <p>
+                    در Domain Modeling، تفاوت مهمی بین <strong>Entity</strong> و <strong>Value Object</strong> وجود
+                    دارد.
+                </p>
+
+                <p>
+                    یک Entity معمولاً با Identity شناخته می‌شود:
+                </p>
+
+                <div class="code-head"><span>C#</span><button type="button" data-copy-code>کپی کد</button></div>
+                <pre dir="ltr"><code>public class Customer
+{
+    public Guid Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+}</code></pre>
+
+                <p>
+                    دو Customer ممکن است Name یکسان داشته باشند، ولی اگر Id متفاوت باشد دو Entity جدا هستند.
+                </p>
+
+                <p>
+                    اما برای یک Value Object مثل Money معمولاً خود Value مهم است:
+                </p>
+
+                <div class="code-head"><span>C#</span><button type="button" data-copy-code>کپی کد</button></div>
+                <pre dir="ltr"><code>public record Money(
+    decimal Amount,
+    string Currency);</code></pre>
+
+                <p>
+                    دو Money با Amount و Currency یکسان معمولاً از نظر Domain همان Value را نشان می‌دهند.
+                </p>
+            </section>
+
+            <section>
+                <h2>class چیست؟</h2>
+                <p>
+                    <code dir="ltr">class</code> یک Reference Type است.
+                    متغیرهای class معمولاً Reference به Object را نگه می‌دارند و Assignment خود Object را Copy نمی‌کند؛
+                    Reference کپی می‌شود.
+                </p>
+
+                <div class="code-head"><span>C#</span><button type="button" data-copy-code>کپی کد</button></div>
+                <pre dir="ltr"><code>var first = new Customer
+{
+    Id = Guid.NewGuid(),
+    Name = "Sara"
+};
+
+var second = first;
+
+second.Name = "Mina";
+
+Console.WriteLine(first.Name); // Mina</code></pre>
+
+                <p>
+                    چون first و second به همان Object اشاره می‌کنند، تغییر از یک Reference از Reference دیگر هم دیده
+                    می‌شود.
+                </p>
+            </section>
+
+            <section>
+                <h2>class چه زمانی برای Domain مناسب است؟</h2>
+                <p>
+                    class معمولاً برای Objectهایی مناسب است که:
+                </p>
+                <ul>
+                    <li>Identity مستقل دارند.</li>
+                    <li>Lifecycle دارند.</li>
+                    <li>State آن‌ها در طول زمان تغییر می‌کند.</li>
+                    <li>قرار است چند بخش سیستم به همان Instance منطقی اشاره کنند.</li>
+                    <li>Entity یا Aggregate Root هستند.</li>
+                </ul>
+
+                <p>مثال‌های رایج:</p>
+
+                <div class="code-head"><span>Domain</span><button type="button" data-copy-code>کپی</button></div>
+                <pre dir="ltr"><code>Customer
+Order
+Payment
+Transaction
+Merchant
+BankAccount</code></pre>
+            </section>
+
+            <section>
+                <h2>مثال Entity با class</h2>
+
+                <div class="code-head"><span>C#</span><button type="button" data-copy-code>کپی کد</button></div>
+                <pre dir="ltr"><code>public class Payment
+{
+    public Guid Id { get; private set; }
+
+    public decimal Amount { get; private set; }
+
+    public PaymentStatus Status { get; private set; }
+
+    public void MarkAsCompleted()
+    {
+        Status = PaymentStatus.Completed;
+    }
+}</code></pre>
+
+                <p class="example-explanation">
+                    با فراخوانی <code>MarkAsCompleted()</code>، مقدار <code>Status</code> به <code>Completed</code> تغییر می‌کند و <code>Id</code> همان مقدار قبلی را دارد.
+                    اگر دو متغیر به همین نمونه از <code>Payment</code> اشاره کنند، تغییر وضعیت از طریق هر دو دیده می‌شود.
+                </p>
+            </section>
+
+            <section>
+                <h2>struct چیست؟</h2>
+                <p>
+                    <code dir="ltr">struct</code> یک Value Type است.
+                    یعنی Assignment به طور معمول Value را Copy می‌کند.
+                </p>
+
+                <div class="code-head"><span>C#</span><button type="button" data-copy-code>کپی کد</button></div>
+                <pre dir="ltr"><code>public struct Point
+{
+    public int X { get; set; }
+    public int Y { get; set; }
+}
+
+var first = new Point { X = 10, Y = 20 };
+var second = first;
+
+second.X = 100;
+
+Console.WriteLine(first.X); // 10</code></pre>
+
+                <p>
+                    در اینجا second یک Copy مستقل از Value است.
+                </p>
+            </section>
+
+            <section>
+                <h2>struct برای چه نوع مدل‌هایی مناسب است؟</h2>
+                <p>
+                    struct معمولاً وقتی جذاب است که Type:
+                </p>
+                <ul>
+                    <li>کوچک باشد.</li>
+                    <li>یک Value ساده را نمایش دهد.</li>
+                    <li>Identity مستقل نداشته باشد.</li>
+                    <li>Semantics کپی شدن برایش طبیعی باشد.</li>
+                    <li>ترجیحاً Immutable باشد.</li>
+                </ul>
+
+                <p>مثلاً:</p>
+
+                <div class="code-head"><span>Examples</span><button type="button" data-copy-code>کپی</button></div>
+                <pre dir="ltr"><code>Point
+Coordinate
+Range
+RgbColor
+Small numeric-like value</code></pre>
+            </section>
+
+            <section>
+                <h2>چرا Mutable Struct خطرناک است؟</h2>
+                <p>
+                    چون Struct با Value Semantics کار می‌کند، Copy شدن آن می‌تواند رفتارهایی ایجاد کند که برای Juniorها
+                    غافلگیرکننده باشد.
+                </p>
+
+                <div class="code-head"><span>C#</span><button type="button" data-copy-code>کپی کد</button></div>
+                <pre dir="ltr"><code>var point1 = new Point { X = 1, Y = 2 };
+
+var point2 = point1;
+
+point2.X = 50;
+
+// point1 تغییر نکرده است</code></pre>
+
+                <p>
+                    به همین دلیل برای Structها معمولاً طراحی Immutable یا <code dir="ltr">readonly struct</code> انتخاب
+                    امن‌تری است.
+                </p>
+            </section>
+
+            <section>
+                <h2>readonly struct چیست؟</h2>
+
+                <div class="code-head"><span>C#</span><button type="button" data-copy-code>کپی کد</button></div>
+                <pre dir="ltr"><code>public readonly struct Coordinate
+{
+    public double Latitude { get; }
+    public double Longitude { get; }
+
+    public Coordinate(
+        double latitude,
+        double longitude)
+    {
+        Latitude = latitude;
+        Longitude = longitude;
+    }
+}</code></pre>
+
+                <p>
+                    این Type بعد از ساخته شدن State قابل تغییری ندارد و Value Semantics آن واضح‌تر است.
+                </p>
+            </section>
+
+            <section>
+                <h2>record چیست؟</h2>
+                <p>
+                    record برای مدل‌سازی Data-oriented Typeها طراحی شده و به صورت پیش‌فرض امکاناتی مثل
+                    <strong>Value-based Equality</strong> و Syntax مناسب برای Immutable-style modeling می‌دهد.
+                </p>
+
+                <div class="code-head"><span>C#</span><button type="button" data-copy-code>کپی کد</button></div>
+                <pre dir="ltr"><code>public record Address(
+    string City,
+    string Street,
+    string PostalCode);</code></pre>
+
+                <p>
+                    حالا:
+                </p>
+
+                <div class="code-head"><span>C#</span><button type="button" data-copy-code>کپی کد</button></div>
+                <pre dir="ltr"><code>var first = new Address(
+    "Tehran",
+    "Valiasr",
+    "123");
+
+var second = new Address(
+    "Tehran",
+    "Valiasr",
+    "123");
+
+Console.WriteLine(first == second); // True</code></pre>
+
+                <p>
+                    دو Instance جدا ساخته شده‌اند، ولی چون Data آن‌ها یکسان است، Value Equality برقرار است.
+                </p>
+            </section>
+
+            <section>
+                <h2>این با class معمولی چه فرقی دارد؟</h2>
+
+                <div class="code-head"><span>C#</span><button type="button" data-copy-code>کپی کد</button></div>
+                <pre dir="ltr"><code>public class Address
+{
+    public string City { get; set; } = "";
+}</code></pre>
+
+                <p>
+                    اگر دو Object جدا بسازیم:
+                </p>
+
+                <div class="code-head"><span>C#</span><button type="button" data-copy-code>کپی کد</button></div>
+                <pre dir="ltr"><code>var first = new Address { City = "Tehran" };
+var second = new Address { City = "Tehran" };
+
+Console.WriteLine(first == second); // False</code></pre>
+
+                <p>
+                    در class معمولی، Equality پیش‌فرض Reference-based است؛ یعنی این دو Reference به دو Object جدا اشاره
+                    می‌کنند.
+                    البته می‌توان Equality سفارشی برای class پیاده‌سازی کرد، اما record این رفتار Value-oriented را به
+                    شکل built-in فراهم می‌کند.
+                </p>
+            </section>
+
+            <section>
+                <h2>record class است یا Value Type؟</h2>
+                <p>
+                    خود کلمه record به تنهایی لزوماً به معنی Value Type نیست.
+                </p>
+
+                <div class="code-head"><span>C#</span><button type="button" data-copy-code>کپی کد</button></div>
+                <pre dir="ltr"><code>public record Person(string Name);</code></pre>
+
+                <p>
+                    این در حالت معمول یک <strong>record class</strong> و در نتیجه Reference Type است.
+                </p>
+
+                <p>
+                    اما C# همچنین دارد:
+                </p>
+
+                <div class="code-head"><span>C#</span><button type="button" data-copy-code>کپی کد</button></div>
+                <pre dir="ltr"><code>public record struct Point(int X, int Y);
+
+public readonly record struct Money(
+    decimal Amount,
+    string Currency);</code></pre>
+
+                <p>
+                    پس record بیشتر درباره Semantics و امکانات Record است؛ می‌تواند Reference Type یا Value Type باشد.
+                </p>
+            </section>
+
+            <section>
+                <h2>record class و record struct چه فرقی دارند؟</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>نوع</th>
+                            <th>Category</th>
+                            <th>Assignment</th>
+                            <th>Equality</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code dir="ltr">record class</code></td>
+                            <td>Reference Type</td>
+                            <td>Reference کپی می‌شود</td>
+                            <td>Value-based</td>
+                        </tr>
+                        <tr>
+                            <td><code dir="ltr">record struct</code></td>
+                            <td>Value Type</td>
+                            <td>Value کپی می‌شود</td>
+                            <td>Value-based</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section>
+                <h2>with expression در record</h2>
+                <p>
+                    یکی از قابلیت‌های بسیار کاربردی record، ساخت Copy با چند تغییر است:
+                </p>
+
+                <div class="code-head"><span>C#</span><button type="button" data-copy-code>کپی کد</button></div>
+                <pre dir="ltr"><code>public record CustomerDto(
+    string Name,
+    string City);
+
+var first =
+    new CustomerDto("Sara", "Tehran");
+
+var second = first with
+{
+    City = "Shiraz"
+};</code></pre>
+
+                <p>
+                    first تغییر نمی‌کند و second نسخه جدیدی با City متفاوت است.
+                    این Style برای مدل‌های Immutable بسیار خواناست.
+                </p>
+            </section>
+
+            <section>
+                <h2>record برای DTO مناسب است؟</h2>
+                <p>
+                    در بسیاری از سناریوها بله، مخصوصاً وقتی DTO:
+                </p>
+                <ul>
+                    <li>فقط Data حمل می‌کند.</li>
+                    <li>Behavior پیچیده ندارد.</li>
+                    <li>ترجیحاً Immutable است.</li>
+                    <li>Value Equality برای Test یا مقایسه مفید است.</li>
+                </ul>
+
+                <div class="code-head"><span>C#</span><button type="button" data-copy-code>کپی کد</button></div>
+                <pre dir="ltr"><code>public record PaymentResponse(
+    Guid TransactionId,
+    decimal Amount,
+    string Status);</code></pre>
+            </section>
+
+            <section>
+                <h2>آیا Entity را record کنیم؟</h2>
+                <p>
+                    از نظر زبان ممکن است، اما از نظر Domain Design باید دقت کنیم.
+                    Entity معمولاً با Identity برابر است، نه با همه Propertyها.
+                </p>
+
+                <p>
+                    مثلاً دو Customer با Id یکسان ممکن است همان Entity باشند حتی اگر Name آن‌ها در دو Snapshot متفاوت
+                    باشد.
+                    اما Value Equality خودکار record همه Componentهای Equality را وارد مقایسه می‌کند.
+                </p>
+
+                <p>
+                    پس برای Entityهای DDD معمولاً class انتخاب طبیعی‌تری است، مگر اینکه Equality و Lifecycle را آگاهانه
+                    طراحی کرده باشید.
+                </p>
+            </section>
+
+            <section>
+                <h2>مثال: Entity با Identity</h2>
+
+                <div class="code-head"><span>C#</span><button type="button" data-copy-code>کپی کد</button></div>
+                <pre dir="ltr"><code>public class BankAccount
+{
+    public Guid Id { get; private set; }
+
+    public decimal Balance { get; private set; }
+
+    public void Deposit(decimal amount)
+    {
+        Balance += amount;
+    }
+}</code></pre>
+
+                <p>
+                    اگر Balance تغییر کند، Entity جدیدی ایجاد نشده؛ همان BankAccount با همان Identity است.
+                    این دقیقاً Entity Semantics است.
+                </p>
+            </section>
+
+            <section>
+                <h2>مثال: Value Object با record</h2>
+
+                <div class="code-head"><span>C#</span><button type="button" data-copy-code>کپی کد</button></div>
+                <pre dir="ltr"><code>public sealed record Money
+{
+    public decimal Amount { get; }
+    public string Currency { get; }
+
+    public Money(
+        decimal amount,
+        string currency)
+    {
+        if (amount &lt; 0)
+            throw new ArgumentOutOfRangeException(
+                nameof(amount));
+
+        Amount = amount;
+        Currency = currency;
+    }
+}</code></pre>
+
+                <p>
+                    Money Identity مستقلی ندارد.
+                    <code dir="ltr">100 USD</code> صرفاً یک Value است.
+                    Record کمک می‌کند Equality چنین مدلی طبیعی‌تر باشد، در حالی که Constructor همچنان Invariantهای
+                    Domain را enforce می‌کند.
+                </p>
+            </section>
+
+            <section>
+                <h2>آیا هر Value Object باید record باشد؟</h2>
+                <p>
+                    نه. record ابزار بسیار خوبی است، اما قانون اجباری نیست.
+                    می‌توان Value Object را با class یا struct هم طراحی کرد و Equality مناسب را خودمان تعریف کنیم.
+                </p>
+
+                <p>
+                    انتخاب باید بر اساس Semantics و نیاز پروژه باشد، نه صرفاً جدیدتر بودن Feature.
+                </p>
+            </section>
+
+            <section>
+                <h2>چه زمانی struct برای Value Object بهتر از record class است؟</h2>
+                <p>
+                    اگر Value Object:
+                </p>
+                <ul>
+                    <li>واقعاً کوچک است.</li>
+                    <li>بسیار زیاد ساخته و استفاده می‌شود.</li>
+                    <li>Semantics کپی طبیعی دارد.</li>
+                    <li>عدم وجود null برای آن مطلوب است.</li>
+                    <li>Value Type بودن مزیت مشخصی ایجاد می‌کند.</li>
+                </ul>
+
+                <p>
+                    می‌توان <code dir="ltr">readonly record struct</code> را هم بررسی کرد:
+                </p>
+
+                <div class="code-head"><span>C#</span><button type="button" data-copy-code>کپی کد</button></div>
+                <pre dir="ltr"><code>public readonly record struct Percentage(
+    decimal Value);</code></pre>
+            </section>
+
+            <section>
+                <h2>ولی چرا Struct بزرگ خطرناک است؟</h2>
+                <p>
+                    چون Struct در Assignment و عبور By Value می‌تواند Copy شود.
+                    اگر Struct بزرگ باشد، این Copyها می‌توانند هزینه‌دار شوند و Semantics کد هم پیچیده‌تر شود.
+                </p>
+
+                <p>
+                    پس جمله «Struct روی Stack است و سریع‌تر است» معیار درستی برای Domain Modeling نیست.
+                    Value Type بودن درباره Semantics مهم است، نه فقط محل حافظه.
+                </p>
+            </section>
+
+            <section>
+                <h2>Stack و Heap معیار انتخاب نیستند</h2>
+                <p>
+                    یکی از اشتباهات رایج مصاحبه:
+                </p>
+
+                <div class="code-head"><span>Wrong mental model</span><button type="button" data-copy-code>کپی</button>
+                </div>
+                <pre dir="ltr"><code>class  → Heap
+struct → Stack</code></pre>
+
+                <p>
+                    این تعریف بیش از حد ساده و گمراه‌کننده است.
+                    یک Struct می‌تواند داخل یک Object روی Managed Heap قرار بگیرد و Runtime/JIT درباره Storage واقعی
+                    تصمیمات مختلفی بگیرند.
+                </p>
+
+                <p>
+                    برای انتخاب مدل Domain، اول Semantics را ببینید:
+                    <strong>Identity، Equality، Mutability، Copy semantics و Lifecycle.</strong>
+                </p>
+            </section>
+
+            <section>
+                <h2>Mutability چه نقشی در انتخاب دارد؟</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>مدل</th>
+                            <th>الگوی رایج</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Entity</td>
+                            <td>Controlled Mutable State</td>
+                        </tr>
+                        <tr>
+                            <td>Value Object</td>
+                            <td>معمولاً Immutable</td>
+                        </tr>
+                        <tr>
+                            <td>DTO</td>
+                            <td>Mutable یا Immutable بسته به Serializer/API</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p>
+                    مثلاً Order می‌تواند State را از Pending به Paid تغییر دهد.
+                    اما Money بهتر است تغییر نکند؛ به جای تغییر Amount، Value جدید بسازیم.
+                </p>
+            </section>
+
+            <section>
+                <h2>یک مثال مهم: تغییر Value Object</h2>
+
+                <div class="code-head"><span>C#</span><button type="button" data-copy-code>کپی کد</button></div>
+                <pre dir="ltr"><code>public record Money(
+    decimal Amount,
+    string Currency);
+
+var price = new Money(100, "USD");
+
+var discounted = price with
+{
+    Amount = 90
+};</code></pre>
+
+                <p>
+                    Value قبلی تغییر نکرده؛ Value جدید ساخته شده است.
+                    این مدل ذهنی برای Value Objectها بسیار طبیعی است.
+                </p>
+            </section>
+
+            <section>
+                <h2>Equality را چطور تصمیم بگیریم؟</h2>
+                <p>این سؤال بسیار مهم‌تر از «class یا record؟» است.</p>
+
+                <ul>
+                    <li>اگر <strong>Identity</strong> مهم است → Equality باید بر اساس Identity طراحی شود.</li>
+                    <li>اگر <strong>تمام Valueها</strong> معنی Object را تشکیل می‌دهند → Value Equality منطقی است.</li>
+                </ul>
+
+                <p>
+                    Record به صورت پیش‌فرض Value Equality را راحت می‌کند، اما شما باید مطمئن شوید این Equality واقعاً با
+                    Domain هماهنگ است.
+                </p>
+            </section>
+
+            <section>
+                <h2>جدول مقایسه کلی</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ویژگی</th>
+                            <th>class</th>
+                            <th>struct</th>
+                            <th>record class</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>نوع</td>
+                            <td>Reference Type</td>
+                            <td>Value Type</td>
+                            <td>Reference Type</td>
+                        </tr>
+                        <tr>
+                            <td>Assignment</td>
+                            <td>کپی Reference</td>
+                            <td>کپی Value</td>
+                            <td>کپی Reference</td>
+                        </tr>
+                        <tr>
+                            <td>Equality پیش‌فرض اصلی</td>
+                            <td>Reference-oriented</td>
+                            <td>Value-oriented semantics</td>
+                            <td>Value-based</td>
+                        </tr>
+                        <tr>
+                            <td>Identity-oriented</td>
+                            <td>بسیار مناسب</td>
+                            <td>معمولاً نه</td>
+                            <td>با احتیاط</td>
+                        </tr>
+                        <tr>
+                            <td>Value Object</td>
+                            <td>ممکن است</td>
+                            <td>برای Valueهای کوچک مناسب</td>
+                            <td>بسیار مناسب</td>
+                        </tr>
+                        <tr>
+                            <td>with expression</td>
+                            <td>به صورت عمومی نه</td>
+                            <td>نه به شکل record</td>
+                            <td>بله</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section>
+                <h2>record struct را هم در تصمیم‌گیری فراموش نکنیم</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>نوع</th>
+                            <th>Reference/Value</th>
+                            <th>Equality</th>
+                            <th>سناریوی معمول</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>class</td>
+                            <td>Reference</td>
+                            <td>Reference-based پیش‌فرض</td>
+                            <td>Entity / Stateful Object</td>
+                        </tr>
+                        <tr>
+                            <td>struct</td>
+                            <td>Value</td>
+                            <td>Value semantics</td>
+                            <td>Value کوچک</td>
+                        </tr>
+                        <tr>
+                            <td>record class</td>
+                            <td>Reference</td>
+                            <td>Value-based</td>
+                            <td>DTO / Value Object</td>
+                        </tr>
+                        <tr>
+                            <td>record struct</td>
+                            <td>Value</td>
+                            <td>Value-based</td>
+                            <td>Value کوچک با Record semantics</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section>
+                <h2>مثال تصمیم‌گیری در یک سیستم پرداخت</h2>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>مدل</th>
+                            <th>انتخاب پیشنهادی</th>
+                            <th>دلیل</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Transaction</td>
+                            <td>class</td>
+                            <td>Identity و Lifecycle دارد</td>
+                        </tr>
+                        <tr>
+                            <td>Merchant</td>
+                            <td>class</td>
+                            <td>Entity با Identity</td>
+                        </tr>
+                        <tr>
+                            <td>Money</td>
+                            <td>record class یا readonly record struct</td>
+                            <td>Value-based و معمولاً Immutable</td>
+                        </tr>
+                        <tr>
+                            <td>CurrencyCode کوچک</td>
+                            <td>readonly record struct یا Value Type مناسب</td>
+                            <td>Value کوچک و بدون Identity</td>
+                        </tr>
+                        <tr>
+                            <td>API Response</td>
+                            <td>record</td>
+                            <td>Data-oriented و Equality مفید</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section>
+                <h2>آیا EF Core با record و struct مسئله دارد؟</h2>
+                <p>
+                    برای Entityهای EF Core معمولاً class مسیر رایج و ساده‌تری است، چون Change Tracking، Navigationها،
+                    Proxyها و Lifecycle Entity با Reference Typeها طبیعی‌تر هماهنگ هستند.
+                </p>
+
+                <p>
+                    Value Objectها بسته به طراحی می‌توانند به صورت Owned/Complex Type یا روش مناسب دیگر Map شوند.
+                    اما انتخاب نهایی باید با قابلیت‌های نسخه EF Core و Mapping واقعی پروژه هماهنگ شود.
+                </p>
+            </section>
+
+            <section>
+                <h2>اشتباهات رایج</h2>
+                <ul>
+                    <li><strong>اشتباه:</strong> Struct همیشه سریع‌تر است چون روی Stack است.<br><strong>درست:</strong>
+                        Storage به Context بستگی دارد و Value Semantics مهم‌تر است.</li>
+                    <li><strong>اشتباه:</strong> Record یعنی Value Type.<br><strong>درست:</strong> record معمولی یک
+                        record class است؛ record struct هم داریم.</li>
+                    <li><strong>اشتباه:</strong> هر Entity را می‌توان record کرد چون Equality راحت‌تر
+                        است.<br><strong>درست:</strong> Entity Equality معمولاً Identity-based است، نه تمام Propertyها.
+                    </li>
+                    <li><strong>اشتباه:</strong> هر Value Object حتماً باید struct باشد.<br><strong>درست:</strong>
+                        record class یا class با Equality مناسب هم می‌تواند Value Object خوبی باشد.</li>
+                    <li><strong>اشتباه:</strong> کوتاه‌ترین Syntax همیشه بهترین Domain Model
+                        است.<br><strong>درست:</strong> Semantics مدل مهم‌تر از Syntax است.</li>
+                </ul>
+            </section>
+
+            <section class="further-details">
+                <h2>جزئیات عمیق‌تر برای سطح Senior</h2>
+                <p>
+                    در Domain Modeling، انتخاب Type باید از مفهوم Domain شروع شود، نه از Memory Layout.
+                    Entity دارای Continuity و Identity است؛ بنابراین Reference Semantics و Controlled Mutation معمولاً
+                    منطقی‌اند.
+                    Value Object بر اساس Attributes تعریف می‌شود و Immutable بودن آن باعث ساده‌تر شدن Reasoning، Thread
+                    Safety و جلوگیری از Shared Mutable State می‌شود.
+                </p>
+
+                <p>
+                    برای Structها باید هزینه Copy، Boxing در Interface-based usage، اندازه Type و Mutable Struct
+                    pitfalls را در نظر گرفت.
+                    Record نیز Equality، Deconstruction، Printing و Non-destructive mutation با <code
+                        dir="ltr">with</code> را آسان می‌کند، اما این Convenience نباید باعث شود Entity Equality اشتباه
+                    طراحی شود.
+                </p>
+            </section>
+
+            <section>
+                <h2>انتخاب نوع داده در پروژهٔ واقعی</h2>
+                <ul>
+                    <li><strong>Entity / Aggregate Root</strong> → معمولاً <code dir="ltr">class</code>.</li>
+                    <li><strong>Value Object عمومی و Immutable</strong> → معمولاً <code dir="ltr">record class</code>.
+                    </li>
+                    <li><strong>Value بسیار کوچک با Semantics کپی</strong> → <code dir="ltr">readonly struct</code> یا
+                        <code dir="ltr">readonly record struct</code>.</li>
+                    <li><strong>DTO / Message / Response</strong> → record اغلب انتخاب تمیزی است.</li>
+                    <li>اگر Equality بر اساس Identity است، Value Equality خودکار record را بدون فکر نپذیرید.</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>اگر مصاحبه‌کننده فقط در ۲۰ ثانیه جواب بخواهد</h2>
+                <p>
+                    «من بر اساس Domain Semantics انتخاب می‌کنم. Entityهایی که Identity و Lifecycle دارند معمولاً class
+                    هستند. Struct را برای Valueهای کوچک و بدون Identity که Copy semantics طبیعی دارند انتخاب می‌کنم و
+                    ترجیح می‌دهم Immutable باشد. Record برای مدل‌های Value-oriented مثل DTO و Value Object مناسب است چون
+                    Value-based equality و with expression را به صورت built-in می‌دهد. نکته مهم این است که record معمولی
+                    Reference Type است و نباید Entity را فقط به خاطر Syntax ساده‌تر record کنیم.»
+                </p>
+            </section>
+
+            <section class="interview">
+                <h2>جمع‌بندی برای مصاحبه</h2>
+                <p>
+                    «در انتخاب بین class، struct و record اول به Identity، Equality، Mutability و Copy semantics مدل
+                    نگاه می‌کنم. class یک Reference Type است و برای Entityهایی مثل Order یا Transaction که Identity و
+                    Lifecycle دارند انتخاب طبیعی‌تری است. struct یک Value Type است و Assignment آن Value را Copy می‌کند،
+                    بنابراین برای Valueهای کوچک، بدون Identity و ترجیحاً Immutable مناسب است. record برای Data-oriented
+                    modelها Value-based equality، with expression و Syntax مناسبی برای Immutable modeling می‌دهد؛ record
+                    معمولی Reference Type است و record struct نیز وجود دارد. برای Value Objectها record اغلب گزینه خوبی
+                    است، ولی برای Entity باید مراقب باشیم Equality بر اساس Identity طراحی شود، نه صرفاً همه Propertyها.»
+                </p>
+            </section>
+
+            <section>
+                <h2>چیزی که باید از این سؤال یادت بماند</h2>
+                <p>
+                    این سه خط را حفظ کنید:
+                    <strong>class = Identity و Reference Semantics</strong>،
+                    <strong>struct = Value کوچک با Copy Semantics</strong>،
+                    و
+                    <strong>record = Value-oriented modeling با Value Equality</strong>.
+                    بعد اضافه کنید:
+                    <strong>انتخاب واقعی باید از Domain Semantics بیاید، نه از Stack/Heap یا کوتاه‌تر بودن
+                        Syntax.</strong>
+                </p>
+            </section>
+
+            <nav class="pager" aria-label="پرسش قبلی و بعدی"><a rel="prev" href="../operators/checked-unchecked.html">→
+                    سؤال قبلی</a><a rel="next" href="overload-override-hide.html">سؤال بعدی ←</a></nav>
+        </main>
+    </div>
+    <div id="copy-status" role="status" aria-live="polite"></div>
+</body>
+
+</html>

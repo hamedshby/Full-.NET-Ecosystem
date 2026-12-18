@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="۱۱ پرامپت برای تولید و توسعه کد همراه با قالب قابل کپی، مثال، خروجی و راه ارزیابی.">
+  <title>تولید و توسعه کد | پرامپت‌های کاربردی</title>
+  <script>
+    (() => {
+      let theme;
+      try { theme = localStorage.getItem('dotnet-academy-theme'); } catch (_) {}
+      document.documentElement.dataset.theme = theme === 'dark' || theme === 'light'
+        ? theme : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="course.css">
+  <script src="../../script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#chapters">پرش به سرفصل‌ها</a>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="ناوبری دوره">
+      <a class="brand" href="../../index.html">آکادمی مهندسی نرم‌افزار</a>
+      <a href="../">بازگشت به هوش مصنوعی</a>
+      <div class="nav-actions">
+        <button id="theme-toggle" class="icon-button" type="button" aria-label="تغییر تم">
+          <svg class="nav-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 15.2A8.5 8.5 0 0 1 8.8 3.6 8.6 8.6 0 1 0 20.4 15.2Z"></path></svg>
+          <svg class="nav-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.7"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M17.7 6.3l1.4-1.4M4.9 19.1l1.4-1.4"></path></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <div class="intro">
+      <h1>تولید و توسعه کد</h1>
+      <a href="index.html">پرامپت‌های کاربردی</a>
+    </div>
+    <nav id="chapters" aria-label="فهرست پرامپت‌ها">
+      <div id="chapter-links">
+        <a id="prompt-11" href="coding/wallet-transfer.html">طراحی و پیاده‌سازی API انتقال وجه بین دو کیف پول</a>
+        <a id="prompt-1" href="coding/01.html">پیاده‌سازی محاسبهٔ تخفیف با قرارداد دقیق</a>
+        <a id="prompt-2" href="coding/02.html">پاک‌سازی نام نمایشی</a>
+        <a id="prompt-3" href="coding/03.html">محدود کردن تعداد اقلام</a>
+        <a id="prompt-4" href="coding/04.html">تبدیل متن به عدد اختیاری</a>
+        <a id="prompt-5" href="coding/05.html">پیدا کردن اقلام مشترک</a>
+        <a id="prompt-6" href="coding/06.html">گروه‌بندی وضعیت‌ها</a>
+        <a id="prompt-7" href="coding/07.html">محاسبهٔ تعداد صفحه</a>
+        <a id="prompt-8" href="coding/08.html">قالب‌بندی شمارهٔ پیگیری</a>
+        <a id="prompt-9" href="coding/09.html">جست‌وجوی کد بدون حساسیت به حروف</a>
+        <a id="prompt-10" href="coding/10.html">ساخت بازهٔ روزانه</a>
+      </div>
+    </nav>
+  </main>
+  <script>
+    const links = document.getElementById('chapter-links');
+    const bookmarked = document.getElementById(location.hash.slice(1));
+    location.replace((bookmarked?.matches('#chapter-links a') ? bookmarked : links.firstElementChild).href);
+  </script>
+</body>
+</html>

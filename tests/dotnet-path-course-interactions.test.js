@@ -50,7 +50,7 @@ test('the current lesson chapter stays open and scrolls into view in the sidebar
   };
 
   const source = fs.readFileSync(
-    path.join(__dirname, '..', 'courses', 'dotnet-path', 'course.js'),
+    path.join(__dirname, '..', 'Backend', 'dotnet', 'dotnet-path', 'course.js'),
     'utf8'
   );
   vm.runInNewContext(source, context);

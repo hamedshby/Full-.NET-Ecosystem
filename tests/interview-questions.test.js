@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..');
-const interviewRoot = path.join(root, 'interview-questions');
+const interviewRoot = path.join(root, 'career', 'interview-questions');
 const landingPath = path.join(interviewRoot, 'index.html');
 const sectionPath = path.join(interviewRoot, 'section-1.html');
 const oopSectionPath = path.join(interviewRoot, 'section-2.html');
@@ -16,12 +16,12 @@ test('interview questions are reachable through the career group', () => {
   const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const career = fs.readFileSync(path.join(root, 'career', 'index.html'), 'utf8');
   assert.match(home, /href="career\/"/);
-  assert.match(career, /href="\.\.\/interview-questions\/"/);
+  assert.match(career, /href="interview-questions\/"/);
 });
 
 test('the interview landing presents section one as a collection card', () => {
   const landing = fs.readFileSync(landingPath, 'utf8');
-  assert.match(landing, /class="collection-grid"/);
+  assert.match(landing, /class="collection-grid collection-grid--four"/);
   assert.match(landing, /class="collection-card" href="section-1\.html"/);
   assert.match(landing, /سوالات بخش اول/);
   assert.match(landing, /<strong>۲۵<\/strong><span>سوال<\/span>/);
@@ -78,7 +78,7 @@ test('the interview landing uses the shared light and dark theme control', () =>
   assert.doesNotMatch(landing, /id="home-theme-toggle"|data-home-theme-label/);
   assert.match(landing, /theme-icon-moon/);
   assert.match(landing, /theme-icon-sun/);
-  assert.match(landing, /<script src="\.\.\/script\.js" defer><\/script>/);
+  assert.match(landing, /<script src="\.\.\/\.\.\/script\.js" defer><\/script>/);
   assert.match(styles, /\[data-theme="light"\]/);
   assert.match(styles, /\[data-theme="dark"\] \.theme-icon-sun\s*\{\s*display: block/);
   assert.match(styles, /\[data-home-theme="modern"\]/);
@@ -206,15 +206,22 @@ test('the first accordion contains a complete international interview answer', (
   assert.doesNotMatch(firstCard, /پاسخ کامل این سوال در این قسمت قرار می‌گیرد/);
 });
 
-test('answer files 03 through 25 have an empty editable answer container', () => {
+test('answers 01–12 contain published explanations and 13–25 keep editable placeholders', () => {
   const files = fs.readdirSync(path.join(interviewRoot, 'answers'))
     .filter((file) => file.endsWith('.html'))
     .sort();
 
   assert.equal(files.length, 25);
-  files.slice(2).forEach((file) => {
+  files.forEach((file, index) => {
     const html = fs.readFileSync(path.join(interviewRoot, 'answers', file), 'utf8');
     assert.match(html, /<main data-answer-content>/);
-    assert.match(html, /<div class="answer-content"><\/div>/);
+    if (index < 12) {
+      assert.match(html, /<div class="answer-content">/, file);
+      const short = html.match(/<div class="interview-short"[^>]*>([\s\S]*?)<\/div>/)?.[1];
+      assert.ok(short?.replace(/<[^>]+>/g, '').trim(), file);
+      assert.match(html, /پاسخ کوتاه مناسب مصاحبه/, file);
+    } else {
+      assert.match(html, /<div class="answer-content"><\/div>/, file);
+    }
   });
 });

@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const courseRoot = path.join(root, 'courses', 'ai-driven-software-architecture');
+const courseRoot = path.join(root, 'ai', 'ai-driven-software-architecture');
 
 test('every AI architecture lesson has a predictable file-based URL', () => {
   const index = fs.readFileSync(path.join(courseRoot, 'index.html'), 'utf8');

@@ -5,7 +5,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const catalog = fs.readFileSync(path.join(root, 'ai/index.html'), 'utf8');
-const courseRoot = path.join(root, 'courses/practical-prompts');
+const courseRoot = path.join(root, 'ai/practical-prompts');
 const index = fs.readFileSync(path.join(courseRoot, 'index.html'), 'utf8');
 const files = [...index.matchAll(/<a href="([a-z-]+\.html)"/g)].map(match => match[1]);
 const read = file => fs.readFileSync(path.join(courseRoot, file), 'utf8');
@@ -30,7 +30,7 @@ test('previous and next links follow the entire sidebar order without wrapping a
 
 test('AI card and legacy chapter links lead to 101 standalone prompt files', () => {
   const card = catalog.split('<article').find(part => part.includes('<h2>پرامپت‌های کاربردی</h2>'));
-  assert.ok(card.includes('href="../courses/practical-prompts/' + prompts[0].href + '"'));
+  assert.ok(card.includes('href="practical-prompts/' + prompts[0].href + '"'));
   assert.equal(groups.length, 10);
   assert.equal(new Set(prompts.map(item => item.href)).size, 101);
   assert.equal(new Set(prompts.map(item => item.title)).size, 101);

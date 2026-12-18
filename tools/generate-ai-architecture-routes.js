@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const courseRoot = path.join(root, 'courses', 'ai-driven-software-architecture');
+const courseRoot = path.join(root, 'ai', 'ai-driven-software-architecture');
 const lessonsRoot = path.join(courseRoot, 'lessons');
 const indexPath = path.join(courseRoot, 'index.html');
 const navigationPath = path.join(courseRoot, 'course-navigation.js');
