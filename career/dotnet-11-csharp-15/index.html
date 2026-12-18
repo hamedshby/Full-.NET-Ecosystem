@@ -4,8 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Union Types | What's New In .NET 11 And C# 15</title>
+  <meta name="description" content="آموزش Union Types در C# 15 با مثال رزرو کتاب، برنامه‌های قابل اجرا، پرسش‌های مصاحبه و تمرین‌های حل‌شده.">
   <link rel="stylesheet" href="../../styles.css">
   <link rel="stylesheet" href="../senior-dotnet-interview/course.css">
+  <link rel="stylesheet" href="lesson.css">
+  <script src="../../script.js" defer></script>
+  <script src="lesson.js" defer></script>
   <script src="../senior-dotnet-interview/course.js" defer></script>
 </head>
 <body>
@@ -14,6 +18,10 @@
     <nav aria-label="ناوبری فصل">
       <a href="../index.html">رشد شغلی و مصاحبه</a>
       <bdi dir="ltr" lang="en">58. What's New In .NET 11 And C# 15</bdi>
+      <button id="theme-toggle" type="button" class="icon-button" aria-label="فعال‌کردن تم تیره" aria-pressed="false">
+        <svg class="nav-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 15.2A8.5 8.5 0 0 1 8.8 3.6 8.6 8.6 0 1 0 20.4 15.2Z"></path></svg>
+        <svg class="nav-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.7"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+      </button>
     </nav>
   </header>
   <div class="program-layout" dir="ltr">
@@ -45,11 +53,492 @@
         <a href="chapter-test.html"><em>Chapter Test</em></a>
       </div>
     </nav>
-    <main id="main-content" dir="rtl">
-      <section class="week">
-        <h1 dir="ltr" lang="en">1. Union Types</h1>
-        <p>سطح: <bdi lang="en">Middle</bdi></p>
+    <main id="main-content" class="lesson" dir="rtl">
+      <header id="top">
+        <div class="meta">درس ۱ از ۲۰ · سطح <bdi>Middle</bdi> · <bdi dir="ltr">C# 15 / .NET 11</bdi></div>
+        <h1><bdi lang="en">Union Types</bdi>؛ یک نتیجه با چند شکل</h1>
+        <nav class="phase-links" aria-label="دسترسی سریع به بخش‌های درس">
+          <a href="#solution">راه‌اندازی</a><a href="#basic">مثال ساده</a><a href="#shop">رزرو کتاب</a>
+          <a href="#mistakes">اشتباهات رایج</a><a href="#interview">مصاحبه</a><a href="#exercises">تمرین‌ها</a><a href="#sources">منابع</a>
+        </nav>
+      </header>
+      <section id="intro">
+        <h2>۱. وقتی سفارش ثبت نمی‌شود، چه چیزی به مشتری بگوییم؟</h2>
+        <p>مشتری ۵ جلد کتاب می‌خواهد. فروشگاه فقط ۳ جلد دارد. اگر برنامه فقط بگوید «نتوانستم»، مشتری نمی‌داند باید تعداد را کم کند یا دوباره همان درخواست را بفرستد. حالا فرض کن رزرو موفق شده است. این بار مشتری می‌خواهد بداند چند جلد برایش کنار گذاشته‌ایم.</p>
+        <p>برای هر درخواست، <strong>یک پاسخ</strong> می‌خواهیم. اما شکل پاسخ به اتفاقی که افتاده بستگی دارد. روی برگهٔ تأیید، تعداد رزروشده را می‌نویسیم؛ روی برگهٔ کمبود، تعداد درخواستی و موجودی را. اگر کسی تعداد صفر وارد کند، باید خود عدد را به او نشان دهیم.</p>
+        <div class="outcomes">
+        <div><b>درخواست ۲ جلد</b><code>Reserved(2)</code><span>۲ جلد کنار گذاشته شد.</span></div>
+        <div><b>درخواست ۵ جلد</b><code>Shortage(5, 3)</code><span>فقط ۳ جلد موجود است.</span></div>
+        <div><b>درخواست صفر</b><code>InvalidQuantity(0)</code><span>تعداد باید مثبت باشد.</span></div>
+        </div>
+        <p>هر سه درخواست بالا را جداگانه و با موجودی اولیهٔ ۳ در نظر بگیر. در مثال عملی، درخواست‌ها را پشت سر هم روی یک موجودی اجرا می‌کنیم تا اثر رزرو را هم ببینی.</p>
+        <p>به نوعی که گزینه‌های مجاز را کنار هم فهرست می‌کند <bdi>Union Type</bdi> می‌گوییم. هر نوعِ فهرست‌شده یک <bdi>case type</bdi> است. می‌توانی آن را مثل پاکتی در نظر بگیری که یکی از برگه‌ها را در آن می‌گذاری. اسم روی پاکت همیشه یکسان است؛ برای خواندن اطلاعات، اول می‌بینی کدام برگه داخل آن است.</p>
+        <p class="note tip"><strong>قبل از ادامه حدس بزن:</strong> اگر دقیقاً ۳ جلد بخواهیم، آیا باید برگهٔ کمبود بگیریم؟ شرط کمبود «بیشتر از موجودی» است. پس ۳ جلد رزرو می‌شود و موجودی به صفر می‌رسد.</p>
       </section>
+      <section id="basics">
+        <h2>۲. چهار نکته برای خواندن کد</h2>
+        <p><strong>نوع و مقدار.</strong> در <code>int available = 3;</code>، کلمهٔ <code>int</code> نوع عدد صحیح، <code>available</code> نام متغیر و <code>3</code> مقدار آن است. نوع تعیین می‌کند با داده چه کارهایی می‌توان کرد. مثلاً عدد را می‌توان کم کرد، اما متن پیام خطا را نه.</p>
+        <p><strong>تابع و قرارداد خروجی.</strong> در <code>bool CanReserve(int count)</code>، تابع عدد می‌گیرد و یک <code>bool</code>، یعنی <code>true</code> یا <code>false</code>، پس می‌دهد. اگر نوع خروجی را <code>Reservation</code> بگذاریم، خواننده می‌تواند با دیدن تعریف آن، شکل همهٔ پاسخ‌های مورد انتظار را پیدا کند.</p>
+        <p><strong>داده‌های مربوط به یک حالت.</strong> عبارت <code>record Reserved(int Quantity);</code> یک نوع برای نگهداری داده تعریف می‌کند. با <code>new Reserved(2)</code> یک نمونه می‌سازیم و با <code>receipt.Quantity</code> مقدار ۲ را از نمونه‌ای به نام <code>receipt</code> می‌خوانیم. به این عضو قابل خواندن <bdi>Property</bdi> می‌گویند. در مثال‌ها <code>sealed</code> یعنی نوع دیگری نمی‌تواند از این نوع ارث ببرد.</p>
+        <p><strong>نبود مقدار.</strong> <code>null</code> یعنی مقداری در دست نیست. <code>int?</code> می‌تواند ۰ یا ۳ یا حتی <code>null</code> باشد. موجودی صفر یعنی شمارش کرده‌ایم و قفسه خالی است؛ موجودی نامعلوم داستان دیگری است.</p>
+      </section>
+      <section id="before">
+        <h2>۳. روش قبلی؛ چند فیلد که باید با هم سازگار بمانند</h2>
+        <p>می‌توانیم برای همهٔ پاسخ‌ها یک برگهٔ مشترک چاپ کنیم. روی آن وضعیت، تعداد رزروشده، تعداد درخواستی و موجودی را بنویسیم. با <code>enum</code> چند نام مجاز برای وضعیت تعریف می‌کنیم. بقیهٔ فیلدها اختیاری‌اند چون در همهٔ حالت‌ها معنی ندارند.</p>
+        <p>این نمونه یک برنامهٔ کامل است. در یک پروژهٔ <bdi>Console</bdi> آن را جایگزین <code>Program.cs</code> کن. مراحل ساخت پروژه در بخش بعد آمده است. این روش در <bdi>C# 14</bdi> و <bdi>.NET 10</bdi> هم کار می‌کند.</p>
+        <figure><figcaption>روش قبلی · Program.cs</figcaption><pre tabindex="0" dir="ltr"><code class="language-cs">using System;
+
+var stock = new Stock(3);
+foreach (int count in new[] { 2, 5, 0, 1 })
+{
+    Reply reply = stock.Reserve(count);
+    Console.WriteLine(reply.Status switch
+    {
+        Status.Reserved =&gt; $"Reserved {reply.Quantity}",
+        Status.Shortage =&gt; $"Need {reply.Requested}, have {reply.Available}",
+        Status.Invalid =&gt; $"Invalid {reply.Requested}",
+        _ =&gt; throw new InvalidOperationException()
+    });
+}
+
+enum Status { Reserved, Shortage, Invalid }
+record Reply(Status Status, int? Quantity, int? Requested, int? Available);
+
+class Stock(int initial)
+{
+    private int available = initial;
+
+    public Reply Reserve(int count)
+    {
+        if (count &lt;= 0)
+            return new Reply(Status.Invalid, null, count, null);
+        if (count &gt; available)
+            return new Reply(Status.Shortage, null, count, available);
+
+        available -= count;
+        return new Reply(Status.Reserved, count, null, null);
+    }
+}</code></pre></figure>
+        <figure><figcaption>خروجی روش قبلی</figcaption><pre tabindex="0" dir="ltr"><code class="language-text">Reserved 2
+Need 5, have 1
+Invalid 0
+Reserved 1</code></pre></figure>
+        <p>ابتدا <code>new Stock(3)</code> یک قفسه با سه جلد می‌سازد. <code>foreach</code> اعداد داخل آرایه را به‌ترتیب به <code>Reserve</code> می‌دهد. هر <code>return</code> همان‌جا اجرای تابع را تمام می‌کند؛ فقط در مسیر موفقیت به خط کم کردن موجودی می‌رسیم. <code>switch</code> وضعیت را با گزینه‌ها مقایسه می‌کند و متن سمت راست <code>=&gt;</code> را برمی‌گرداند. در رشته‌ای که با <code>$</code> شروع می‌شود، عبارت داخل آکولاد به مقدارش تبدیل می‌شود.</p>
+        <p class="note error"><strong>کد درست اجرا شد؛ پس مشکل کجاست؟</strong> عبارت <code>new Reply(Status.Reserved, null, 5, 1)</code> هم پذیرفته می‌شود. این شیء هم‌زمان می‌گوید «موفق» و تعداد رزرو را خالی می‌گذارد. پیام حاصل فقط <code>Reserved</code> است. برای جلوگیری از این تناقض می‌توانیم ساختن <code>Reply</code> را محدود کنیم، اما آن وقت باید قواعد ترکیب فیلدها را خودمان بنویسیم و نگه داریم.</p>
+      </section>
+      <section id="solution">
+        <h2>۴. تعریف Union و راه‌اندازی پروژه</h2>
+        <p>هر برگه را جداگانه تعریف می‌کنیم. خط آخر به زبان می‌گوید که <code>Reservation</code> چه نوع داده‌هایی را می‌پذیرد. این قطعه تعریف نوع‌هاست؛ در برنامهٔ کامل بخش ۶ دوباره آمده است.</p>
+        <figure><figcaption>تعریف قرارداد رزرو</figcaption><pre tabindex="0" dir="ltr"><code class="language-cs">sealed record Reserved(int Quantity);
+sealed record Shortage(int Requested, int Available);
+sealed record InvalidQuantity(int Requested);
+union Reservation(Reserved, Shortage, InvalidQuantity);</code></pre></figure>
+        <p>در پرانتزِ <code>union</code> نام نوع‌ها را می‌نویسیم. برخلاف <code>record</code>، اینجا سه فیلد تعریف نکرده‌ایم. برای ساختن نتیجه می‌نویسیم <code>Reservation result = new Shortage(5, 3);</code>. چون <code>Shortage</code> یکی از گزینه‌های مجاز است، تبدیل به <code>Reservation</code> به‌صورت خودکار انجام می‌شود. این رفتار را <bdi>Implicit Conversion</bdi> می‌نامند.</p>
+        <p>اکنون <code>Reserved</code> اصلاً فیلدی برای خطای کمبود ندارد و نمی‌توان <code>null</code> را جای تعداد از نوع <code>int</code> داد. البته <code>new Reserved(-1)</code> هنوز از نظر نوع مجاز است. مثبت بودن تعداد را باید خود برنامه بررسی کند.</p>
+        <h3>با چه نسخه‌ای اجرا کنم؟</h3>
+        <p>نحو <code>union</code> در <bdi>C# 15</bdi> پایدار است. برای این درس از <bdi>.NET 11 SDK</bdi> و پروژهٔ <code>net11.0</code> استفاده کن. <bdi>SDK</bdi> مجموعهٔ ابزار ساخت برنامه است و <bdi>Compiler</bdi> بخشی از آن است که کد را بررسی و ترجمه می‌کند. پروژهٔ تازهٔ <code>net11.0</code> به‌طور پیش‌فرض از <code>C# 15</code> استفاده می‌کند؛ به بستهٔ جانبی یا <code>preview</code> نیاز نداری.</p>
+        <figure><figcaption>در ترمینال، داخل یک پوشهٔ کاری</figcaption><pre tabindex="0" dir="ltr"><code class="language-shell">dotnet --version
+dotnet new console -n UnionLab -f net11.0
+cd UnionLab</code></pre></figure>
+        <figure><figcaption>پس از جایگزین کردن تمام محتوای Program.cs با یک نمونه</figcaption><pre tabindex="0" dir="ltr"><code class="language-shell">dotnet build
+dotnet run --no-build</code></pre></figure>
+        <p>هر بار <strong>فقط یک برنامهٔ کامل</strong> را جایگزین کن. اگر نسخهٔ انتخاب‌شده در پوشهٔ پروژه با ۱۱ شروع نمی‌شود، <code>dotnet --list-sdks</code> و محدودیت نسخه در <code>global.json</code> را بررسی کن. در پروژهٔ قدیمی ممکن است <code>LangVersion</code> روی نسخهٔ پایین‌تری تنظیم شده باشد. با ابزار <bdi>C# 14</bdi> نمی‌توان این اعلان را نوشت؛ روش بخش ۳ یا کلاس پایه و چند <code>record</code> مشتق گزینه‌های جایگزین‌اند.</p>
+      </section>
+      <section id="basic">
+        <h2>۵. اولین برنامه؛ «صفر» با «عدد نبود» فرق دارد</h2>
+        <p>فرض کن در کادر تعداد، یک بار <code>"0"</code> و بار دیگر <code>"abc"</code> نوشته‌ایم. عدد صفر را می‌توان خواند؛ اما از متن دوم عددی به دست نمی‌آید. اگر در هر دو حالت عدد صفر برگردانیم، این تفاوت گم می‌شود. در این مرحله فقط خواندن عدد مهم است؛ مثبت بودن آن را فروشگاه بررسی می‌کند.</p>
+        <figure><figcaption>برنامهٔ کامل · خواندن عدد</figcaption><pre tabindex="0" dir="ltr"><code class="language-cs">using System;
+
+Console.WriteLine(Describe(Read("0")));
+Console.WriteLine(Describe(Read("abc")));
+
+static ReadResult Read(string text)
+{
+    if (int.TryParse(text, out int number))
+        return new Parsed(number);
+
+    return new NotANumber(text);
+}
+
+static string Describe(ReadResult result) =&gt; result switch
+{
+    Parsed value =&gt; $"Number: {value.Number}",
+    NotANumber error =&gt; $"Invalid: {error.Input}",
+    null =&gt; throw new InvalidOperationException("Empty result")
+};
+
+sealed record Parsed(int Number);
+sealed record NotANumber(string Input);
+union ReadResult(Parsed, NotANumber);</code></pre></figure>
+        <figure><figcaption>خروجی مورد انتظار</figcaption><pre tabindex="0" dir="ltr"><code class="language-text">Number: 0
+Invalid: abc</code></pre></figure>
+        <h3>از داخل پرانتز به بیرون بخوان</h3>
+        <p><strong>۱. شروع اجرا.</strong> <code>using System;</code> اجازه می‌دهد نام <code>Console</code> را کوتاه بنویسیم. در نخستین خط اجرایی، اول <code>Read("0")</code> اجرا می‌شود. <code>static</code> در اینجا یعنی تابع برای کارش به متغیرهای بیرونی برنامه وابسته نیست و ورودی را از پارامتر می‌گیرد.</p>
+        <p><strong>۲. تلاش برای تبدیل.</strong> <code>int.TryParse</code> بررسی می‌کند آیا می‌توان متن را به <code>int</code> تبدیل کرد. جوابش یک <code>bool</code> است. <code>out int number</code> یعنی تابع مقدار عدد را هم در متغیری به نام <code>number</code> می‌نویسد. برای <code>"0"</code> پاسخ <code>true</code> و مقدار عدد صفر است.</p>
+        <p><strong>۳. انتخاب پاسخ.</strong> با <code>return new Parsed(number)</code> اجرا از تابع بیرون می‌آید. نوع خروجی تابع <code>ReadResult</code> است و <code>Parsed</code> یک گزینهٔ مجاز آن. بنابراین لازم نیست خودمان پاکت را بسازیم. برای <code>"abc"</code> شرط برقرار نیست؛ تابع متن اولیه را در <code>NotANumber</code> می‌گذارد.</p>
+        <p><strong>۴. خواندن پاسخ.</strong> تابع <code>Describe</code> با <code>switch</code> نوع دادهٔ داخل پاسخ را بررسی می‌کند. در شاخهٔ <code>Parsed value</code>، نام <code>value</code> به همان نمونهٔ <code>Parsed</code> اشاره می‌کند. دسترسی به <code>Number</code> اینجا معتبر است. در شاخهٔ بعد <code>error</code> از نوع <code>NotANumber</code> است و فقط به متن ورودی نیاز داریم. به این روش تشخیص شکل داده <bdi>Pattern Matching</bdi> می‌گویند.</p>
+        <p><strong>۵. نمایش.</strong> هر بار <code>Describe</code> یک متن می‌سازد و <code>Console.WriteLine</code> آن را در یک خط چاپ می‌کند. حالت <code>null</code> برای پاکتِ خالی است؛ <code>Read</code> در دو مسیر بالا هرگز چنین پاسخی نمی‌دهد. <code>throw</code> اجرای عادی را با یک <bdi>Exception</bdi>، یعنی گزارش خطایی غیرمنتظره، متوقف می‌کند.</p>
+        <p class="note tip"><strong>خودت امتحان کن:</strong> ورودی اول را به <code>"-2"</code> تغییر بده. خروجی <code>Number: -2</code> است. تبدیل متن موفق بوده است؛ معتبر بودن سفارش به قانون دیگری بستگی دارد.</p>
+      </section>
+      <section id="shop">
+        <h2>۶. پروژهٔ عملی؛ رزرو کتاب از انبار</h2>
+        <p>یک فروشگاه باید درخواست‌های رزرو یک عنوان کتاب را به‌ترتیب پردازش کند. رزرو ناقص مجاز نیست. اگر ۵ جلد خواسته‌ایم و فقط یک جلد مانده، همان یک جلد هم نباید کم شود. درخواست نامعتبر نیز نباید موجودی را تغییر دهد.</p>
+        <p>کلاس <code>Stock</code> مسئول نگهداری موجودی است. فقط تابع <code>Reserve</code> به آن دست می‌زند. تابع <code>Message</code> برای مشتری متن می‌سازد و اجازهٔ تغییر موجودی ندارد. این تقسیم کار به ما امکان می‌دهد متن را فارسی کنیم، بدون اینکه قانون رزرو را تغییر دهیم.</p>
+        <figure><figcaption>برنامهٔ کامل · رزرو با Union</figcaption><pre tabindex="0" dir="ltr"><code class="language-cs">using System;
+
+var stock = new Stock(3);
+foreach (int count in new[] { 2, 5, 0, 1 })
+{
+    Reservation result = stock.Reserve(count);
+    Console.WriteLine(Message(result));
+}
+
+static string Message(Reservation result) =&gt; result switch
+{
+    Reserved receipt =&gt; $"Reserved {receipt.Quantity}",
+    Shortage lack =&gt; $"Need {lack.Requested}, have {lack.Available}",
+    InvalidQuantity bad =&gt; $"Invalid {bad.Requested}",
+    null =&gt; throw new InvalidOperationException("Empty reservation")
+};
+
+sealed record Reserved(int Quantity);
+sealed record Shortage(int Requested, int Available);
+sealed record InvalidQuantity(int Requested);
+union Reservation(Reserved, Shortage, InvalidQuantity);
+
+class Stock(int initial)
+{
+    private int available = initial &gt;= 0
+        ? initial
+        : throw new ArgumentOutOfRangeException(nameof(initial));
+
+    public Reservation Reserve(int count)
+    {
+        if (count &lt;= 0)
+            return new InvalidQuantity(count);
+        if (count &gt; available)
+            return new Shortage(count, available);
+
+        available -= count;
+        return new Reserved(count);
+    }
+}</code></pre></figure>
+        <figure><figcaption>خروجی مورد انتظار · همان چهار درخواست بخش ۳</figcaption><pre tabindex="0" dir="ltr"><code class="language-text">Reserved 2
+Need 5, have 1
+Invalid 0
+Reserved 1</code></pre></figure>
+        <h3>ردگیری هر درخواست</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="تغییر موجودی کتاب">
+        <table><thead><tr><th>درخواست</th><th>موجودی قبل</th><th>نتیجه</th><th>موجودی بعد</th></tr></thead>
+        <tbody>
+        <tr><td>۲</td><td>۳</td><td><code>Reserved(2)</code></td><td>۱</td></tr>
+        <tr><td>۵</td><td>۱</td><td><code>Shortage(5, 1)</code></td><td>۱</td></tr>
+        <tr><td>۰</td><td>۱</td><td><code>InvalidQuantity(0)</code></td><td>۱</td></tr>
+        <tr><td>۱</td><td>۱</td><td><code>Reserved(1)</code></td><td>۰</td></tr>
+        </tbody></table></div>
+        <p>در شروع، عبارت <code>initial &gt;= 0 ? initial : throw ...</code> یعنی اگر مقدار اولیه منفی نباشد آن را نگه دار؛ وگرنه ساختن انبار را با خطا متوقف کن. <code>nameof(initial)</code> نام ورودی اشتباه را برای گزارش خطا می‌دهد. برنامه‌نویس نباید انباری با موجودی منفی بسازد، اما کمبود کتاب هنگام خرید اتفاقی عادی است و پاسخ مشخص دارد.</p>
+        <p>به ترتیب دو شرط دقت کن. اگر پیش از بررسی تعداد، <code>available -= count</code> را برای درخواست منفی اجرا کنیم، کم کردن عدد منفی به موجودی اضافه می‌کند! با برگشت زودهنگام، هر دو مسیر ناموفق پیش از تغییر موجودی پایان می‌یابند. در درخواست آخر <code>1 &gt; 1</code> نادرست است؛ بنابراین آخرین جلد هم قابل رزرو است.</p>
+        <div class="lab" hidden>
+        <h3>میز آزمایش رزرو</h3>
+        <p>از سه جلد شروع کن و به‌ترتیب ۲، ۵، ۰ و ۱ را امتحان کن. سپس یک درخواست دیگر بده و ببین چرا این بار پاسخی متفاوت می‌گیری.</p>
+        <form><label for="count">تعداد درخواستی</label><input id="count" type="number" min="-2147483648" max="2147483647" value="2" required dir="ltr"><button type="submit">رزرو</button><button type="reset">شروع دوباره</button></form>
+        <output aria-live="polite">موجودی: ۳ جلد</output>
+        </div>
+        <p class="note warn"><strong>مرز مثال:</strong> این برنامه درخواست‌ها را یکی‌یکی در حافظه پردازش می‌کند. در فروشگاه واقعی ممکن است دو خریدار هم‌زمان آخرین کتاب را ببینند. در آنجا بررسی موجودی و کاهش آن باید در یک عملیات تجزیه‌ناپذیر انجام شود؛ مثلاً در پایگاه داده فقط وقتی موجودی کافی است ردیف را به‌روزرسانی کن و تعداد ردیف‌های تغییرکرده را بررسی کن. خود <code>union</code> مانع فروش هم‌زمان نمی‌شود.</p>
+      </section>
+      <section id="compare">
+        <h2>۷. یک خروجی، دو قرارداد متفاوت</h2>
+        <p>هر دو برنامه در مسیر عادی دقیقاً همان چهار خط را چاپ می‌کنند. برای دیدن تفاوت، فرض کن همکارت در مسیر موفقیت، نوشتن تعداد را فراموش کرده است.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="مقایسهٔ دو روش رزرو"><table>
+        <thead><tr><th>معیار</th><th>وضعیت و فیلد اختیاری</th><th>Union و دادهٔ مستقل</th></tr></thead><tbody>
+        <tr><th>Readability</th><td>برای فهم دو مقدار خالی باید ترتیب فیلدهای <code>Reply</code> را بخوانی.</td><td>از <code>Reserved(count)</code> معلوم است کدام داده مربوط به موفقیت است.</td></tr>
+        <tr><th>Maintainability</th><td>افزودن علت رد ممکن است سازندهٔ مشترک را تغییر دهد.</td><td>علت را در نوع مربوط به رد قرار می‌دهی. اضافه شدن یک حالت تازه هنوز به بررسی مصرف‌کنندگان نیاز دارد.</td></tr>
+        <tr><th>Type Safety</th><td>وضعیت موفق با تعداد خالی پذیرفته می‌شود.</td><td>ساختن <code>Reserved()</code> بدون تعداد پذیرفته نمی‌شود.</td></tr>
+        <tr><th>Performance</th><td>در هر پاسخ یک نمونهٔ <code>Reply</code> با همهٔ فیلدها می‌سازیم.</td><td>در این کد یک نمونه برای همان حالت می‌سازیم. سرعت را فقط با اندازه‌گیری می‌توان مقایسه کرد.</td></tr>
+        <tr><th>Complexity</th><td>نوع‌های کمتری داریم، ولی ترکیب‌های بیشتری باید کنترل شوند.</td><td>تعریف‌های بیشتری داریم، ولی هر کدام فقط دادهٔ همان حالت را دارند.</td></tr>
+        <tr><th>Error Handling</th><td>ممکن است شاخهٔ کمبود به موجودی خالی برسد.</td><td>در شاخهٔ کمبود دو عدد در اختیار داری؛ برای محتوای خالی سیاست جداگانه لازم است.</td></tr>
+        <tr><th>Testability</th><td>علاوه بر وضعیت، نبودن داده‌های متناقض را هم باید سنجید.</td><td>می‌توان خود حالت، اعداد داخل آن و تغییر موجودی در درخواست بعد را آزمود.</td></tr>
+        </tbody></table></div>
+      </section>
+      <section id="inside">
+        <h2>۸. از بررسی کد تا اجرای برنامه</h2>
+        <h3>پیش از اجرا؛ Compile-Time</h3>
+        <p>وقتی می‌نویسی <code>Reservation result = new Reserved(2);</code>، نوع سمت چپ از قبل معلوم است. <bdi>Compiler</bdi> می‌بیند <code>Reserved</code> در فهرست مجاز است و تبدیل مناسب را پیدا می‌کند. اگر به‌جای آن <code>DateTime.Now</code> بنویسی، تبدیل معتبری ندارد. این خطا حتی اگر هنوز هیچ سفارشی ثبت نشده باشد پیدا می‌شود.</p>
+        <p>در <code>switch</code> نیز می‌توان بررسی کرد که آیا تمام حالت‌ها پوشش داده شده‌اند. این بررسی را <bdi>Exhaustiveness</bdi> می‌نامند. از برنامهٔ رزرو، شاخهٔ <code>Shortage</code> را حذف کن و دوباره بساز. برای این عبارت ناقص، هشدار می‌گیری. هشدار الزاماً جلوی ساخت را نمی‌گیرد؛ اگر آن حالت واقعاً برسد و هیچ شاخه‌ای نپذیرد، <code>SwitchExpressionException</code> رخ می‌دهد.</p>
+        <h3>هنگام اجرا؛ Runtime</h3>
+        <p>اعلان <code>union</code> در این نسخه یک <code>struct</code>، یعنی یک <bdi>Value Type</bdi>، تولید می‌کند. با انتساب آن، مقدار ظرف کپی می‌شود. عضو <code>Value</code> از نوع <code>object?</code> دسترسی به محتوای آن را می‌دهد؛ <code>object</code> نوع عمومی‌ای است که می‌تواند به نمونه‌ای از نوع‌های مختلف اشاره کند. در برنامهٔ رزرو، دادهٔ داخل ظرف یک <code>record class</code> است. با کپی ظرف، نشانی ارجاع به همان نمونه کپی می‌شود؛ کتاب یا رسید دوم نمی‌سازیم.</p>
+        <figure><figcaption>آزمایش مستقل · کپی ظرف و محتوای پیش‌فرض</figcaption><pre tabindex="0" dir="ltr"><code class="language-cs">using System;
+
+Ticket first = new Issued(42);
+Ticket copy = first;
+Console.WriteLine(ReferenceEquals(first.Value, copy.Value));
+
+var slots = new Ticket[1];
+Console.WriteLine(slots[0] is null);
+Console.WriteLine(slots[0].Value is null);
+
+sealed record Issued(int Id);
+sealed record Rejected(string Reason);
+union Ticket(Issued, Rejected);</code></pre></figure>
+        <figure><figcaption>خروجی مورد انتظار</figcaption><pre tabindex="0" dir="ltr"><code class="language-text">True
+True
+True</code></pre></figure>
+        <p>خط اول با <code>ReferenceEquals</code> می‌سنجد آیا دو ارجاع به یک نمونه می‌رسند. برای دو خط بعد، خانه‌های آرایهٔ تازه با مقدار پیش‌فرض نوع خود پر می‌شوند. خود <code>Ticket</code> از نوع <code>struct</code> است؛ اما محتوای <code>default(Ticket)</code> خالی است. آزمون <code>is null</code> روی این <code>union</code> محتوای آن را می‌سنجد. این وضعیت با یک متغیر محلی که هنوز به آن مقدار نداده‌ای فرق دارد؛ خواندن چنین متغیری اصلاً مجاز نیست.</p>
+        <h3>آیا این کار حافظهٔ بیشتری می‌خواهد؟</h3>
+        <p>گرفتن فضای حافظه برای دادهٔ جدید را <bdi>Allocation</bdi> می‌نامیم. در <code>new Issued(42)</code> یک نمونهٔ کلاسی می‌سازیم. قرار دادن ارجاع آن در <code>Ticket</code> به یک شیء جداگانه برای خود ظرف نیاز ندارد. اگر نوع گزینه مستقیماً <code>int</code> باشد، برای نگهداری عدد در محل از نوع <code>object</code> باید عدد را داخل یک شیء قرار داد. این کار <bdi>Boxing</bdi> است و می‌تواند هزینهٔ تخصیص حافظه داشته باشد. در <code>Issued(42)</code>، عدد یک عضو داخل رسید است و خودش گزینهٔ مستقیم Union نیست.</p>
+        <p class="note warn"><strong>از روی کلمهٔ struct نتیجهٔ سرعت نگیر.</strong> مثلاً آرایه‌ای از این ظرف‌ها خودش در حافظهٔ مدیریت‌شده جا می‌گیرد. اگر این قسمت میلیون‌ها بار اجرا می‌شود، زمان و حجم حافظهٔ تخصیص‌یافته را با نسبت یکسان موفقیت و شکست بسنج و چاپ روی صفحه را از اندازه‌گیری کنار بگذار.</p>
+      </section>
+      <section id="when">
+        <h2>۹. کجا انتخاب خوبی است؟</h2>
+        <p>اگر با دیدن یک پاسخ، هم <strong>رفتار بعدی</strong> و هم <strong>دادهٔ مورد نیاز</strong> عوض می‌شود، نام هر پاسخ را روی کاغذ بنویس. مثلاً برای تحویل بسته، «تحویل شد» به زمان و نام گیرنده نیاز دارد، «کسی نبود» زمان مراجعهٔ بعدی می‌خواهد و «آدرس ناقص» باید بخش نامشخص نشانی را بگوید. اگر این فهرست معلوم است و هر بار یکی از این پاسخ‌ها را می‌دهی، Union مناسب است.</p>
+        <p>یک مزیت دیگر زمانی است که چند نوع موجود را می‌خواهی کنار هم قرار دهی، ولی نمی‌توانی کدشان را عوض کنی. برای تعریف Union لازم نیست از قبل یک کلاس پایهٔ مشترک مخصوص مسئله داشته باشند.</p>
+      </section>
+      <section id="avoid">
+        <h2>۱۰. کجا راه ساده‌تری داریم؟</h2>
+        <p>اگر فقط می‌پرسی «موجود است؟» و به علت یا اطلاعات دیگری نیاز نداری، <code>bool</code> کافی است. برای سه نام ثابت چراغ راهنمایی بدون دادهٔ اضافه، <code>enum</code> خواناتر است. اگر یک فاکتور باید هم مبلغ و هم تاریخ را داشته باشد، آن دو را در یک <code>record</code> بگذار.</p>
+        <p>اگر افزونه‌های آینده باید بدون تغییر برنامه روش‌های ارسال تازه تعریف کنند، فهرست بسته مناسب نیست. یک <code>interface</code>، یعنی قراردادی برای رفتار مشترک مثل محاسبهٔ هزینه، به هر افزونه اجازه می‌دهد آن رفتار را جداگانه پیاده کند.</p>
+        <p>اگر درخواست نامعتبر است و می‌خواهی همهٔ خطاهای فرم را یکجا نشان دهی، می‌توانی <strong>یک</strong> حالت رد داشته باشی که داخلش فهرستی از چند خطاست. تک‌گزینه‌ای بودن پاسخ به معنی تک‌خطایی بودن داده نیست.</p>
+      </section>
+      <section id="mistakes">
+        <h2>۱۱. سه اشتباه رایج و راه اصلاح آن‌ها</h2>
+        <p>قطعه‌های زیر را در زمینهٔ برنامهٔ رزرو بخوان. نمونه‌های «اشتباه» عمداً برای نشان دادن خطا نوشته شده‌اند.</p>
+        <h3>اشتباه اول: فرض کنیم همهٔ پاسخ‌ها تعداد رزروشده دارند</h3>
+        <figure><figcaption>اشتباه · عضو روی ظرف وجود ندارد</figcaption><pre tabindex="0" dir="ltr"><code class="language-cs">Reservation result = stock.Reserve(2);
+Console.WriteLine(result.Quantity);</code></pre></figure>
+        <p class="note error"><strong>پیامد:</strong> این کد ساخته نمی‌شود. <code>Quantity</code> عضو <code>Reserved</code> است و روی <code>Reservation</code> تعریف نشده؛ نتیجه ممکن است کمبود باشد.</p>
+        <figure><figcaption>اصلاح · نخست نوع محتوا را بررسی کن</figcaption><pre tabindex="0" dir="ltr"><code class="language-cs">Reservation result = stock.Reserve(2);
+if (result is Reserved receipt)
+    Console.WriteLine(receipt.Quantity);
+else
+    Console.WriteLine(Message(result));</code></pre></figure>
+        <p>با موجودی اولیهٔ ۳، عدد ۲ چاپ می‌شود. اگر موجودی ۱ بود، وارد <code>else</code> می‌شدیم و پیام کمبود را می‌دیدیم. متغیر <code>receipt</code> فقط در مسیر تأیید نوع قابل استفاده است.</p>
+        <h3>اشتباه دوم: هر چیز دیگری را «کمبود» بخوانیم</h3>
+        <figure><figcaption>اشتباه · دو علت متفاوت، یک پیام</figcaption><pre tabindex="0" dir="ltr"><code class="language-cs">static string Label(Reservation result) =&gt; result switch
+{
+    Reserved item =&gt; $"Reserved {item.Quantity}",
+    _ =&gt; "Not enough stock"
+};</code></pre></figure>
+        <p class="note error"><strong>پیامد:</strong> علامت <code>_</code> هر مقدار باقی‌مانده را می‌پذیرد. با درخواست صفر، کاربر بی‌دلیل منتظر موجودی تازه می‌ماند. حتی اگر گزینهٔ دیگری به قرارداد اضافه کنی، این شاخه آن را می‌بلعد.</p>
+        <figure><figcaption>اصلاح · رفتار هر حالت را تعیین کن</figcaption><pre tabindex="0" dir="ltr"><code class="language-cs">static string Label(Reservation result) =&gt; result switch
+{
+    Reserved item =&gt; $"Reserved {item.Quantity}",
+    Shortage lack =&gt; $"Only {lack.Available} left",
+    InvalidQuantity bad =&gt; $"Invalid: {bad.Requested}",
+    null =&gt; throw new InvalidOperationException("Missing result")
+};</code></pre></figure>
+        <p>اکنون درخواست صفر پیام <code>Invalid: 0</code> می‌دهد. اگر شاخهٔ عمومی واقعاً بخشی از سیاست برنامه نیست، نوشتن گزینه‌ها به‌صورت صریح بازبینی تغییرات بعدی را آسان می‌کند.</p>
+        <h3>اشتباه سوم: مقدار پیش‌فرض را پاسخ واقعی بدانیم</h3>
+        <figure><figcaption>اشتباه · هنوز رزروی انجام نشده است</figcaption><pre tabindex="0" dir="ltr"><code class="language-cs">var replies = new Reservation[1];
+Console.WriteLine(Message(replies[0]));</code></pre></figure>
+        <p class="note error"><strong>پیامد:</strong> نمونهٔ بخش ۶ برای محتوای خالی خطا می‌دهد. صرف ساختن آرایه به معنی تماس با انبار نیست.</p>
+        <figure><figcaption>اصلاح · فقط پاسخ واقعی را نمایش بده</figcaption><pre tabindex="0" dir="ltr"><code class="language-cs">var replies = new Reservation[1];
+replies[0] = stock.Reserve(1);
+Console.WriteLine(Message(replies[0]));</code></pre></figure>
+        <p>اگر انبار یک جلد داشته باشد، <code>Reserved 1</code> چاپ می‌شود. اگر واقعاً «در انتظار پاسخ» یکی از وضعیت‌های محصول است، آن را به شکل یک گزینهٔ نام‌دار مانند <code>Pending</code> مدل کن تا با یک خانهٔ تصادفاً خالی اشتباه نشود.</p>
+      </section>
+      <section id="practice">
+        <h2>۱۲. تصمیم‌های مهم در پروژهٔ واقعی</h2>
+        <p><strong>قرارداد را با زبان مسئله بنویس.</strong> به‌جای <code>union Response(int, string);</code> از <code>Reserved</code> و <code>Shortage</code> استفاده کن. عدد ۳ به‌تنهایی معلوم نمی‌کند سه جلد باقی مانده یا سه جلد رزرو شده است. نام و دادهٔ مخصوص هر حالت جلوی این ابهام را می‌گیرد.</p>
+        <p><strong>قانون را در یک نقطه اجرا کن.</strong> اگر همهٔ درخواست‌ها از <code>Reserve</code> عبور کنند، شرط مثبت بودن تعداد یک‌بار نوشته می‌شود. اگر ساخت مستقیم رسید در قسمت‌های دیگر برنامه مجاز نیست، دسترسی ساخت آن را هم محدود کن. خود Union مقداری را که پیش‌تر اشتباه ساخته شده اصلاح نمی‌کند.</p>
+        <p><strong>علت عادی را از خرابی جدا کن.</strong> کاربر می‌تواند تعداد را کم کند، اما با کم کردن تعداد، قطع ارتباط با انبار حل نمی‌شود. خرابی غیرمنتظره را به <code>Shortage</code> تبدیل نکن. در لایه‌ای که مسئول ارتباط است آن را ثبت و مدیریت کن و به کاربر وعدهٔ رزرو نده.</p>
+        <p><strong>فقط پیام را آزمایش نکن.</strong> با انبار سه‌تایی، اول ۴ و بعد ۳ جلد بخواه. اگر نتیجهٔ دوم موفق نشد، مسیر رد احتمالاً موجودی را دست‌کاری کرده است. این آزمایش حتی پس از ترجمهٔ همهٔ پیام‌ها هم معنی دارد.</p>
+      </section>
+      <section id="advanced">
+        <h2>۱۳. نکات پیشرفته؛ تغییر قرارداد در طول زمان</h2>
+        <h3>پاسخ جدید چه اثری بر کد قدیمی دارد؟</h3>
+        <p>فرض کن فروش کتابی موقتاً ممنوع شده است. <code>SalePaused</code> را به فهرست اضافه می‌کنی. حالا پیام مشتری، گزارش فروش و شمارندهٔ رزروهای موفق باید بازبینی شوند. با ساخت مجدد، یک <code>switch</code> که حالت‌ها را صریح نوشته می‌تواند برای گزینهٔ جاافتاده هشدار بدهد. برنامه‌ای که قبلاً ساخته و تحویل داده‌ای خودبه‌خود بررسی مجدد نمی‌شود. پیش از فعال کردن نتیجهٔ تازه، نسخهٔ مصرف‌کنندگان را هم هماهنگ کن.</p>
+        <h3>نوع داده با معنای آن یکی نیست</h3>
+        <p>فرض کن هم شمارهٔ سفارش و هم شمارهٔ مشتری از نوع <code>int</code> هستند. دو بار نوشتن <code>int</code> نقش عدد را مشخص نمی‌کند. دو نوع <code>OrderId</code> و <code>CustomerId</code> بساز. در این صورت مقدار ۴۲ می‌تواند یکسان باشد ولی برنامه می‌داند آن را در کدام جست‌وجو به کار ببرد.</p>
+        <figure><figcaption>دو شناسهٔ هم‌شکل با دو کاربرد</figcaption><pre tabindex="0" dir="ltr"><code class="language-cs">sealed record OrderId(int Value);
+sealed record CustomerId(int Value);
+union SearchKey(OrderId, CustomerId);</code></pre></figure>
+        <h3>فرق «همهٔ نوع‌ها» با «همهٔ مقدارها»</h3>
+        <p>اگر بنویسی <code>Reserved r when r.Quantity &gt; 1</code>، کلمهٔ <code>when</code> شرط دیگری به شاخه اضافه می‌کند. رسید تک‌جلدی هم <code>Reserved</code> است ولی از این شرط عبور نمی‌کند. پس به شاخهٔ دیگری برای <code>Reserved</code> نیاز داری. همین‌طور پوشش نوع‌های نام‌دار به‌تنهایی تضمین نمی‌کند محتوای <code>default</code> در زمان اجرا هرگز خالی نیست؛ بررسی نبود مقدار به اطلاعاتی که <bdi>Compiler</bdi> از مسیر برنامه دارد هم بستگی دارد.</p>
+      </section>
+      <section id="interview">
+        <h2>۱۴. شش سؤال مصاحبه</h2>
+        <details><summary>Junior · تفاوت یک Union با یک record معمولی چیست؟</summary>
+        <p>پاسخ کوتاه: در <code>record</code> چند داده را کنار هم می‌گذارم؛ در <code>union</code> یکی از چند نوع پاسخ را می‌پذیرم.</p>
+        <p>توضیح: برای گزارش کمبود هم تعداد درخواستی و هم موجودی را نیاز دارم، پس <code>Shortage(5, 1)</code> یک <code>record</code> مناسب است. برای خروجی رزرو، یا همین گزارش را می‌خواهم یا رسید را. اینجا از Union استفاده می‌کنم. بنابراین دو ابزار می‌توانند مکمل هم باشند.</p>
+        <p class="intent"><strong>هدف مصاحبه‌کننده:</strong> توانایی تشخیص «و» از «یا» در مدل داده.</p>
+        </details>
+        <details><summary>Junior · چرا تابع Read می‌تواند Parsed برگرداند؟</summary>
+        <p>پاسخ کوتاه: <code>Parsed</code> یکی از نوع‌های مجاز <code>ReadResult</code> است و تبدیلش به آن به‌صورت ضمنی انجام می‌شود.</p>
+        <p>توضیح: نوع نوشته‌شده در امضای تابع به <bdi>Compiler</bdi> می‌گوید مقصد کجاست. <code>return new Parsed(7);</code> پذیرفته می‌شود؛ اما <code>return 7;</code> در این مثال پذیرفته نیست. اینکه <code>Parsed</code> یک عدد نگه می‌دارد به این معنی نیست که عددِ تنها هم یکی از گزینه‌هاست.</p>
+        <p class="intent"><strong>هدف مصاحبه‌کننده:</strong> تشخیص تفاوت نوع عضو با نوع دادهٔ داخل آن.</p>
+        </details>
+        <details><summary>Middle · چرا صرفاً object برنگردانیم؟</summary>
+        <p>پاسخ کوتاه: با <code>object</code> فهرست حالت‌های مجاز را از امضای تابع حذف می‌کنم.</p>
+        <p>توضیح: اگر تابع به‌اشتباه زمان کنونی را برگرداند، <code>object</code> آن را می‌پذیرد. مصرف‌کننده تازه هنگام اجرا ممکن است خطا را ببیند. با قرارداد <code>Reservation</code> همان انتساب نامعتبر در زمان ساخت آشکار می‌شود. البته عدد منفی داخل <code>Reserved</code> همچنان نیاز به کنترل دارد.</p>
+        <p class="intent"><strong>هدف مصاحبه‌کننده:</strong> تفکیک تضمین نوع از اعتبارسنجی کسب‌وکار.</p>
+        </details>
+        <details><summary>Middle · چه زمانی شاخهٔ عمومی در switch دردسر می‌سازد؟</summary>
+        <p>پاسخ کوتاه: وقتی هر گزینهٔ تازه باید تصمیم مستقلی داشته باشد، شاخهٔ عمومی می‌تواند فراموشی آن تصمیم را پنهان کند.</p>
+        <p>توضیح: اگر <code>SalePaused</code> را هم به کمبود تبدیل کنیم، ممکن است سیستم سفارش خرید جدید برای انبار صادر کند؛ درحالی‌که موجودی کافی بوده است. در مقابل، برای گزارشی که فقط تعداد موفقیت‌ها را می‌شمارد و عمداً تمام حالت‌های دیگر را یکسان می‌بیند، یک بررسی <code>is Reserved</code> می‌تواند کافی باشد.</p>
+        <p class="intent"><strong>هدف مصاحبه‌کننده:</strong> تشخیص اینکه کجا تفکیک تمام حالت‌ها ضروری است.</p>
+        </details>
+        <details><summary>Senior · آیا خالی بودن ظرف با رد درخواست یکی است؟</summary>
+        <p>پاسخ کوتاه: خیر؛ رد باید علت قابل اتکا داشته باشد، اما محتوای خالی حتی ممکن است حاصل مقداردهی اولیهٔ آرایه باشد.</p>
+        <p>توضیح: اگر خانهٔ پردازش‌نشده را «ردشده» گزارش کنیم، آمار خطا اشتباه می‌شود. پیش از معرفی حالت <code>Pending</code> مشخص می‌کنم انتظار واقعاً بخشی از جریان کار است یا باگ. در حالت دوم، نقطهٔ تولید داده را اصلاح می‌کنم و اجازه نمی‌دهم نبود نتیجه به پیام تجاری تبدیل شود.</p>
+        <p class="intent"><strong>هدف مصاحبه‌کننده:</strong> تحلیل رفتار پیش‌فرض و حفظ معنای داده در مرز اجزا.</p>
+        </details>
+        <details><summary>Senior · چطور هزینهٔ تغییر به Union را بررسی می‌کنی؟</summary>
+        <p>پاسخ کوتاه: با بار یکسان، تعداد تخصیص‌ها و زمان اجرا را می‌سنجم و نوع دادهٔ هر حالت را بررسی می‌کنم.</p>
+        <p>توضیح: ساخت <code>Reserved</code> کلاسی با قرار دادن مستقیم <code>int</code> در Union رفتار حافظهٔ یکسانی ندارد. در اولی یک شیء رسید داریم؛ در دومی احتمال هزینهٔ <code>Boxing</code> مطرح است. برای مقایسه، همان ورودی‌ها را در نسخهٔ بهینهٔ برنامه، بدون چاپ و پس از چند اجرای اولیه، به هر دو روش می‌دهم. سپس بررسی می‌کنم آیا اختلاف در کل زمان پاسخ فروشگاه مؤثر بوده است.</p>
+        <p class="intent"><strong>هدف مصاحبه‌کننده:</strong> تصمیم‌گیری براساس اندازه‌گیری و تشخیص هزینهٔ ساخت داده از هزینهٔ نگهداری آن.</p>
+        </details>
+      </section>
+      <section id="exercises">
+        <h2>۱۵. تمرین‌های عملی</h2>
+        <h3>مقدماتی · جست‌وجوی کتاب</h3>
+        <p>تابعی بنویس که شناسهٔ ۷ را به نام کتاب تبدیل کند. برای هر شناسهٔ دیگر، همان شناسه را در پاسخ پیدا نشدن نگه دار. برای ۷ و ۹ به‌ترتیب <code>Book: C#</code> و <code>Missing: 9</code> چاپ کن.</p>
+        <p>راهنما: برای «پیدا نشد» عنوان خالی نساز؛ یک نوع با شناسه تعریف کن.</p>
+        <details><summary>پاسخ تمرین مقدماتی و دلیل انتخاب نوع‌ها</summary>
+        <figure><figcaption>برنامهٔ کامل · جست‌وجو</figcaption><pre tabindex="0" dir="ltr"><code class="language-cs">using System;
+
+foreach (int id in new[] { 7, 9 })
+{
+    Lookup result = Find(id);
+    Console.WriteLine(result switch
+    {
+        Found book =&gt; $"Book: {book.Title}",
+        Missing item =&gt; $"Missing: {item.Id}",
+        null =&gt; throw new InvalidOperationException()
+    });
+}
+
+static Lookup Find(int id)
+{
+    if (id == 7) return new Found("C#");
+    return new Missing(id);
+}
+
+sealed record Found(string Title);
+sealed record Missing(int Id);
+union Lookup(Found, Missing);</code></pre></figure>
+        <figure><figcaption>خروجی</figcaption><pre tabindex="0" dir="ltr"><code class="language-text">Book: C#
+Missing: 9</code></pre></figure>
+        <p>در مسیر اول فقط عنوان را داریم. در مسیر دوم شناسهٔ ناموفق حفظ شده است، پس حتی اگر کتابی با عنوان خالی هم وجود داشته باشد، پیدا نشدن آن را از روی متن حدس نمی‌زنیم.</p>
+        </details>
+        <h3>متوسط · کد تخفیف با تاریخ انقضا</h3>
+        <p>کد <code>BOOK</code> تا پایان ۱۰ خرداد معتبر است و ۲۰ درصد تخفیف می‌دهد. روز را به‌صورت عدد صحیح بین ۱ تا ۳۱ فرض کن. روز دهم و یازدهم همین کد را بررسی کن؛ سپس کد <code>X</code> را در روز یازدهم امتحان کن. انتظار داریم به‌ترتیب تخفیف، تاریخ پایان و خود کد ناشناخته را ببینیم.</p>
+        <p>راهنما: ابتدا معلوم کن کد را می‌شناسی یا نه. برای کدی که وجود ندارد، تاریخ انقضا هم نمی‌دانی.</p>
+        <details><summary>پاسخ تمرین متوسط و بررسی روز مرزی</summary>
+        <figure><figcaption>برنامهٔ کامل · تخفیف</figcaption><pre tabindex="0" dir="ltr"><code class="language-cs">using System;
+
+Console.WriteLine(Show(Check("BOOK", 10)));
+Console.WriteLine(Show(Check("BOOK", 11)));
+Console.WriteLine(Show(Check("X", 11)));
+
+static Discount Check(string code, int day)
+{
+    const int lastDay = 10;
+    if (code != "BOOK") return new Unknown(code);
+    if (day &gt; lastDay) return new Expired(lastDay);
+    return new Applied(20);
+}
+
+static string Show(Discount result) =&gt; result switch
+{
+    Applied ok =&gt; $"Discount: {ok.Percent}%",
+    Expired old =&gt; $"Last day: {old.Day}",
+    Unknown bad =&gt; $"Unknown: {bad.Code}",
+    null =&gt; throw new InvalidOperationException()
+};
+
+sealed record Applied(int Percent);
+sealed record Expired(int Day);
+sealed record Unknown(string Code);
+union Discount(Applied, Expired, Unknown);</code></pre></figure>
+        <figure><figcaption>خروجی</figcaption><pre tabindex="0" dir="ltr"><code class="language-text">Discount: 20%
+Last day: 10
+Unknown: X</code></pre></figure>
+        <p>شرط <code>day &gt; lastDay</code> روز دهم را مجاز می‌داند. اگر <code>&gt;=</code> بنویسی، اولین آزمون خطا را آشکار می‌کند. جابه‌جایی دو شرط نیز باعث می‌شود برای <code>X</code> در روز یازدهم به اشتباه «منقضی» برگردانی.</p>
+        </details>
+        <h3>پیشرفته · جلوگیری از رزرو تکراری</h3>
+        <p>فرض کن مشتری به‌دلیل کندی اینترنت همان درخواست را دوبار می‌فرستد. با ۳ جلد شروع کن. درخواست <code>A</code> برای ۲ جلد را دوباره بفرست؛ بار دوم رسید قبلی را برگردان و موجودی را کم نکن. اگر با همان شناسه تعداد عوض شد، تعارض گزارش کن. سپس <code>B</code> برای ۲ و <code>C</code> برای ۱ جلد را امتحان کن. باید به‌ترتیب «موفق، تکرار، تعارض، کمبود، موفق» و در پایان موجودی صفر ببینی.</p>
+        <p>راهنما: در این تمرین تعدادها را مثبت و شناسه‌ها را معتبر فرض کن. فقط رزروهای موفق را در یک <code>Dictionary</code>، یعنی مجموعه‌ای که مقدار را با کلید پیدا می‌کند، نگه دار. پیش از بررسی موجودی به آن مراجعه کن.</p>
+        <details><summary>پاسخ تمرین پیشرفته و آزمون خودکار نتیجه‌ها</summary>
+        <figure><figcaption>برنامهٔ کامل · رزرو با شناسهٔ درخواست</figcaption><pre tabindex="0" dir="ltr"><code class="language-cs">using System;
+using System.Collections.Generic;
+
+int available = 3;
+var saved = new Dictionary&lt;string, Receipt&gt;();
+
+Result Reserve(string id, int count)
+{
+    if (saved.TryGetValue(id, out var old))
+    {
+        if (old.Count != count) return new Conflict(id);
+        return new Replay(old);
+    }
+    if (count &gt; available) return new Shortage(available);
+
+    var receipt = new Receipt(id, count);
+    saved.Add(id, receipt);
+    available -= count;
+    return receipt;
+}
+
+static string Show(Result result) =&gt; result switch
+{
+    Receipt ok =&gt; $"OK {ok.Id}: {ok.Count}",
+    Replay repeat =&gt; $"Replay {repeat.Original.Id}: {repeat.Original.Count}",
+    Conflict clash =&gt; $"Conflict {clash.Id}",
+    Shortage lack =&gt; $"Left: {lack.Available}",
+    null =&gt; throw new InvalidOperationException()
+};
+
+void Check(string id, int count, string expected, int remaining)
+{
+    string actual = Show(Reserve(id, count));
+    if (actual != expected || available != remaining)
+        throw new InvalidOperationException($"Failed: {id}, {actual}, {available}");
+    Console.WriteLine(actual);
+}
+
+Check("A", 2, "OK A: 2", 1);
+Check("A", 2, "Replay A: 2", 1);
+Check("A", 1, "Conflict A", 1);
+Check("B", 2, "Left: 1", 1);
+Check("C", 1, "OK C: 1", 0);
+Console.WriteLine($"Stock: {available}");
+
+sealed record Receipt(string Id, int Count);
+sealed record Replay(Receipt Original);
+sealed record Conflict(string Id);
+sealed record Shortage(int Available);
+union Result(Receipt, Replay, Conflict, Shortage);</code></pre></figure>
+        <figure><figcaption>خروجی</figcaption><pre tabindex="0" dir="ltr"><code class="language-text">OK A: 2
+Replay A: 2
+Conflict A
+Left: 1
+OK C: 1
+Stock: 0</code></pre></figure>
+        <p>در بار دوم فقط یک جلد داریم ولی درخواست در اصل انجام شده است. اگر موجودی را زودتر بررسی کنیم، کمبود گزارش می‌دهیم و مشتری تصور می‌کند سفارش اول هم ثبت نشده است. <code>TryGetValue</code> رسید ذخیره‌شده را پیدا می‌کند و <code>Replay</code> همان رسید را برمی‌گرداند. <code>Check</code> هم پیام و هم موجودی پس از هر فراخوانی را بررسی می‌کند؛ <code>||</code> یعنی نادرست بودن هر کدام برای شکست آزمون کافی است.</p>
+        <p>این تمرین رفتار درخواست‌های متوالی را نشان می‌دهد. پس از بستن برنامه، دیکشنری از بین می‌رود. برای چند سرور باید شناسه و نتیجه را جایی پایدار ذخیره کرد و ثبت شناسه و کسر موجودی را طوری انجام داد که یا هر دو انجام شوند یا هیچ‌کدام.</p>
+        </details>
+      </section>
+      <section id="review">
+        <h2>۱۶. مرور پیش از مصاحبه</h2>
+        <ul>
+        <li>برای طراحی خروجی، اول جمله‌های «اگر موفق شد…» و «اگر نشد…» را کامل کن. دادهٔ لازم برای هر جمله، شکل یک گزینه را مشخص می‌کند.</li>
+        <li>نوع خروجی تابع، فهرست پاسخ‌های مجاز را معرفی می‌کند. پیش از خواندن دادهٔ اختصاصی هر پاسخ، نوع آن را تشخیص بده.</li>
+        <li>مقدار صفر، پاسخ ناموفق و ظرف خالی سه معنای متفاوت دارند. برای هر سه یک مثال بزن.</li>
+        <li>برای سنجش مدل، یک حالت تازه اضافه کن و ببین کدام تصمیم‌ها نیاز به تغییر دارند. برای سنجش رفتار، پس از یک درخواست ناموفق دوباره موجودی را امتحان کن.</li>
+        </ul>
+      </section>
+      <section id="sources">
+        <h2>۱۷. منابع رسمی و مسیر مطالعه</h2>
+        <ul class="sources">
+        <li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-15#union-types">قابلیت‌های C# 15</a>؛ وضعیت انتشار، نسخهٔ پیش‌فرض و مثال‌های زبان.</li>
+        <li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/union">مرجع Union Types</a>؛ نوع‌های مجاز، تبدیل‌ها، مقدار پیش‌فرض و پوشش حالت‌ها.</li>
+        <li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/configure-language-version">تنظیم نسخهٔ C#</a> و <a href="https://dotnet.microsoft.com/en-us/download/dotnet/11.0">دریافت .NET 11 SDK</a>؛ برای اجرای نمونه‌ها.</li>
+        <li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record">مرجع record</a> و <a href="https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/types/boxing-and-unboxing">Boxing و Unboxing</a>؛ برای بررسی ساخت و نگهداری داده.</li>
+        <li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/switch-expression">مرجع switch expression</a>؛ ترتیب انتخاب شاخه‌ها و رفتار هنگام نبود تطابق.</li>
+        </ul>
+      </section>
+      <a href="#top">بازگشت به ابتدای درس</a>
       <nav class="program-pager" aria-label="پیمایش فصل">
         <span aria-disabled="true">سرفصل قبلی</span>
         <a href="pattern-matching-on-unions.html"><small>سرفصل بعدی</small><bdi lang="en">Pattern Matching on Unions</bdi></a>
