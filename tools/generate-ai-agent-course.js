@@ -1,4 +1,6 @@
 const fs = require('node:fs');
+
+const { writeThemedPage } = require('./site-theme-head');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
@@ -277,7 +279,7 @@ const navigationScript = `(() => {
 `;
 
 fs.mkdirSync(lessonsRoot, { recursive: true });
-fs.writeFileSync(path.join(courseRoot, 'index.html'), indexHtml, 'utf8');
+writeThemedPage(path.join(courseRoot, 'index.html'), indexHtml);
 fs.writeFileSync(path.join(courseRoot, 'course-navigation.js'), navigationScript, 'utf8');
 
 const sourceCss = fs.readFileSync(path.join(root, 'ai', 'ai-driven-software-architecture', 'course.css'), 'utf8');
@@ -381,7 +383,7 @@ fs.writeFileSync(path.join(courseRoot, 'course.css'), `${sourceCss.trim()}${extr
 for (const [index, lesson] of lessons.entries()) {
   const lessonPath = path.join(courseRoot, lesson.href);
   if (!fs.existsSync(lessonPath)) {
-    fs.writeFileSync(lessonPath, lessonPage(lesson, lessons[index - 1], lessons[index + 1]), 'utf8');
+    writeThemedPage(lessonPath, lessonPage(lesson, lessons[index - 1], lessons[index + 1]));
   }
 }
 

@@ -1,4 +1,6 @@
 const fs = require('node:fs');
+
+const { writeThemedPage } = require('./site-theme-head');
 const path = require('node:path');
 const { availableLessons, microservicesChapters } = require('../architecture/microservices/course-navigation.js');
 
@@ -97,7 +99,7 @@ for (const [index, lesson] of availableLessons.entries()) {
     : path.join(sourceRoot, `${lesson.id}.html`);
   if (!fs.existsSync(sourcePath)) throw new Error(`Missing source chapter: ${sourcePath}`);
   const source = fs.readFileSync(sourcePath, 'utf8');
-  fs.writeFileSync(path.join(outputRoot, `${lesson.id}.html`), renderPage(lesson, source, index), 'utf8');
+  writeThemedPage(path.join(outputRoot, `${lesson.id}.html`), renderPage(lesson, source, index));
 }
 
 console.log(`Generated ${availableLessons.length} Microservices lessons in ${outputRoot}`);

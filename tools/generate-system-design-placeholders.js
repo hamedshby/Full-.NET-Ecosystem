@@ -1,4 +1,6 @@
 const fs = require('node:fs');
+
+const { writeThemedPage } = require('./site-theme-head');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
@@ -160,7 +162,7 @@ function linkSyllabus() {
     return heading + '\n' + rows.join('\n') + '\n          </ol>';
   });
 
-  fs.writeFileSync(indexPath, html, 'utf8');
+  writeThemedPage(indexPath, html);
 }
 
 fs.mkdirSync(lessonsRoot, { recursive: true });
@@ -175,7 +177,7 @@ lessons.forEach((lesson, index) => {
     return;
   }
 
-  fs.writeFileSync(outputPath, lessonPage(lesson, lessons[index - 1], lessons[index + 1]), 'utf8');
+  writeThemedPage(outputPath, lessonPage(lesson, lessons[index - 1], lessons[index + 1]));
   created += 1;
 });
 

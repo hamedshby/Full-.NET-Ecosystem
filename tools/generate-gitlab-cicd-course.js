@@ -1,4 +1,6 @@
 const fs = require('node:fs');
+
+const { writeThemedPage } = require('./site-theme-head');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
@@ -879,9 +881,9 @@ ${lessonLinks('', lesson.number)}
 fs.mkdirSync(lessonRoot, { recursive: true });
 const landingPath = path.join(courseRoot, 'index.html');
 const hasStudyNotes = fs.existsSync(landingPath) && fs.readFileSync(landingPath, 'utf8').includes('data-study-notes="gitlab-cicd"');
-if (!hasStudyNotes) fs.writeFileSync(landingPath, renderLanding(), 'utf8');
+if (!hasStudyNotes) writeThemedPage(landingPath, renderLanding());
 lessons.forEach((lesson, index) => {
-  fs.writeFileSync(path.join(lessonRoot, `ch1-${lesson.number}.html`), renderLesson(lesson, index), 'utf8');
+  writeThemedPage(path.join(lessonRoot, `ch1-${lesson.number}.html`), renderLesson(lesson, index));
 });
 
 console.log(`Generated ${lessons.length} GitLab CI/CD lesson pages.`);

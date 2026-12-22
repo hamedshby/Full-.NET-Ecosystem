@@ -1,5 +1,5 @@
 /*
- * Home-page presentation themes live here. Both variants share the same
+ * Home-page presentation themes live here. The variants share the same
  * panel-based composition; the selectors below only change their visual skin.
  */
 
@@ -788,4 +788,252 @@
   [data-home-theme="classic"] body {
     background-attachment: scroll;
   }
+}
+
+.hero-code {
+
+  display: none;
+
+}
+
+[data-home-theme="copper"] body {
+
+  background:
+
+    radial-gradient(ellipse at 100% 0, #f8d5b2, transparent 37rem),
+
+    radial-gradient(ellipse at 0 26rem, #f7dfc4, transparent 35rem),
+
+    var(--canvas);
+
+}
+
+[data-home-theme="copper"] .site-header {
+
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+
+}
+
+[data-home-theme="copper"] #theme-toggle,
+
+[data-home-theme="copper"] .hero-visual {
+
+  display: none;
+
+}
+
+[data-home-theme="copper"] .hero {
+
+  width: var(--content);
+
+  height: auto;
+
+  min-height: 31rem;
+
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+
+  margin-block-start: clamp(1rem, 3vw, 2.5rem);
+
+  padding: clamp(2rem, 5vw, 4rem);
+
+  border: 1px solid var(--line);
+
+  border-radius: var(--radius-lg);
+
+  background: linear-gradient(155deg, #fffaf2, #f8e0c6);
+
+  box-shadow: var(--shadow-sm);
+
+}
+
+[data-home-theme="copper"] .hero::before {
+
+  background-image: radial-gradient(circle, #a87248 0 0.8px, transparent 1.2px);
+
+  background-size: 19px 19px;
+
+  opacity: 0.16;
+
+}
+
+[data-home-theme="copper"] .hero-copy .eyebrow,
+
+[data-home-theme="copper"] #hero-title span {
+
+  color: var(--brand);
+
+}
+
+[data-home-theme="copper"] .hero-copy #hero-title {
+
+  max-width: 17ch;
+
+  color: var(--ink);
+
+  font-size: clamp(2rem, 4vw, 3.65rem);
+
+  text-shadow: none;
+
+}
+
+[data-home-theme="copper"] .hero-copy > p:not(.eyebrow),
+
+[data-home-theme="copper"] .hero-copy .hero-stats dt {
+
+  color: var(--muted);
+
+}
+
+[data-home-theme="copper"] .hero-stats div {
+
+  border-color: var(--line);
+
+}
+
+[data-home-theme="copper"] .hero-copy .hero-stats dd {
+
+  color: var(--brand);
+
+}
+
+[data-home-theme="copper"] .button-link {
+
+  border-radius: 999px;
+
+  box-shadow: 0 5px 14px rgb(121 59 25 / 15%);
+
+}
+
+[data-home-theme="copper"] .hero-copy .button-secondary {
+
+  border-color: var(--line);
+
+  background: var(--surface);
+
+  color: var(--brand-strong);
+
+}
+
+[data-home-theme="copper"] .hero-copy .button-secondary:hover {
+
+  background: var(--surface-soft);
+
+}
+
+[data-home-theme="copper"] .hero-code {
+
+  display: block;
+
+  min-width: 0;
+
+  width: min(100%, 28rem);
+
+  justify-self: center;
+
+  transform: rotate(-4deg);
+
+  overflow: hidden;
+
+  border: 1px solid #633b25;
+
+  border-radius: 1.1rem;
+
+  background: linear-gradient(145deg, #342016, #22140e);
+
+  color: #fff1df;
+
+  box-shadow: 0 1.25rem 2.5rem rgb(89 43 14 / 28%);
+
+  font: 0.85rem / 1.75 ui-monospace, Consolas, monospace;
+
+}
+
+.hero-code-bar {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 1rem;
+
+  padding: 0.75rem 1rem;
+
+  border-bottom: 1px solid #684631;
+
+  color: #f0c8a9;
+
+}
+
+.hero-code-dots {
+
+  inline-size: 0.5rem;
+
+  block-size: 0.5rem;
+
+  border-radius: 50%;
+
+  background: #e39550;
+
+  box-shadow: 0.85rem 0 #b16d43, 1.7rem 0 #8e6045;
+
+}
+
+.hero-code pre {
+
+  margin: 0;
+
+  padding: clamp(0.9rem, 2vw, 1.5rem);
+
+  white-space: pre-wrap;
+
+  overflow-wrap: anywhere;
+
+}
+
+.hero-code-accent { color: #ffba7d; }
+
+.hero-code-string { color: #a4d5a5; }
+
+.hero-code-comment { color: #d6ae90; }
+
+[data-home-theme="copper"] .course-card .course-art {
+
+  background: linear-gradient(145deg, #984719, #5b2e1b);
+
+}
+
+@media (max-width: 860px) {
+
+  [data-home-theme="copper"] .hero {
+
+    grid-template-columns: minmax(0, 1fr);
+
+    min-height: auto;
+
+  }
+
+  [data-home-theme="copper"] .hero-code {
+
+    transform: none;
+
+  }
+
+}
+
+@media (max-width: 480px) {
+
+  [data-home-theme="copper"] .site-nav {
+
+    padding-block: 0.5rem;
+
+  }
+
+  [data-home-theme="copper"] .hero {
+
+    padding: 1.5rem 1rem;
+
+  }
+
 }

@@ -1,0 +1,187 @@
+html[data-site-theme="copper"] {
+
+  color-scheme: light;
+
+  --ink: #321b10;
+
+  --muted: #654936;
+
+  --canvas: #fbf3e7;
+
+  --surface: #fffaf3;
+
+  --surface-soft: #f7e7d4;
+
+  --line: #dfc3a9;
+
+  --brand: #a64b18;
+
+  --brand-strong: #75300f;
+
+  --button-background: #a64b18;
+
+  --button-hover: #803610;
+
+  --aqua: #246746;
+
+  --gold: #8c4b15;
+
+  --free: #246746;
+
+  --danger: #a23c44;
+
+  --newsletter-start: #48230f;
+
+  --newsletter-middle: #63341a;
+
+  --newsletter-end: #793b19;
+
+  --newsletter-button-background: #321b10;
+
+  --newsletter-button-hover: #24140b;
+
+  --shadow-sm: 0 8px 22px rgb(102 48 16 / 9%);
+
+  --shadow-lg: 0 24px 55px rgb(102 48 16 / 17%);
+
+  /* Match the color roles used by the standalone course layouts. */
+
+  --background: var(--canvas);
+
+  --bg: var(--canvas);
+
+  --panel: var(--surface);
+
+  --soft: var(--surface-soft);
+
+  --surface-strong: var(--surface-soft);
+
+  --surface-muted: var(--surface-soft);
+
+  --text: var(--ink);
+
+  --accent: var(--brand);
+
+  --accent-strong: var(--brand-strong);
+
+  --accent-light: var(--surface-soft);
+
+  --accent-soft: var(--surface-soft);
+
+  --blue: var(--brand);
+
+  --focus: var(--aqua);
+
+  --cicd-accent: var(--brand);
+
+  --cicd-accent-strong: var(--brand-strong);
+
+  --cicd-warm: #c7773b;
+
+  --cicd-surface: var(--surface-soft);
+
+  --cicd-border: var(--line);
+
+  --code: #291a12;
+
+  --code-bg: var(--code);
+
+  --code-text: #fff1df;
+
+  --code-ink: var(--code-text);
+
+}
+
+html[data-site-theme="copper"][data-theme="dark"]:not([data-home-theme="copper"]) {
+
+  color-scheme: dark;
+
+  --canvas: #20150f;
+
+  --surface: #2d1d14;
+
+  --surface-soft: #3b271a;
+
+  --line: #634531;
+
+  --ink: #fff1df;
+
+  --muted: #d3b49d;
+
+  --brand: #f1a86f;
+
+  --brand-strong: #ffd1a7;
+
+  --button-background: #a64b18;
+
+  --button-hover: #934116;
+
+  --aqua: #a4d5a5;
+
+  --gold: #efb281;
+
+  --free: #a4d5a5;
+
+  --danger: #ff9bab;
+
+  --code: #20140e;
+
+  --shadow-sm: 0 8px 22px rgb(0 0 0 / 19%);
+
+  --shadow-lg: 0 24px 55px rgb(0 0 0 / 28%);
+
+}
+
+html[data-site-theme="copper"]:not([data-home-theme="copper"]) body {
+
+  background: radial-gradient(ellipse at 100% 0, color-mix(in srgb, var(--canvas) 82%, #ca7938), transparent 34rem), var(--canvas);
+
+  color: var(--ink);
+
+}
+
+html[data-site-theme="copper"]:not([data-home-theme="copper"]) :is(.site-header, .course-header, .page-header) {
+
+  background: color-mix(in srgb, var(--surface) 93%, transparent);
+
+  border-color: var(--line);
+
+}
+
+html[data-site-theme="copper"]:not([data-home-theme="copper"]) .collection-card {
+
+  background: var(--surface);
+
+  border-color: var(--line);
+
+  color: var(--ink);
+
+}
+
+html[data-site-theme="copper"]:not([data-home-theme="copper"]) .course-card .course-art {
+
+  background: linear-gradient(145deg, #984719, #5b2e1b);
+
+}
+
+html[data-site-theme="copper"] :is(.study-actions .button-link, .layer-stack span, .outbox-flow div > span, .gc-page .skip-link) {
+
+  background: var(--button-background);
+
+  border-color: var(--button-background);
+
+  color: #fff;
+
+}
+
+html[data-site-theme="copper"] .study-actions .button-link:hover {
+
+  background: var(--button-hover);
+
+}
+
+html[data-site-theme="copper"] .course-outcomes {
+
+  background: linear-gradient(135deg, var(--newsletter-start), var(--newsletter-end));
+
+}

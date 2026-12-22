@@ -1,4 +1,6 @@
 const fs = require('node:fs');
+
+const { writeThemedPage } = require('./site-theme-head');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
@@ -134,7 +136,7 @@ const placeholderPage = (current, previous, next) => `<!doctype html>
 for (const [index, lesson] of lessons.entries()) {
   const filePath = path.join(courseRoot, lesson.href);
   if (!fs.existsSync(filePath)) {
-    fs.writeFileSync(filePath, placeholderPage(lesson, lessons[index - 1], lessons[index + 1]), 'utf8');
+    writeThemedPage(filePath, placeholderPage(lesson, lessons[index - 1], lessons[index + 1]));
   }
 }
 
@@ -153,11 +155,11 @@ for (const lesson of lessons) {
     /\.\.\/lesson\.html\?chapter=2&amp;lesson=1&amp;title=Non-Functional%20Requirements/g,
     'ch2-3.html',
   );
-  fs.writeFileSync(filePath, html, 'utf8');
+  writeThemedPage(filePath, html);
 }
 
 const updatedIndex = originalIndex.replace(learningPathMatch[0], updatedLearningPath);
-fs.writeFileSync(indexPath, updatedIndex, 'utf8');
+writeThemedPage(indexPath, updatedIndex);
 
 const navigationData = JSON.stringify(chapters).replace(/</g, '\\u003c');
 const navigationScript = `(() => {

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-home-theme="copper" data-site-theme="copper">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,15 +16,14 @@
       document.documentElement.dataset.theme = storedTheme === 'dark' || storedTheme === 'light'
         ? storedTheme
         : systemDark ? 'dark' : 'light';
-      let storedHomeTheme = null;
-      try { storedHomeTheme = localStorage.getItem('dotnet-academy-home-theme'); } catch (_) {}
-      document.documentElement.dataset.homeTheme = storedHomeTheme === 'classic' ? 'classic' : 'modern';
     })();
   </script>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="home-theme.css">
   <script src="script.js" defer></script>
-  <script src="home-theme.js" defer></script>
+  <link rel="stylesheet" href="site-theme.css">
+
+  <script src="home-theme.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
@@ -41,13 +40,13 @@
         <a href="#newsletter">خبرنامه</a>
       </div>
       <div class="nav-actions">
-        <button id="home-theme-toggle" class="home-theme-toggle" type="button" aria-label="فعال‌کردن تم کلاسیک صفحهٔ اصلی" title="فعال‌کردن تم کلاسیک صفحهٔ اصلی" aria-pressed="true">
+        <button id="home-theme-toggle" class="home-theme-toggle" type="button" aria-label="فعال‌کردن پنل آبی در صفحهٔ اصلی" title="فعال‌کردن پنل آبی در صفحهٔ اصلی">
           <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5Z"></path>
             <path d="M4 9h16M9 9v11"></path>
             <circle cx="6.5" cy="6.5" r=".5"></circle>
           </svg>
-          <span data-home-theme-label>نمای کلاسیک</span>
+          <span data-home-theme-label>پنل آبی</span>
         </button>
         <button id="language-toggle" class="icon-button" type="button" aria-label="نمایش وضعیت زبان انگلیسی" title="زبان انگلیسی">
           <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -72,7 +71,7 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="eyebrow">آکادمی مهندسی نرم‌افزار</p>
-        <h1 id="hero-title">مسیرهای یادگیری مهندسی نرم‌افزار</h1>
+        <h1 id="hero-title">مسیرهای یادگیری <span>مهندسی نرم‌افزار</span></h1>
         <p>آموزش عمیق، پروژه‌محور و هم‌مسیر با نیازهای بازار کار جهانی برای توسعه‌دهندگان نرم‌افزار.</p>
         <div class="hero-actions">
           <a class="button-link" href="#courses">مشاهدهٔ دوره‌ها</a>
@@ -87,6 +86,26 @@
       <figure class="hero-visual">
         <img src="assets/dotnet-ecosystem-transparent.webp" alt="نمایی تصویری از اکوسیستم دات‌نت شامل C#، ASP.NET Core، معماری، API، داده، Cloud و Containerها" width="1448" height="1086" fetchpriority="high">
       </figure>
+
+      <div class="hero-code" dir="ltr">
+
+        <div class="hero-code-bar">
+
+          <span class="hero-code-dots" aria-hidden="true"></span>
+
+          <span>Program.cs</span>
+
+        </div>
+
+        <pre><code><span class="hero-code-comment">// .NET Academy</span>
+var builder = WebApplication
+    .<span class="hero-code-accent">CreateBuilder</span>(args);
+
+var app = builder.<span class="hero-code-accent">Build</span>();
+app.<span class="hero-code-accent">MapGet</span>(<span class="hero-code-string">"/"</span>, () => <span class="hero-code-string">"Hello, .NET!"</span>);
+app.<span class="hero-code-accent">Run</span>();</code></pre>
+
+      </div>
     </section>
 
     <section id="courses" aria-labelledby="courses-title">

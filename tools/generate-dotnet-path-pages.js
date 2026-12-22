@@ -1,4 +1,6 @@
 const fs = require('node:fs');
+
+const { writeThemedPage } = require('./site-theme-head');
 const path = require('node:path');
 const { dotnetChapters } = require('../Backend/dotnet/dotnet-path/course-navigation.js');
 
@@ -68,10 +70,9 @@ let generatedCount = 0;
 for (const chapter of dotnetChapters) {
   for (const lesson of chapter.lessons) {
     if (lesson.id === 'oop-introduction') continue;
-    fs.writeFileSync(
+    writeThemedPage(
       path.join(lessonsRoot, `${lesson.id}.html`),
-      renderLessonPage(chapter, lesson),
-      'utf8'
+      renderLessonPage(chapter, lesson)
     );
     generatedCount += 1;
   }

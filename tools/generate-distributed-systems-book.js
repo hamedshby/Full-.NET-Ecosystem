@@ -1,4 +1,6 @@
 const fs = require('node:fs');
+
+const { writeThemedPage } = require('./site-theme-head');
 const path = require('node:path');
 const { chapters, chapterFile } = require('../books/distributed-systems-patterns/book-navigation.js');
 
@@ -79,7 +81,7 @@ function renderPage(chapter, index) {
 
 fs.mkdirSync(outputRoot, { recursive: true });
 for (const [index, chapter] of chapters.entries()) {
-  fs.writeFileSync(path.join(outputRoot, chapterFile(chapter)), renderPage(chapter, index), 'utf8');
+  writeThemedPage(path.join(outputRoot, chapterFile(chapter)), renderPage(chapter, index));
 }
 
 console.log(`Generated ${chapters.length} book chapter pages in ${outputRoot}`);
