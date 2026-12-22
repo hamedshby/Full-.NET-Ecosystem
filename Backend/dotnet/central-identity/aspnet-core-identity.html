@@ -23,6 +23,7 @@
     <aside class="identity-sidebar" aria-label="سرفصل‌های دوره">
       <button class="identity-menu" type="button" aria-controls="identity-outline" aria-expanded="false" hidden>سرفصل‌های دوره</button>
       <nav class="identity-outline" id="identity-outline" aria-label="فهرست فصل‌ها">
+        <a class="identity-intro-link" href="introduction.html">مقدمهٔ آموزش</a>
         <details>
           <summary>فاز ۱ — معماری و طراحی نسخهٔ اول</summary>
           <ol start="1">
@@ -72,6 +73,50 @@
     <main class="identity-chapter" id="chapter" tabindex="-1">
       <p>ساخت سامانه هویت مرکزی با <bdi lang="en">OpenIddict</bdi> و <bdi lang="en">ASP.NET Core Identity</bdi></p>
       <h1>۲. مرور هویت و ورود محلی با <bdi lang="en">ASP.NET Core Identity</bdi></h1>
+
+      <section aria-labelledby="local-sign-in">
+        <h2 id="local-sign-in">از فرم ورود تا صفحهٔ «حساب من»</h2>
+        <p>مریم، عضو سپهر و باران، در فرم ورود سرویس هویت نام کاربری و رمز عبورش را وارد می‌کند. در نمونهٔ آموزشی این فصل، پس از ورود موفق می‌تواند صفحهٔ «حساب من» را در همان سرویس باز کند. وقتی صفحه را دوباره بارگذاری می‌کند، سرویس هنوز او را می‌شناسد. بعد از خروج، همان صفحه دوباره از او ورود می‌خواهد.</p>
+        <p>به این جریان <strong>ورود محلی</strong> می‌گوییم چون فرم ورود، بررسی رمز و صفحهٔ محافظت‌شده همگی در یک برنامه‌اند. نمونهٔ این فصل در محیط توسعه فقط ورود پایه به سرویس هویت را نشان می‌دهد. در جریان نهایی پنل، رمز درست مرحلهٔ اول است و ایجاد نشست پنل به تکمیل رمز و کد یک‌بارمصرف پیامکی وابسته است.</p>
+      </section>
+
+      <section aria-labelledby="account">
+        <h2 id="account">حساب مریم چه اطلاعاتی دارد؟</h2>
+        <ul>
+          <li><strong>شناسهٔ پایدار کاربر.</strong> <code dir="ltr">UserId</code> حساب مریم را در طول عمر آن مشخص می‌کند. عضویت‌های سپهر و باران به همین شناسه وصل می‌شوند. تغییر نام کاربری یا شمارهٔ موبایل، عضویت جدید ایجاد نمی‌کند.</li>
+          <li><strong>نام کاربری و رمز.</strong> در پنل، مریم حسابش را با نام کاربری پیدا می‌کند و با رمز هویتش را اثبات می‌کند. <bdi lang="en">ASP.NET Core Identity</bdi> هنگام ثبت رمز، هش آن را نگه می‌دارد. هش مقدار ذخیره‌شده‌ای است که Identity برای بررسی رمز ورودی استفاده می‌کند. رمز خام در پایگاه داده یا لاگ ذخیره نمی‌شود.</li>
+          <li><strong>شمارهٔ تأییدشده.</strong> شمارهٔ مریم برای جریان پیامکی به حساب متصل است و می‌تواند تغییر کند. اثبات دسترسی به شماره در جریان <bdi lang="en">PWA</bdi>، سطح احراز لازم برای پنل سازمانی را فراهم نمی‌کند.</li>
+        </ul>
+        <p>قاعدهٔ دسترسی پروژه همچنان جداست. Identity حساب مریم را می‌شناسد. مجوز <code dir="ltr">invoice.read</code> از عضویت، گروه و نقش او در سپهر می‌آید و سرویس فاکتور آن را برای همان داده بررسی می‌کند. برای نمونهٔ این فصل، یک حساب آزمایشی که از پیش ساخته شده کافی است. <a href="https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity">معرفی ASP.NET Core Identity در Microsoft Learn</a></p>
+      </section>
+
+      <section aria-labelledby="identity-services">
+        <h2 id="identity-services">سه جزء پرکاربرد در مسیر ورود</h2>
+        <ol>
+          <li><strong><code dir="ltr">UserManager</code> برای حساب.</strong> حساب آزمایشی مریم را با <code dir="ltr">CreateAsync</code> می‌سازیم و بررسی می‌کنیم که عملیات موفق بوده است. این مسیر اعتبارسنجی حساب و رمز و ذخیرهٔ هش را به Identity می‌سپارد.</li>
+          <li><strong><code dir="ltr">SignInManager</code> برای ورود.</strong> در نمونهٔ تک‌مرحله‌ای این فصل، <code dir="ltr">PasswordSignInAsync</code> تلاش ورود را بررسی می‌کند و وقتی ورود کامل موفق است، احراز هویت برنامه را برقرار می‌کند. برای فعال شدن شمارش خطاهای رمز در این مسیر، <code dir="ltr">lockoutOnFailure</code> را فعال می‌کنیم و حساب و تنظیمات <bdi lang="en">Lockout</bdi> هم باید اجازهٔ قفل موقت بدهند. پاسخ فرم برای نام کاربری ناشناس و رمز اشتباه یکسان است.</li>
+          <li><strong><bdi lang="en">Cookie Authentication</bdi> برای درخواست بعدی.</strong> پس از ورود موفق، پاسخ سرور کوکی احراز هویت را تنظیم می‌کند. مرورگر آن را در درخواست بعدی به همان برنامه می‌فرستد و برنامه هویت مریم را برای آن درخواست بازسازی می‌کند. صفحهٔ «حساب من» با <code dir="ltr">[Authorize]</code> ورود را الزامی می‌کند. در این صفحه نتیجهٔ قابل‌مشاهده نمایش حساب مریم پس از بارگذاری مجدد است.</li>
+        </ol>
+        <p>در فصل پیامک، بررسی رمز از برقراری نشست کامل جدا می‌شود. در جریان سفارشی می‌توان از <code dir="ltr">CheckPasswordSignInAsync</code> برای بررسی مرحلهٔ رمز بدون ساخت نشست ورود استفاده کرد. نتیجهٔ موفق این مرحله فقط اجازهٔ ادامه به بررسی کد را می‌دهد. نشست با سطح لازم برای پنل بعد از احراز هر دو مرحله برقرار می‌شود. <a href="https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity-configuration">تنظیمات Identity</a> · <a href="https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.identity.signinmanager-1.checkpasswordsigninasync">مستندات CheckPasswordSignInAsync</a></p>
+      </section>
+
+      <section aria-labelledby="cookie">
+        <h2 id="cookie">نشست محلی چه چیزی را اثبات می‌کند؟</h2>
+        <p>کوکی معتبر به سرویس هویت نشان می‌دهد مرورگر یک ورود محلی پذیرفته‌شده دارد. در نمونه آن را روی <bdi lang="en">HTTPS</bdi> با تنظیمات <code dir="ltr">Secure</code> و <code dir="ltr">HttpOnly</code> و زمان انقضای مشخص استفاده می‌کنیم. فرم‌های ورود و خروج را با درخواست <code dir="ltr">POST</code> و کنترل ضدجعل درخواست محافظت می‌کنیم. خروج محلی کوکی همان برنامه را پاک می‌کند و درخواست بعدی مرورگر دوباره به ورود نیاز دارد. <a href="https://learn.microsoft.com/en-us/aspnet/core/security/authentication/cookie">احراز هویت با کوکی در ASP.NET Core</a> · <a href="https://learn.microsoft.com/en-us/aspnet/core/security/anti-request-forgery">محافظت در برابر جعل درخواست</a></p>
+        <p>وقتی مریم در فصل بعد پنل سازمانی را باز کند، پنل او را به سرویس هویت می‌فرستد. سرویس هویت نشست خودش را بررسی می‌کند و پس از احراز متناسب، <bdi lang="en">OpenIddict</bdi> نتیجه را از طریق <bdi lang="en">OpenID Connect</bdi> به پنل می‌رساند. پنل بر اساس آن پاسخ معتبر، نشست محلی خودش را ایجاد می‌کند. این مرز توضیح می‌دهد چرا یک کوکی برای صفحهٔ «حساب من» کافی است و ورود به پنل به جریان جداگانه نیاز دارد.</p>
+      </section>
+
+      <section aria-labelledby="acceptance">
+        <h2 id="acceptance">چطور نتیجهٔ این فصل را بررسی کنیم؟</h2>
+        <ul>
+          <li><strong>ورود موفق.</strong> مریم با رمز معتبر وارد می‌شود. پس از بارگذاری مجدد «حساب من»، همان <code dir="ltr">UserId</code> را می‌بیند و لازم نیست دوباره رمز وارد کند.</li>
+          <li><strong>ورود ناموفق.</strong> نام کاربری ناشناس و رمز اشتباه پیام عمومی یکسانی نشان می‌دهند و ورود برقرار نمی‌شود. پس از رسیدن تلاش‌های ناموفق حساب آزمایشی به آستانهٔ تنظیم‌شده، قفل موقت مانع ورود می‌شود.</li>
+          <li><strong>صفحهٔ محافظت‌شده.</strong> باز کردن «حساب من» در مرورگر بدون نشست، ورود می‌خواهد. بعد از خروج هم بارگذاری مجدد همان نتیجه را دارد.</li>
+          <li><strong>مرز نسخهٔ نهایی.</strong> در طرح ورود پنل، حالت «رمز درست، کد پیامکی هنوز تأیید نشده» فقط کاربر را به مرحلهٔ پیامک می‌برد. معیار پذیرش آن جریان این است که در این حالت نشست پنل ساخته نشود.</li>
+        </ul>
+        <p>خروجی این فصل یک مدل ذهنی و یک آزمون کوچک است. می‌دانیم حساب مریم از کجا می‌آید، چه زمانی ورود برقرار می‌شود و درخواست بعدی چطور او را می‌شناسد. فصل بعد همین ورود را به پنل و <bdi lang="en">API</bdi> وصل می‌کند.</p>
+      </section>
+
       <nav class="identity-pagination" aria-label="جابه‌جایی بین فصل‌ها">
         <a class="button-link" rel="prev" href="index.html">فصل قبلی: معماری نسخهٔ اول: مرز مسئولیت‌ها، مدل داده و معیارهای پذیرش هر فاز</a>
         <a class="button-link" rel="next" href="oauth-openid-connect.html">فصل بعدی: مسیر ورود مرکزی با <bdi lang="en">OAuth 2.0</bdi> و <bdi lang="en">OpenID Connect</bdi>: <bdi lang="en">Authorization Code + PKCE</bdi></a>

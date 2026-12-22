@@ -37,12 +37,17 @@
   margin-block: .25rem .75rem;
 }
 
-.identity-sidebar li a {
+.identity-sidebar li a,
+.identity-intro-link {
   display: block;
   padding: .3rem .45rem;
   border-radius: var(--radius-sm);
   text-decoration: none;
   overflow-wrap: anywhere;
+}
+
+.identity-intro-link {
+  margin-block-end: .25rem;
 }
 
 .identity-sidebar a[aria-current="page"] {
@@ -72,7 +77,8 @@
 }
 
 .identity-chapter h1 {
-  font-size: clamp(1.4rem, 3vw, 2.25rem);
+  max-width: none;
+  font-size: clamp(1.0625rem, 1.7vw, 1.6rem);
 }
 
 .identity-pagination {

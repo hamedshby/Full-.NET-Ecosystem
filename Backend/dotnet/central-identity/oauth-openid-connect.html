@@ -23,6 +23,7 @@
     <aside class="identity-sidebar" aria-label="سرفصل‌های دوره">
       <button class="identity-menu" type="button" aria-controls="identity-outline" aria-expanded="false" hidden>سرفصل‌های دوره</button>
       <nav class="identity-outline" id="identity-outline" aria-label="فهرست فصل‌ها">
+        <a class="identity-intro-link" href="introduction.html">مقدمهٔ آموزش</a>
         <details>
           <summary>فاز ۱ — معماری و طراحی نسخهٔ اول</summary>
           <ol start="1">
@@ -72,6 +73,59 @@
     <main class="identity-chapter" id="chapter" tabindex="-1">
       <p>ساخت سامانه هویت مرکزی با <bdi lang="en">OpenIddict</bdi> و <bdi lang="en">ASP.NET Core Identity</bdi></p>
       <h1>۳. مسیر ورود مرکزی با <bdi lang="en">OAuth 2.0</bdi> و <bdi lang="en">OpenID Connect</bdi>: <bdi lang="en">Authorization Code + PKCE</bdi></h1>
+
+      <section aria-labelledby="central-sign-in">
+        <h2 id="central-sign-in">مریم در پنل چه چیزی می‌بیند؟</h2>
+        <p>مریم پنل سازمانی را باز می‌کند. پنل برای ورود، مرورگر را به سرویس هویت مرکزی می‌فرستد. مریم اطلاعات ورودش را همان‌جا وارد می‌کند و بعد به پنل برمی‌گردد. حالا پنل نام او را نشان می‌دهد و سرور پنل می‌تواند به <bdi lang="en">API</bdi> فاکتور درخواست بزند. در فصل قبل، فرم ورود و صفحهٔ «حساب من» در یک برنامه بودند. اینجا پنل و سرویس هویت دو برنامه با نشست‌های مستقل‌اند.</p>
+        <ul>
+          <li><strong><bdi lang="en">OAuth 2.0</bdi></strong> مشخص می‌کند پنل چگونه برای فراخوانی یک <bdi lang="en">API</bdi>، توکن دسترسی (<bdi lang="en">Access Token</bdi>) بگیرد. در مثال ما، دریافت توکن به پنل امکان می‌دهد درخواست خواندن فاکتور را به سرویس بفرستد.</li>
+          <li><strong><bdi lang="en">OpenID Connect</bdi></strong> لایهٔ احراز هویت روی <bdi lang="en">OAuth 2.0</bdi> است. وقتی پنل <code dir="ltr">openid</code> را در فهرست محدوده‌های درخواست یا <bdi lang="en">Scope</bdi> می‌آورد، با اعتبارسنجی <bdi lang="en">ID Token</bdi> می‌تواند نتیجهٔ ورود مریم را برای خودش بپذیرد.</li>
+        </ul>
+        <p>در این جریان، پنل <bdi lang="en">Client</bdi> است، سرویس هویت به کمک <bdi lang="en">OpenIddict</bdi> کد و توکن صادر می‌کند و سرویس فاکتور دریافت‌کنندهٔ توکن دسترسی است. <bdi lang="en">ASP.NET Core Identity</bdi> پایهٔ بررسی حساب و رمز مریم را در سرویس هویت فراهم می‌کند. <a href="https://openid.net/specs/openid-connect-core-1_0.html">استاندارد OpenID Connect Core</a></p>
+      </section>
+
+      <section aria-labelledby="authorization-code-flow">
+        <h2 id="authorization-code-flow">یک ورود در پنج گام</h2>
+        <ol>
+          <li><strong>پنل درخواست ورود را آغاز می‌کند.</strong> پنل از قبل با شناسهٔ <code dir="ltr">org-panel</code> و نشانی دقیق بازگشت یا <code dir="ltr">redirect_uri</code> در سرویس هویت ثبت شده است. سرور پنل برای این تلاش یک مقدار تصادفی به نام <code dir="ltr">code_verifier</code> می‌سازد و آن را برای مبادلهٔ بعدی نگه می‌دارد. مرورگر به <bdi lang="en">Authorization Endpoint</bdi> می‌رود و درخواست، شناسهٔ پنل، نشانی بازگشت، <code dir="ltr">response_type=code</code>، محدودهٔ <code dir="ltr">openid</code> و مقدار مشتق‌شدهٔ <code dir="ltr">code_challenge</code> را همراه دارد.</li>
+          <li><strong>سرویس هویت سطح ورود را بررسی می‌کند.</strong> در نسخهٔ هدف پروژه، پنل به رمز عبور و کد پیامکی نیاز دارد. اگر مریم فقط با پیامک وارد <bdi lang="en">PWA</bdi> شده باشد، همان نشست برای صدور کد پنل کافی نیست. پس از احراز مناسب، سرویس هویت مرورگر را با یک <bdi lang="en">Authorization Code</bdi> کوتاه‌عمر و یک‌بارمصرف به نشانی ثبت‌شدهٔ پنل برمی‌گرداند.</li>
+          <li><strong>پنل کد را از سمت سرور مبادله می‌کند.</strong> پس از تطبیق پاسخ بازگشت با تلاش ورود، سرور پنل کد و <code dir="ltr">code_verifier</code> همان تلاش را از طریق <bdi lang="en">HTTPS</bdi> به <bdi lang="en">Token Endpoint</bdi> می‌فرستد. این پنل یک <bdi lang="en">Confidential Client</bdi> است، یعنی سرورش می‌تواند اعتبارنامهٔ کلاینت را نگه دارد و هنگام مبادله هویت خودش را هم اثبات کند. سرویس هویت کد و تطابق مقدار اولیه با <code dir="ltr">code_challenge</code> را بررسی می‌کند و در صورت موفقیت توکن‌ها را به سرور پنل برمی‌گرداند.</li>
+          <li><strong>پنل نشست محلی خودش را می‌سازد.</strong> کتابخانهٔ پنل <bdi lang="en">ID Token</bdi> را بررسی می‌کند، از جمله امضا، صادرکننده، مخاطب، انقضا و <code dir="ltr">nonce</code> ارسالی در درخواست. پنل سیاست سطح احراز خودش را هم اعمال می‌کند و سپس کوکی نشست پنل را به مرورگر می‌دهد. مرورگر در بازگشت از سرویس هویت کد را حمل کرده و مبادلهٔ توکن در ارتباط سرور با سرور انجام شده است.</li>
+          <li><strong>سرور پنل به سرویس فاکتور درخواست می‌زند.</strong> پنل <bdi lang="en">Access Token</bdi> را همراه درخواست می‌فرستد. سرویس فاکتور اعتبار توکن و مخاطب آن، یعنی <bdi lang="en">API</bdi> مقصد، را بررسی می‌کند. برای دادهٔ واقعی، عضویت و مجوز مریم را هم در سازمان مالک فاکتور می‌سنجد. به همین دلیل توکن معتبر و عضویت در باران به‌تنهایی مجوز خواندن فاکتور باران را ایجاد نمی‌کند.</li>
+        </ol>
+        <p>پنل در هر تلاش دو مقدار دیگر هم نگه می‌دارد. <code dir="ltr">state</code> کمک می‌کند پاسخ بازگشت با همان تلاش و نشست مرورگر تطبیق داده شود. <code dir="ltr">nonce</code> مقدار داخل <bdi lang="en">ID Token</bdi> را به همان درخواست احراز هویت پیوند می‌دهد. <bdi lang="en">PKCE</bdi> کنترل مرحلهٔ مبادلهٔ کد است. در پیاده‌سازی، ساخت و بررسی این مقادیر را به کتابخانهٔ پروتکل می‌سپاریم. <a href="https://openid.net/specs/openid-connect-core-1_0.html#CodeFlowAuth">جریان Authorization Code در OpenID Connect</a> · <a href="https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1.1">راهنمای امنیت OAuth 2.0</a></p>
+      </section>
+
+      <section aria-labelledby="pkce">
+        <h2 id="pkce">PKCE چه چیزی را به هم وصل می‌کند؟</h2>
+        <p><bdi lang="en">PKCE</bdi> مخفف <bdi lang="en">Proof Key for Code Exchange</bdi> است. در آغاز ورود، پنل با روش <code dir="ltr">S256</code> از <code dir="ltr">code_verifier</code> یک <code dir="ltr">code_challenge</code> مشتق می‌کند. سرویس هویت این مقدار را به کدی که برای همان درخواست می‌سازد پیوند می‌دهد. هنگام مبادله، سرویس با همان روش مقدار دریافتی را دوباره بررسی می‌کند. اگر مقدار متعلق به تلاش ورود دیگری باشد، مبادله رد می‌شود.</p>
+        <p>مثلاً مریم ورود پنل را در دو تب شروع می‌کند. هر تلاش <code dir="ltr">code_verifier</code> خودش را دارد. در آزمون همین پروژه، کد صادرشده برای تلاش اول فقط با مقدار متناظر خودش قابل مبادله است. برای جریان پنل، <bdi lang="en">PKCE</bdi> را در <bdi lang="en">OpenIddict</bdi> الزامی می‌کنیم تا درخواست بدون این کنترل پذیرفته نشود. <a href="https://www.rfc-editor.org/rfc/rfc7636.html#section-4">استاندارد PKCE</a> · <a href="https://documentation.openiddict.com/configuration/proof-key-for-code-exchange">الزام PKCE در OpenIddict</a></p>
+      </section>
+
+      <section aria-labelledby="artifacts">
+        <h2 id="artifacts">هر برنامه چه چیزی دریافت می‌کند؟</h2>
+        <dl>
+          <dt><strong><bdi lang="en">Authorization Code</bdi></strong></dt>
+          <dd>مرورگر آن را به نشانی بازگشت پنل می‌رساند. سرور پنل آن را یک‌بار با توکن مبادله می‌کند.</dd>
+          <dt><strong><bdi lang="en">ID Token</bdi></strong></dt>
+          <dd>پنل از آن نتیجهٔ احراز هویت و شناسهٔ کاربر را می‌گیرد. مخاطب این توکن خود پنل است.</dd>
+          <dt><strong><bdi lang="en">Access Token</bdi></strong></dt>
+          <dd>سرور پنل آن را به <bdi lang="en">API</bdi> مقصد می‌فرستد. سرویس فاکتور تصمیم دسترسی به فاکتور مشخص را با بررسی قواعد خودش می‌گیرد.</dd>
+        </dl>
+        <p>برای اولین مسیر قابل‌آزمون، یک پنل و یک <bdi lang="en">API</bdi> نمونه کافی است. پس از تأیید این مسیر، <bdi lang="en">PWA</bdi> با ثبت کلاینت جدا و سرور واسط خودش (<bdi lang="en">BFF</bdi>) همین جریان را با سیاست ورود پیامکی طی می‌کند. کلید مرچنت در مسیر جداگانهٔ <bdi lang="en">Gateway</bdi> بررسی می‌شود.</p>
+      </section>
+
+      <section aria-labelledby="acceptance">
+        <h2 id="acceptance">چطور در نمونهٔ پروژه بررسی کنیم؟</h2>
+        <ul>
+          <li><strong>مسیر کامل.</strong> پس از احراز معتبر، مرورگر کد را به پنل برمی‌گرداند، سرور پنل توکن‌ها را دریافت می‌کند و درخواست با توکن دسترسی معتبر به <bdi lang="en">API</bdi> نمونه می‌رسد.</li>
+          <li><strong>مبادلهٔ کد.</strong> مقدار <code dir="ltr">code_verifier</code> نامطابق، کد منقضی یا استفادهٔ دوباره از کد، توکن تازه صادر نمی‌کند.</li>
+          <li><strong>تفکیک مخاطب.</strong> توکن هویت پنل و توکن دسترسیِ صادرشده برای <bdi lang="en">API</bdi> دیگر در سرویس فاکتور پذیرفته نمی‌شوند.</li>
+          <li><strong>وقتی جریان پیامکی اضافه شد.</strong> با نشست فقط پیامکی <bdi lang="en">PWA</bdi>، پنل تا تکمیل احراز موردنیاز خود نشست محلی ایجاد نمی‌کند.</li>
+        </ul>
+        <p>در فصل بعد همین قرارداد را در <bdi lang="en">OpenIddict</bdi> دنبال می‌کنیم. ابتدا ثبت پنل و صدور کد و توکن، سپس اعتبارسنجی توکن دسترسی در <bdi lang="en">API</bdi> نمونه.</p>
+      </section>
+
       <nav class="identity-pagination" aria-label="جابه‌جایی بین فصل‌ها">
         <a class="button-link" rel="prev" href="aspnet-core-identity.html">فصل قبلی: مرور هویت و ورود محلی با <bdi lang="en">ASP.NET Core Identity</bdi></a>
         <a class="button-link" rel="next" href="openiddict-identity-host.html">فصل بعدی: ساخت سرور هویت با <bdi lang="en">OpenIddict</bdi> و اعتبارسنجی توکن در <bdi lang="en">API</bdi></a>
