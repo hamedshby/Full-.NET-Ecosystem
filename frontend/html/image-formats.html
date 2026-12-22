@@ -1,0 +1,307 @@
+<!doctype html>
+
+<html lang="fa" dir="rtl">
+
+<head>
+
+  <meta charset="utf-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>فرمت‌های تصویر | آموزش HTML</title>
+
+  <link rel="stylesheet" href="../../styles.css">
+
+  <link rel="stylesheet" href="course.css">
+
+  <script>
+
+    (() => {
+
+      let theme;
+
+      try { theme = localStorage.getItem('dotnet-academy-theme'); } catch (_) {}
+
+      document.documentElement.dataset.theme = theme === 'dark' || theme === 'light'
+
+        ? theme : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+
+    })();
+
+  </script>
+
+</head>
+
+<body>
+
+  <a class="skip-link" href="#lesson">پرش به محتوای درس</a>
+
+  <header class="site-header">
+
+    <nav class="site-nav" aria-label="ناوبری اصلی">
+
+      <a class="brand" href="../../index.html">آکادمی مهندسی نرم‌افزار</a>
+
+      <a class="button-link" href="../index.html">فرانت‌اند</a>
+
+    </nav>
+
+  </header>
+
+  <div class="html-course">
+
+    <nav class="html-course__contents" aria-label="سرفصل‌های آموزش HTML">
+
+      <details>
+
+        <summary>مقدمه</summary>
+
+        <a href="index.html">چرا باید HTML یاد بگیریم؟</a>
+
+        <a href="what-you-should-know.html">قبل از شروع چه باید بدانیم؟</a>
+
+        <a href="how-to-use-the-exercise-files.html">چطور از فایل‌های تمرین استفاده کنیم؟</a>
+
+      </details>
+
+      <details>
+
+        <summary>وب</summary>
+
+        <a href="languages-of-the-web.html">زبان‌های وب</a>
+
+        <a href="anatomy-of-a-website.html">ساختار فایل‌های یک وب‌سایت</a>
+
+        <a href="the-rules-of-the-web.html">قواعد وب و بررسی کد</a>
+
+        <a href="terminology-and-syntax.html">اصطلاحات و دستور نوشتن HTML</a>
+
+        <a href="exercise-the-development-environment.html">تمرین · ابزارهای توسعه</a>
+
+        <a href="exercise-customizing-your-text-editor.html">تمرین · تنظیم ویرایشگر متن</a>
+
+        <a href="exercise-setting-up-your-dev-environment.html">تمرین · راه‌اندازی پروژهٔ محلی</a>
+
+      </details>
+
+      <details>
+
+        <summary>قالب‌بندی متن</summary>
+
+        <a href="paragraphs-and-headings.html">پاراگراف و عنوان</a>
+
+        <a href="ordered-unordered-and-description-lists.html">فهرست‌های ترتیبی، بدون ترتیب و توضیحی</a>
+
+        <a href="quotations.html">نقل‌قول‌ها</a>
+
+        <a href="exercise-formatting-text-pt-1.html">تمرین · قالب‌بندی متن، بخش اول</a>
+
+        <a href="date-and-time.html">تاریخ و زمان</a>
+
+        <a href="bold-and-italics.html">اهمیت و تأکید در متن</a>
+
+        <a href="character-entity-reference.html">نمایش نویسه‌های ویژه</a>
+
+        <a href="exercise-formatting-text-pt-2.html">تمرین · قالب‌بندی متن، بخش دوم</a>
+
+        <a href="code-and-line-breaks.html">نمایش کد و شکست سطر</a>
+
+        <a href="html-and-typography.html">بالانویس، زیرنویس و متن ریز</a>
+
+        <a href="challenge-write-text-based-html-markup-for-course-project.html">چالش · نوشتن متن سایت شخصی</a>
+
+        <a href="solution-demo-24558343.html">راه‌حل نمایشی · بررسی صفحهٔ معرفی</a>
+
+        <a href="solution-text.html">راه‌حل نوشتاری · صفحهٔ معرفی</a>
+
+      </details>
+
+      <details>
+
+        <summary>ساختار سند و صفحه</summary>
+
+        <a href="the-basic-html-document.html">ساختار پایهٔ سند HTML</a>
+
+        <a href="structuring-content-pt-1.html">ساختار صفحه · سربرگ، محتوای اصلی و پاورقی</a>
+
+        <a href="structuring-content-pt-2.html">ساختار صفحه · بخش، مقاله و محتوای مرتبط</a>
+
+        <a href="exercise-structuring-content.html">تمرین · ساختاربندی محتوای یک صفحه</a>
+
+        <a href="html-tables.html">جدول‌های HTML</a>
+
+        <a href="exercise-create-an-html-table.html">تمرین · ساخت جدول اندازه‌ها</a>
+
+        <a href="the-document-object-model.html">مدل شیء سند یا DOM</a>
+
+        <a href="challenge-add-structural-elements-to-project.html">چالش · ساختاردهی سایت شخصی</a>
+
+        <a href="solution-demo.html">راه‌حل نمایشی · ساختار خانه و وبلاگ</a>
+
+        <a href="solution-text-25307022.html">راه‌حل نوشتاری · ساختار صفحه‌های پروژه</a>
+
+      </details>
+
+      <details>
+
+        <summary>پیوندها و ناوبری</summary>
+
+        <a href="the-hyperlink.html">پیوند چیست؟</a>
+
+        <a href="relative-and-absolute-urls.html">نشانی نسبی و مطلق</a>
+
+        <a href="types-of-links.html">انواع پیوند</a>
+
+        <a href="navigation.html">ناوبری سایت</a>
+
+        <a href="challenge-add-links-and-navigation.html">چالش · اتصال صفحه‌های سایت</a>
+
+        <a href="solution-demo-24560328.html">راه‌حل نمایشی · منوی سه صفحه</a>
+
+        <a href="solution-text-25311016.html">راه‌حل نوشتاری · صفحهٔ تماس</a>
+
+      </details>
+
+      <details open>
+
+        <summary>تصاویر</summary>
+
+        <a href="image-formats.html" aria-current="page">فرمت‌های تصویر</a>
+
+        <a href="embedding-images.html">قراردادن تصویر در صفحه</a>
+
+        <a href="width-and-height-attributes.html">عرض و ارتفاع تصویر</a>
+
+        <a href="optimizing-images.html">بهینه‌کردن فایل تصویر</a>
+
+        <a href="developer-tools-and-resizing-images.html">تغییر اندازه و بررسی با ابزار مرورگر</a>
+
+        <a href="responsive-images-pt-1.html">تصاویر واکنش‌گرا · تراکم پیکسل</a>
+
+        <a href="responsive-images-pt-2.html">تصاویر واکنش‌گرا · عرض و اندازهٔ نمایش</a>
+
+        <a href="responsive-images-with-picture.html">برش واکنش‌گرا با picture</a>
+
+        <a href="challenge-add-responsive-images.html">چالش · افزودن تصویر واکنش‌گرا</a>
+
+        <a href="solution-demo-24554377.html">راه‌حل نمایشی · بررسی منبع تصویر</a>
+
+        <a href="solution-text-25313030.html">راه‌حل نوشتاری · تصویر صفحهٔ خانه</a>
+
+      </details>
+
+      <details>
+
+        <summary>ویدئو و صدا</summary>
+
+        <a href="video.html">پخش ویدئو با HTML</a>
+
+        <a href="adding-captions-and-subtitles.html">افزودن زیرنویس به ویدئو</a>
+
+        <a href="audio.html">پخش صدا با HTML</a>
+
+        <a href="embedding-media-with-iframes.html">جاسازی محتوا با iframe</a>
+
+        <a href="challenge-add-media-to-project.html">چالش · افزودن رسانه به پروژه</a>
+
+        <a href="solution-demo-24560329.html">راه‌حل نمایشی · رسانه در یک نوشته</a>
+
+        <a href="solution-text-25312021.html">راه‌حل نوشتاری · قراردادن قاب در مقاله</a>
+
+      </details>
+
+      <details>
+
+        <summary>فرم‌های وب</summary>
+
+        <a href="what-are-web-forms.html">فرم وب چیست؟</a>
+
+        <a href="html-form-basics.html">ساختار پایهٔ فرم</a>
+
+        <a href="input-types.html">نوع‌های فیلد ورودی</a>
+
+        <a href="form-validation.html">اعتبارسنجی فرم</a>
+
+        <a href="checkbox-and-radio-inputs.html">چند انتخابی و تک‌انتخابی</a>
+
+        <a href="additional-form-elements.html">متن چندخطی و فهرست انتخاب</a>
+
+        <a href="challenge-add-a-contact-form.html">چالش · ساخت فرم تماس</a>
+
+        <a href="solution-demo-24555351.html">راه‌حل نمایشی · بررسی فرم تماس</a>
+
+        <a href="solution-text-25313031.html">راه‌حل نوشتاری · فرم و شیوه‌نامه</a>
+
+      </details>
+
+      <details>
+
+        <summary>دسترس‌پذیری و زبان</summary>
+
+        <a href="what-is-accessibility.html">دسترس‌پذیری وب چیست؟</a>
+
+        <a href="aria-basics.html">آشنایی با ARIA</a>
+
+        <a href="supporting-languages.html">زبان و جهت صفحه</a>
+
+      </details>
+
+      <details>
+
+        <summary>جمع‌بندی</summary>
+
+        <a href="next-steps.html">بعد از HTML چه تمرین کنیم؟</a>
+
+      </details>
+
+    </nav>
+
+    <main id="lesson" class="html-course__lesson" tabindex="-1">
+
+      <article>
+
+        <header>
+
+          <p class="eyebrow">آموزش <bdi>HTML</bdi></p>
+
+          <h1>فرمت‌های تصویر</h1>
+
+          <p>عکس از پیکسل ساخته می‌شود و قالبی مثل JPEG یا WebP برایش مناسب است. PNG برای تصویری که شفافیت لازم دارد گزینه‌ای رایج است. SVG شکل‌ها را با مسیر و خط تعریف می‌کند و برای لوگو در چند اندازه کاربرد دارد.</p>
+
+        </header>
+
+        <section aria-labelledby="example-title">
+
+          <h2 id="example-title">مثال</h2>
+
+          <p>برای عکس ورودی JPEG یا WebP را امتحان کنید و برای نشان سادهٔ کتابخانه یک SVG انتخاب کنید.</p>
+
+        </section>
+
+        <section aria-labelledby="practice-title">
+
+          <h2 id="practice-title">تمرین</h2>
+
+          <p>یک عکس را در دو فرمت با ابعاد برابر ذخیره کنید و حجم و وضوحشان را مقایسه کنید. بعد یک لوگوی SVG را بزرگ کنید و لبه‌هایش را ببینید.</p>
+
+        </section>
+
+        <p class="html-course__source"><a href="https://www.linkedin.com/learning/html-essential-training-22425519/image-formats">منبع درس در لینکدین لرنینگ</a></p>
+
+      </article>
+
+      <nav class="html-course__pagination" aria-label="جابه‌جایی بین درس‌ها">
+
+        <a class="button-link button-secondary" href="solution-text-25311016.html" rel="prev">درس قبلی · راه‌حل نوشتاری · صفحهٔ تماس</a>
+
+        <a class="button-link button-secondary" href="embedding-images.html" rel="next">درس بعدی · قراردادن تصویر در صفحه</a>
+
+      </nav>
+
+    </main>
+
+  </div>
+
+</body>
+
+</html>
