@@ -1,0 +1,337 @@
+<!doctype html>
+
+<html lang="fa" dir="rtl">
+
+<head>
+
+  <meta charset="utf-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>مقدمهٔ گرید | آموزش CSS</title>
+
+  <link rel="stylesheet" href="../../styles.css">
+
+  <link rel="stylesheet" href="../html/course.css">
+
+  <script>
+
+    (() => {
+
+      let theme;
+
+      try { theme = localStorage.getItem('dotnet-academy-theme'); } catch (_) {}
+
+      document.documentElement.dataset.theme = theme === 'dark' || theme === 'light'
+
+        ? theme : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+
+    })();
+
+  </script>
+
+</head>
+
+<body>
+
+  <a class="skip-link" href="#lesson">پرش به محتوای درس</a>
+
+  <header class="site-header">
+
+    <nav class="site-nav" aria-label="ناوبری اصلی">
+
+      <a class="brand" href="../../index.html">آکادمی مهندسی نرم‌افزار</a>
+
+      <a class="button-link" href="../index.html">فرانت‌اند</a>
+
+    </nav>
+
+  </header>
+
+  <div class="html-course">
+
+    <nav class="html-course__contents" aria-label="سرفصل‌های آموزش CSS">
+
+      <details>
+
+        <summary>مقدمه</summary>
+
+        <a href="index.html">چرا باید CSS یاد بگیریم؟</a>
+
+        <a href="course-prerequisites.html">پیش‌نیازهای دوره</a>
+
+        <a href="downloading-the-course-resources-handout.html">منابع و فایل‌های تمرین</a>
+
+      </details>
+
+      <details>
+
+        <summary>شروع کار</summary>
+
+        <a href="html-and-css.html">نقش HTML و CSS</a>
+
+        <a href="working-with-website-files.html">کار با فایل‌های وب‌سایت</a>
+
+        <a href="setting-up-your-text-editor.html">تنظیم ویرایشگر کد</a>
+
+        <a href="project-overview.html">پروژه · طرح اولیهٔ سایت شخصی</a>
+
+        <a href="project-customizing-the-content.html">پروژه · شخصی‌سازی محتوای قالب</a>
+
+        <a href="project-viewing-files-with-live-server.html">پروژه · پیش‌نمایش با Live Server</a>
+
+        <a href="where-to-find-images.html">انتخاب عکس و آیکون</a>
+
+        <a href="creating-web-ready-images.html">آماده‌کردن تصویر برای وب</a>
+
+        <a href="project-adding-images.html">پروژه · گذاشتن تصویر در صفحه</a>
+
+      </details>
+
+      <details>
+
+        <summary>مفاهیم اصلی CSS</summary>
+
+        <a href="css-specifications-and-the-w3c.html">استانداردهای CSS و نقش W3C</a>
+
+        <a href="css-syntax-and-terminology.html">نحو و اصطلاحات CSS</a>
+
+        <a href="css-data-types.html">نوع‌های داده در CSS</a>
+
+        <a href="type-and-universal-selectors.html">انتخابگر نوع و همگانی</a>
+
+        <a href="id-selectors.html">انتخابگر شناسه</a>
+
+        <a href="class-selectors.html">انتخابگر کلاس</a>
+
+        <a href="combinators-and-selector-lists.html">ترکیب انتخابگرها و فهرست انتخابگر</a>
+
+        <a href="pseudo-classes-and-pseudo-elements.html">شبه‌کلاس و شبه‌عنصر</a>
+
+        <a href="inheritance-cascade-and-specificity.html">ارث‌بری، آبشار و اولویت انتخابگر</a>
+
+        <a href="custom-properties.html">ویژگی‌های سفارشی CSS</a>
+
+        <a href="referencing-css.html">روش‌های افزودن CSS به HTML</a>
+
+        <a href="project-create-a-css-file.html">پروژه · اتصال اولین شیوه‌نامه</a>
+
+      </details>
+
+      <details>
+
+        <summary>رنگ و پس‌زمینه</summary>
+
+        <a href="the-color-property-and-value.html">ویژگی color و مقدارهای رنگ</a>
+
+        <a href="creating-a-color-palette.html">ساخت پالت رنگ</a>
+
+        <a href="project-defining-custom-properties.html">پروژه · تعریف متغیرهای رنگ</a>
+
+        <a href="the-background-property.html">ویژگی‌های پس‌زمینه</a>
+
+        <a href="using-multiple-background-styles.html">لایه‌های پس‌زمینه</a>
+
+        <a href="project-background-and-text-colors.html">پروژه · رنگ متن و زمینهٔ بخش‌ها</a>
+
+        <a href="project-background-image-styles.html">پروژه · پس‌زمینهٔ تصویری سربرگ</a>
+
+      </details>
+
+      <details>
+
+        <summary>مدل جعبه</summary>
+
+        <a href="intro-to-the-css-box-model.html">مدل جعبه در CSS</a>
+
+        <a href="width-height-and-display.html">عرض، ارتفاع و حالت نمایش</a>
+
+        <a href="padding-margin-and-border.html">فضای داخلی، فاصلهٔ بیرونی و کادر</a>
+
+        <a href="center-aligning-with-margin.html">قرار دادن جعبه در مرکز با margin</a>
+
+        <a href="box-sizing-and-the-box-model-fix.html">محاسبهٔ عرض با box-sizing</a>
+
+        <a href="working-with-developer-tools.html">بررسی فاصله با ابزار مرورگر</a>
+
+        <a href="margin-collapse-and-inline-spacing.html">ادغام margin و فاصلهٔ درون‌خطی</a>
+
+        <a href="creating-full-height-layouts.html">طرح تمام‌ارتفاع</a>
+
+        <a href="project-list-reset-and-header-updates.html">پروژه · حذف فاصله‌های پیش‌فرض منو</a>
+
+        <a href="project-centering-content-with-margin.html">پروژه · وسط‌چین کردن ستون محتوا</a>
+
+        <a href="project-heading-resets-and-border-styles.html">پروژه · فاصلهٔ عنوان و خط جداکننده</a>
+
+      </details>
+
+      <details>
+
+        <summary>چیدمان با فلکس‌باکس</summary>
+
+        <a href="intro-to-flexbox.html">مقدمهٔ فلکس‌باکس</a>
+
+        <a href="working-with-flex-items.html">جهت و شکستن سطر در فلکس</a>
+
+        <a href="sizing-with-flex-properties.html">اندازه‌گذاری آیتم‌های فلکس</a>
+
+        <a href="flexbox-sizing-exercise.html">تمرین · تقسیم فضای فلکس</a>
+
+        <a href="aligning-flex-items.html">تراز کردن آیتم‌های فلکس</a>
+
+        <a href="project-aligning-elements-with-flexbox.html">پروژه · مرتب‌کردن منو با فلکس‌باکس</a>
+
+      </details>
+
+      <details open>
+
+        <summary>چیدمان با گرید</summary>
+
+        <a href="intro-to-css-grid.html" aria-current="page">مقدمهٔ گرید</a>
+
+        <a href="the-explicit-grid.html">تعریف سطرها و ستون‌های گرید</a>
+
+        <a href="the-implicit-grid.html">سطرهای خودکار گرید</a>
+
+        <a href="the-gap-property.html">فاصلهٔ سطر و ستون</a>
+
+        <a href="positioning-with-grid-lines.html">جای‌گذاری با شمارهٔ خطوط گرید</a>
+
+        <a href="project-grid-layout.html">پروژه · چیدمان کارت پروژه</a>
+
+        <a href="project-grid-line-positioning.html">پروژه · جای‌گذاری بخش‌های رزومه</a>
+
+        <a href="project-grid-and-dev-tools.html">پروژه · بررسی گرید با ابزار مرورگر</a>
+
+      </details>
+
+      <details>
+
+        <summary>شناوری و جای‌گذاری</summary>
+
+        <a href="layouts-with-float.html">پیچیدن متن دور تصویر با float</a>
+
+        <a href="the-position-property.html">جای‌گذاری با position</a>
+
+        <a href="position-and-z-index.html">ترتیب لایه‌ها و z-index</a>
+
+        <a href="project-fixed-navigation-and-header-updates.html">پروژه · ناوبری ثابت</a>
+
+      </details>
+
+      <details>
+
+        <summary>تایپوگرافی</summary>
+
+        <a href="typography-for-the-web.html">تایپوگرافی برای وب</a>
+
+        <a href="changing-fonts-with-font-family.html">انتخاب قلم با font-family</a>
+
+        <a href="working-with-font-weight-and-font-style.html">وزن و حالت قلم</a>
+
+        <a href="web-fonts-with-font-face.html">قلم محلی با font-face</a>
+
+        <a href="online-font-services.html">استفاده از سرویس‌های قلم وب</a>
+
+        <a href="project-add-custom-fonts.html">پروژه · افزودن قلم به سایت</a>
+
+        <a href="the-font-size-property.html">اندازهٔ قلم</a>
+
+        <a href="font-size-and-accessibility.html">اندازهٔ قلم و دسترس‌پذیری</a>
+
+        <a href="text-align-transform-decoration.html">تراز، تغییر حروف و تزئین متن</a>
+
+        <a href="line-height-and-letter-spacing.html">فاصلهٔ خط‌ها و حرف‌ها</a>
+
+        <a href="project-font-and-text-styles.html">پروژه · سبک عنوان و متن</a>
+
+        <a href="project-button-styles.html">پروژه · سبک دکمه‌مانند برای پیوند</a>
+
+        <a href="project-borders-spacing-and-color.html">پروژه · کادر، فاصله و رنگ رزومه</a>
+
+      </details>
+
+      <details>
+
+        <summary>طراحی واکنش‌گرا</summary>
+
+        <a href="intro-to-responsive-design.html">مقدمهٔ طراحی واکنش‌گرا</a>
+
+        <a href="intro-to-media-queries.html">شرط رسانه‌ای با media</a>
+
+        <a href="breakpoints-and-media-queries.html">نقطهٔ شکست و شرط عرض</a>
+
+        <a href="creating-fluid-layouts.html">ساخت چیدمان سیال</a>
+
+        <a href="the-viewport-meta-tag.html">تنظیم viewport برای موبایل</a>
+
+        <a href="testing-responsive-layouts.html">بررسی طرح در عرض‌های مختلف</a>
+
+        <a href="project-breakpoints.html">پروژه · پیدا کردن نقاط شکست صفحه</a>
+
+        <a href="project-media-queries.html">پروژه · اعمال قواعد واکنش‌گرا</a>
+
+      </details>
+
+      <details>
+
+        <summary>جمع‌بندی</summary>
+
+        <a href="next-steps.html">بعد از مقدمات CSS چه تمرین کنیم؟</a>
+
+      </details>
+
+    </nav>
+
+    <main id="lesson" class="html-course__lesson" tabindex="-1">
+
+      <article>
+
+        <header>
+
+          <p class="eyebrow">آموزش <bdi>CSS</bdi></p>
+
+          <h1>مقدمهٔ گرید</h1>
+
+          <p>برای چیدمانی که ستون و سطر آن با هم مهم‌اند، روی والد <code>display: grid</code> بگذارید. فرزندهای مستقیم آن در خانه‌های شبکه قرار می‌گیرند.</p>
+
+        </header>
+
+        <section aria-labelledby="example-title">
+
+          <h2 id="example-title">مثال</h2>
+
+          <p>دو ستون برابر داریم و چهار فرزند یک شبکهٔ دو در دو می‌سازند.</p>
+
+          <pre dir="ltr"><code>.cards { display: grid; grid-template-columns: repeat(2, 1fr); }</code></pre>
+
+        </section>
+
+        <section aria-labelledby="practice-title">
+
+          <h2 id="practice-title">تمرین</h2>
+
+          <p>پنج کارت در ظرف بگذارید و تعداد ستون‌ها را از دو به سه تغییر دهید. محل کارت آخر را مقایسه کنید.</p>
+
+        </section>
+
+        <p class="html-course__source"><a href="https://www.linkedin.com/learning/css-essential-training-26985268/intro-to-css-grid">منبع درس در لینکدین لرنینگ</a></p>
+
+      </article>
+
+      <nav class="html-course__pagination" aria-label="جابه‌جایی بین درس‌ها">
+
+        <a class="button-link button-secondary" href="project-aligning-elements-with-flexbox.html" rel="prev">درس قبلی · پروژه · مرتب‌کردن منو با فلکس‌باکس</a>
+
+        <a class="button-link button-secondary" href="the-explicit-grid.html" rel="next">درس بعدی · تعریف سطرها و ستون‌های گرید</a>
+
+      </nav>
+
+    </main>
+
+  </div>
+
+</body>
+
+</html>
