@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>عضویت چندسازمانی و کنترل دسترسی به داده در میکروسرویس | سامانه هویت مرکزی</title>
+  <link rel="stylesheet" href="../../../styles.css">
+  <link rel="stylesheet" href="../../../site-theme.css">
+  <link rel="stylesheet" href="outline.css">
+  <script defer src="../../../home-theme.js"></script>
+  <script defer src="outline.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#chapter">پرش به عنوان فصل</a>
+  <header class="site-header">
+    <nav class="site-nav" aria-label="ناوبری اصلی">
+      <a class="brand" href="../../../index.html">آکادمی مهندسی نرم‌افزار</a>
+      <a class="button-link" href="../index.html">مسیر بک‌اند <bdi lang="en">.NET</bdi></a>
+    </nav>
+  </header>
+
+  <div class="identity-shell">
+    <aside class="identity-sidebar" aria-label="سرفصل‌های دوره">
+      <button class="identity-menu" type="button" aria-controls="identity-outline" aria-expanded="false" hidden>سرفصل‌های دوره</button>
+      <nav class="identity-outline" id="identity-outline" aria-label="فهرست فصل‌ها">
+        <details>
+          <summary>فاز ۱ — معماری و طراحی نسخهٔ اول</summary>
+          <ol start="1">
+            <li><a href="index.html">معماری نسخهٔ اول: مرز مسئولیت‌ها، مدل داده و معیارهای پذیرش هر فاز</a></li>
+          </ol>
+        </details>
+        <details>
+          <summary>فاز ۲ — ورود مرکزی پنل سازمانی و <bdi lang="en">PWA</bdi></summary>
+          <ol start="2">
+            <li><a href="aspnet-core-identity.html">مرور هویت و ورود محلی با <bdi lang="en">ASP.NET Core Identity</bdi></a></li>
+            <li><a href="oauth-openid-connect.html">مسیر ورود مرکزی با <bdi lang="en">OAuth 2.0</bdi> و <bdi lang="en">OpenID Connect</bdi>: <bdi lang="en">Authorization Code + PKCE</bdi></a></li>
+            <li><a href="openiddict-identity-host.html">ساخت سرور هویت با <bdi lang="en">OpenIddict</bdi> و اعتبارسنجی توکن در <bdi lang="en">API</bdi></a></li>
+            <li><a href="organization-sms-otp.html">پنل سازمانی: نام کاربری و رمز + <bdi lang="en">OTP</bdi> پیامکی</a></li>
+            <li><a href="pwa-otp-bff.html"><bdi lang="en">PWA</bdi>: موبایل + <bdi lang="en">OTP</bdi> و معماری <bdi lang="en">BFF</bdi></a></li>
+            <li><a href="step-up-and-sign-out.html">سیاست نشست و <bdi lang="en">Step-up</bdi>: جلوگیری از ورود به پنل با نشست <bdi lang="en">SMS-only</bdi></a></li>
+          </ol>
+        </details>
+        <details open>
+          <summary>فاز ۳ — دسترسی چندسازمانی و پنل مدیریت</summary>
+          <ol start="8">
+            <li><a href="multi-tenant-access.html" aria-current="page">عضویت چندسازمانی و کنترل دسترسی به داده در میکروسرویس</a></li>
+            <li><a href="manage-roles-and-groups.html">مدیریت نقش و گروه: محدودیت واگذاری و منشأ مجوزها</a></li>
+            <li><a href="access-revocation-and-audit.html">لغو عضویت در مهلت تعیین‌شده، کش و ممیزی</a></li>
+          </ol>
+        </details>
+        <details>
+          <summary>فاز ۴ — یک مسیر <bdi lang="en">API</bdi> مرچنت</summary>
+          <ol start="11">
+            <li><a href="merchant-api-keys.html">مدیریت کلید مرچنت در <bdi lang="en">Gateway</bdi>: جداسازی داده، تعویض و لغو</a></li>
+            <li><a href="integration-tests.html">تست پذیرش نسخهٔ اول: سیاست نشست، جداسازی داده و مهلت لغو</a></li>
+          </ol>
+        </details>
+        <details>
+          <summary>بعد از نسخهٔ اول — پنل دوم و آماده‌سازی برای <bdi lang="en">Production</bdi></summary>
+          <ol start="13">
+            <li><a href="connect-panels-and-api.html">افزودن پنل دوم و بررسی <bdi lang="en">SSO</bdi> با سیاست نشست سازمانی</a></li>
+            <li><a href="account-session-lifecycle.html">چرخه عمر حساب و نشست</a></li>
+            <li><a href="client-credentials.html"><bdi lang="en">OAuth Client Credentials</bdi> و انتقال هویت بین سرویس‌ها</a></li>
+            <li><a href="production-token-lifecycle.html">چرخه عمر توکن و نشست در <bdi lang="en">Production</bdi></a></li>
+            <li><a href="deployment-and-keys.html">استقرار، کلیدها و مقیاس‌پذیری</a></li>
+            <li><a href="final-project.html">پروژه نهایی و تصمیم‌های معماری</a></li>
+          </ol>
+        </details>
+      </nav>
+    </aside>
+
+    <main class="identity-chapter" id="chapter" tabindex="-1">
+      <p>ساخت سامانه هویت مرکزی با <bdi lang="en">OpenIddict</bdi> و <bdi lang="en">ASP.NET Core Identity</bdi></p>
+      <h1>۸. عضویت چندسازمانی و کنترل دسترسی به داده در میکروسرویس</h1>
+      <nav class="identity-pagination" aria-label="جابه‌جایی بین فصل‌ها">
+        <a class="button-link" rel="prev" href="step-up-and-sign-out.html">فصل قبلی: سیاست نشست و <bdi lang="en">Step-up</bdi>: جلوگیری از ورود به پنل با نشست <bdi lang="en">SMS-only</bdi></a>
+        <a class="button-link" rel="next" href="manage-roles-and-groups.html">فصل بعدی: مدیریت نقش و گروه: محدودیت واگذاری و منشأ مجوزها</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

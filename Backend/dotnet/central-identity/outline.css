@@ -1,0 +1,111 @@
+.identity-shell {
+  display: grid;
+  grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1rem, 3vw, 2rem);
+  width: min(78rem, calc(100% - 2rem));
+  margin: 2rem auto;
+}
+
+.identity-sidebar,
+.identity-chapter {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: clamp(1rem, 2.5vw, 2rem);
+}
+
+.identity-sidebar details + details {
+  border-block-start: 1px solid var(--line);
+}
+
+.identity-sidebar summary,
+.identity-menu {
+  cursor: pointer;
+  padding: .55rem .35rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.identity-sidebar summary small {
+  display: block;
+  color: var(--muted);
+}
+
+.identity-sidebar ol {
+  padding-inline-start: 1.65rem;
+  margin-block: .25rem .75rem;
+}
+
+.identity-sidebar li a {
+  display: block;
+  padding: .3rem .45rem;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.identity-sidebar a[aria-current="page"] {
+  background: var(--surface-soft);
+  color: var(--brand-strong);
+  font-weight: 700;
+}
+
+.identity-menu {
+  display: none;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  color: var(--ink);
+  text-align: start;
+}
+
+.identity-chapter {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.identity-chapter > p {
+  color: var(--muted);
+  margin-block-start: 0;
+}
+
+.identity-chapter h1 {
+  font-size: clamp(1.4rem, 3vw, 2.25rem);
+}
+
+.identity-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  justify-content: space-between;
+  border-block-start: 1px solid var(--line);
+  margin-block-start: 2rem;
+  padding-block-start: 1rem;
+}
+
+.identity-pagination .button-link {
+  text-align: start;
+  max-width: 100%;
+}
+
+.identity-pagination button:disabled {
+  cursor: default;
+  background: var(--surface-soft);
+  color: var(--muted);
+}
+
+@media (max-width: 48rem) {
+  .identity-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .identity-menu:not([hidden]) {
+    display: block;
+  }
+
+  .identity-menu:not([hidden])[aria-expanded="false"] + .identity-outline {
+    display: none;
+  }
+}
