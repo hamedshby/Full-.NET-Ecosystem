@@ -73,6 +73,185 @@
     <main class="identity-chapter" id="chapter" tabindex="-1">
       <p>ساخت سامانه هویت مرکزی با <bdi lang="en">OpenIddict</bdi> و <bdi lang="en">ASP.NET Core Identity</bdi></p>
       <h1>۵. پنل سازمانی: نام کاربری و رمز + <bdi lang="en">OTP</bdi> پیامکی</h1>
+
+      <section aria-labelledby="lesson">
+        <h2 id="lesson">رمز درست، ورود هنوز کامل نشده</h2>
+        <p>در فصل ۴ پنل با رمز وارد می‌شد. اینجا ورود پنل را به دو مرحله تبدیل می‌کنیم. پس از بررسی رمز، مرورگر فقط شناسهٔ یک تلاش کوتاه‌عمر را می‌گیرد. نشست Identity بعد از مصرف کد ساخته می‌شود. صندوق محلی تمرین جای ارسال واقعی پیامک را می‌گیرد و با دادهٔ آزمایشی کار می‌کند.</p>
+        <h3>۱. وضعیت موقت ورود را اضافه کن</h3>
+        <p>فایل <code dir="ltr">IdentityHost/LabOtp.cs</code> را بساز. یک حساب در هر مسیر هم‌زمان فقط یک تلاش قابل مصرف دارد. هر کد سه دقیقه، حداکثر پنج تلاش و یک فاصلهٔ ارسال مجدد ۳۰ ثانیه‌ای دارد. قفل، مصرف هم‌زمان یک کد را در همین نمونهٔ تک‌فرایندی هماهنگ می‌کند.</p>
+        <pre dir="ltr" class="identity-code"><code>using System.Security.Cryptography;
+
+public sealed class LabOtp
+{
+    private readonly object gate = new();
+    private readonly Dictionary&lt;Guid, Attempt&gt; attempts = new();
+    public static string Inbox =&gt; Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CentralIdentityLab", "Sms");
+
+    public Guid? Start(string userId, string mode, string returnUrl, string? verifiedNumber = null)
+    {
+        lock (gate)
+        {
+            var now = DateTimeOffset.UtcNow;
+            foreach (var expiredId in attempts.Where(item =&gt; item.Value.Expires &lt;= now).Select(item =&gt; item.Key).ToArray())
+                Remove(expiredId);
+
+            var previous = attempts.Where(item =&gt; item.Value.UserId == userId &amp;&amp; item.Value.Mode == mode).ToArray();
+            if (previous.Any(item =&gt; item.Value.Issued.AddSeconds(30) &gt; now)) return null;
+            foreach (var item in previous) Remove(item.Key);
+
+            var id = Guid.NewGuid();
+            var code = RandomNumberGenerator.GetInt32(1_000_000).ToString("D6",
+                System.Globalization.CultureInfo.InvariantCulture);
+            Directory.CreateDirectory(Inbox);
+            File.WriteAllText(Path.Combine(Inbox, id.ToString("N") + ".txt"), code);
+            attempts[id] = new(userId, mode, returnUrl, code, now, now.AddMinutes(3), 5, verifiedNumber);
+            return id;
+        }
+    }
+
+    public Attempt? Consume(Guid id, string code)
+    {
+        lock (gate)
+        {
+            if (!attempts.TryGetValue(id, out var attempt)) return null;
+            if (attempt.Expires &lt;= DateTimeOffset.UtcNow) { Remove(id); return null; }
+            if (!string.Equals(attempt.Code, code, StringComparison.Ordinal))
+            {
+                if (attempt.Remaining == 1) Remove(id);
+                else attempts[id] = attempt with { Remaining = attempt.Remaining - 1 };
+                return null;
+            }
+            Remove(id);
+            return attempt;
+        }
+    }
+
+    private void Remove(Guid id)
+    {
+        attempts.Remove(id);
+        File.Delete(Path.Combine(Inbox, id.ToString("N") + ".txt"));
+    }
+
+    public sealed record Attempt(string UserId, string Mode, string ReturnUrl, string Code,
+        DateTimeOffset Issued, DateTimeOffset Expires, int Remaining, string? VerifiedNumber);
+}</code></pre>
+        <h3>۲. ورود Identity را به صفحهٔ دو مرحله‌ای وصل کن</h3>
+        <p>دو فایل زیر را در <code dir="ltr">IdentityHost/Pages</code> بساز. <code dir="ltr">ReturnUrl</code> باید مسیر محلی درخواست OIDC باشد. فرم‌ها از کنترل ضدجعل پیش‌فرض Razor Pages استفاده می‌کنند. پیش از تأیید کد، بررسی رمز با <code dir="ltr">CheckPasswordSignInAsync</code> انجام می‌شود.</p>
+        <pre dir="ltr" class="identity-code"><code>@page
+@model LabLoginModel
+&lt;h1&gt;ورود سرویس هویت&lt;/h1&gt;
+&lt;p role="status"&gt;@Model.Message&lt;/p&gt;
+@if (Model.AttemptId == Guid.Empty)
+{
+    &lt;form method="post" asp-page-handler="Start"&gt;
+        &lt;input type="hidden" asp-for="ReturnUrl" /&gt;
+        &lt;label asp-for="Login"&gt;نام کاربری یا ایمیل&lt;/label&gt;
+        &lt;input asp-for="Login" autocomplete="username" required /&gt;
+        &lt;label asp-for="Password"&gt;رمز عبور&lt;/label&gt;
+        &lt;input asp-for="Password" type="password" autocomplete="current-password" required /&gt;
+        &lt;button type="submit"&gt;ادامه&lt;/button&gt;
+    &lt;/form&gt;
+}
+else
+{
+    &lt;form method="post" asp-page-handler="Verify"&gt;
+        &lt;input type="hidden" asp-for="AttemptId" /&gt;
+        &lt;label asp-for="Code"&gt;کد پیامکی&lt;/label&gt;
+        &lt;input asp-for="Code" autocomplete="one-time-code" inputmode="numeric" required /&gt;
+        &lt;button type="submit"&gt;تأیید کد&lt;/button&gt;
+    &lt;/form&gt;
+}</code></pre>
+        <pre dir="ltr" class="identity-code"><code>using System.Security.Claims;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+
+public sealed class LabLoginModel(UserManager&lt;IdentityUser&gt; users,
+    SignInManager&lt;IdentityUser&gt; signIn, LabOtp otp) : PageModel
+{
+    [BindProperty(SupportsGet = true)] public string ReturnUrl { get; set; } = "";
+    [BindProperty] public string Login { get; set; } = "";
+    [BindProperty] public string Password { get; set; } = "";
+    [BindProperty] public Guid AttemptId { get; set; }
+    [BindProperty] public string Code { get; set; } = "";
+    public string Message { get; private set; } = "";
+
+    private bool HasAuthorizationReturn() =&gt;
+        Url.IsLocalUrl(ReturnUrl) &amp;&amp; ReturnUrl.StartsWith("/connect/authorize?", StringComparison.Ordinal);
+
+    public async Task&lt;IActionResult&gt; OnPostStartAsync()
+    {
+        if (!HasAuthorizationReturn()) return BadRequest();
+        var user = await users.FindByNameAsync(Login ?? "");
+        if (user is not null &amp;&amp;
+            (await signIn.CheckPasswordSignInAsync(user, Password ?? "", lockoutOnFailure: true)).Succeeded)
+        {
+            AttemptId = otp.Start(user.Id, "panel_mfa", ReturnUrl) ?? Guid.Empty;
+        }
+        SetBrowserAttempt();
+        return Page();
+    }
+
+    private const string AttemptCookie = "__Host-LabOtp";
+
+    private void SetBrowserAttempt()
+    {
+        if (AttemptId == Guid.Empty)
+        {
+            Message = "ورود ادامه پیدا نکرد. دوباره تلاش کن.";
+            return;
+        }
+        Response.Cookies.Append(AttemptCookie, AttemptId.ToString("N"), new CookieOptions
+        {
+            Path = "/", HttpOnly = true, Secure = true, SameSite = SameSiteMode.Lax,
+            MaxAge = TimeSpan.FromMinutes(3)
+        });
+    }
+
+    public async Task&lt;IActionResult&gt; OnPostVerifyAsync()
+    {
+        if (!Guid.TryParseExact(Request.Cookies[AttemptCookie], "N", out var browserAttempt) ||
+            browserAttempt != AttemptId) return BadRequest();
+        var attempt = otp.Consume(AttemptId, Code ?? "");
+        var user = attempt is null ? null : await users.FindByIdAsync(attempt.UserId);
+        if (attempt is null || user is null || !await signIn.CanSignInAsync(user) || await users.IsLockedOutAsync(user))
+        {
+            Message = "کد پذیرفته نشد.";
+            return Page();
+        }
+
+        Response.Cookies.Delete(AttemptCookie, new CookieOptions { Path = "/", Secure = true });
+        await signIn.SignInWithClaimsAsync(user, isPersistent: false, new Claim[]
+        {
+            new("lab_assurance", attempt.Mode),
+            new("lab_auth_time", DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(
+                System.Globalization.CultureInfo.InvariantCulture))
+        });
+        return LocalRedirect(attempt.ReturnUrl);
+    }
+}</code></pre>
+        <p>در <code dir="ltr">IdentityHost/Program.cs</code> قبل از <code dir="ltr">builder.Build()</code> ثبت سرویس‌ها را اضافه کن. در handler قبلی <code dir="ltr">/connect/authorize</code> شرط <code dir="ltr">if (user is null)</code> را با شرط زیر جایگزین کن و بدنهٔ Challenge را نگه دار. این کنترل اجازه نمی‌دهد کوکی حاصل از صفحهٔ ورود پایهٔ قالب به‌تنهایی کد پنل بگیرد.</p>
+        <pre dir="ltr" class="identity-code"><code>builder.Services.AddSingleton&lt;LabOtp&gt;();
+builder.Services.ConfigureApplicationCookie(options =&gt;
+{
+    options.LoginPath = "/LabLogin";
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.ExpireTimeSpan = TimeSpan.FromMinutes(10);
+    options.SlidingExpiration = false;
+});
+
+// Replacement condition inside /connect/authorize:
+if (user is null || !cookie.Principal!.HasClaim("lab_assurance", "panel_mfa"))</code></pre>
+        <h3>اجرا و آزمون</h3>
+        <pre dir="ltr" class="identity-code"><code>dotnet run --project IdentityHost --launch-profile https -- --urls https://localhost:7101
+# After submitting the test password, read the latest message in another PowerShell:
+$inbox = Join-Path $env:LOCALAPPDATA 'CentralIdentityLab/Sms'
+Get-ChildItem $inbox -Filter '*.txt' | Sort-Object LastWriteTime -Descending |
+    Select-Object -First 1 | Get-Content</code></pre>
+        <p>پنل و API فصل ۴ را هم روشن نگه دار. با حساب آزمایشی مریم وارد پنل شو. پس از رمز باید صفحهٔ کد را ببینی و فاکتور هنوز قابل مشاهده نباشد. یک کد اشتباه وارد کن و سپس کد درست را بزن. فقط کد درست باید پنل را باز کند. در یک تلاش تازه، بیش از سه دقیقه صبر کن و بررسی کن همان کد رد شود. فایل پیام پس از مصرف موفق حذف می‌شود. فایل مدل صفحه را با نام <code dir="ltr">LabLogin.cshtml.cs</code> و فایل فرم را با نام <code dir="ltr">LabLogin.cshtml</code> ذخیره کن. <a href="https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.identity.signinmanager-1.checkpasswordsigninasync">بررسی رمز با SignInManager</a> · <a href="https://pages.nist.gov/800-63-4/sp800-63b.html">راهنمای احراز هویت پیامکی</a></p>
+      </section>
+
       <nav class="identity-pagination" aria-label="جابه‌جایی بین فصل‌ها">
         <a class="button-link" rel="prev" href="openiddict-identity-host.html">فصل قبلی: ساخت سرور هویت با <bdi lang="en">OpenIddict</bdi> و اعتبارسنجی توکن در <bdi lang="en">API</bdi></a>
         <a class="button-link" rel="next" href="pwa-otp-bff.html">فصل بعدی: <bdi lang="en">PWA</bdi>: موبایل + <bdi lang="en">OTP</bdi> و معماری <bdi lang="en">BFF</bdi></a>

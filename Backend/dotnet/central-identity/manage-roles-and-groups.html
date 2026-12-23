@@ -73,6 +73,157 @@
     <main class="identity-chapter" id="chapter" tabindex="-1">
       <p>ساخت سامانه هویت مرکزی با <bdi lang="en">OpenIddict</bdi> و <bdi lang="en">ASP.NET Core Identity</bdi></p>
       <h1>۹. مدیریت نقش و گروه: محدودیت واگذاری و منشأ مجوزها</h1>
+
+      <section aria-labelledby="lesson">
+        <h2 id="lesson">حد اختیار مدیر را روی نقش و گروه اعمال کن</h2>
+        <p>مدیر سپهر حق واگذاری <code dir="ltr">invoice.read</code> را دارد. اگر او نقش خواندن را به گروه دیگری وصل کند، نتیجه در گزارش منشأ مشخص می‌شود. اگر بخواهد <code dir="ltr">invoice.approve</code> را از طریق تغییر همان نقش واگذار کند، تراکنش رد می‌شود. در نمونه، اختیار مدیر از حساب اولیهٔ تنظیم‌شده و فهرست صریح مجوزهای قابل‌واگذاری می‌آید.</p>
+        <h3>۱. ارتباط مدیریتی را به پنل محدود کن</h3>
+        <p>در IdentityHost یک حساب تأییدشده با ایمیل <code dir="ltr">admin@example.test</code> طبق روش فصل ۴ بساز. سپس دستور تنظیم حساب را اجرا کن و کد سمت سرویس را قبل از Run بگذار. در تعریف سرور به <code dir="ltr">RegisterScopes</code> مقدار <code dir="ltr">"org_admin"</code> و در ثبت کلاینت پنل به Permissions مقدار <code dir="ltr">Permissions.Prefixes.Scope + "org_admin"</code> اضافه کن. در BFF این scope را اضافه نکن. با این تغییر، صرف داشتن توکن ورود برای نوشتن مجوز کافی نیست.</p>
+        <pre dir="ltr" class="identity-code"><code>dotnet user-secrets set Lab:OrgAdmin admin@example.test --project IdentityHost</code></pre>
+        <p>در handler صدور کد سرویس هویت، شرط فعلی <code dir="ltr">SetResources</code> را با این قطعه جایگزین کن. توکن پنل با scope مدیریت برای هر دو مقصد مجاز صادر می‌شود. توکن PWA فقط برای سرویس فاکتور صادر می‌شود. در اعتبارسنجی محلی سرویس هویت، <code dir="ltr">options.AddAudiences(apiId, "identity-admin")</code> را تنظیم کن.</p>
+        <pre dir="ltr" class="identity-code"><code>var resources = new List&lt;string&gt;();
+if (request.HasScope(invoiceScope)) resources.Add(apiId);
+if (request.HasScope("org_admin")) resources.Add("identity-admin");
+principal.SetResources(resources);</code></pre>
+        <pre dir="ltr" class="identity-code"><code>var admin = app.MapGroup("/internal/org-admin/{org}")
+    .RequireAuthorization(new AuthorizeAttribute { AuthenticationSchemes = AccessLab.Scheme });
+
+admin.MapGet("/", async (string org, HttpContext http, UserManager&lt;IdentityUser&gt; users, AccessLab access) =&gt;
+{
+    if (!await IsOrgAdminAsync(org, http, users)) return Results.StatusCode(403);
+    return Results.Ok(access.Read(state =&gt; new
+    {
+        users = state.Organizations[org].Members.Select(item =&gt; new
+        {
+            id = item.Key, active = item.Value.Active, groups = item.Value.Groups,
+            readSources = state.Organizations[org].Sources(item.Key, "invoice.read")
+        }).ToArray(),
+        groups = state.Organizations[org].Groups, roles = state.Organizations[org].Roles
+    }));
+});
+
+admin.MapPost("/", async (string org, AccessChange change, HttpContext http,
+    UserManager&lt;IdentityUser&gt; users, AccessLab access) =&gt;
+{
+    if (!await IsOrgAdminAsync(org, http, users)) return Results.StatusCode(403);
+
+    if (change.Action == "add-member" &amp;&amp;
+        (string.IsNullOrWhiteSpace(change.Target) || await users.FindByIdAsync(change.Target) is null))
+        return Results.BadRequest("Unknown account.");
+
+    var approved = false;
+    access.Write(state =&gt;
+    {
+        var data = state.Organizations[org];
+        var readers = new HashSet&lt;string&gt;(StringComparer.Ordinal) { "invoice.read" };
+        if (!ApplyOrgChange(data, change, readers)) return;
+        state.Audit.Add(new(DateTimeOffset.UtcNow, http.User.FindFirst(Claims.Subject)!.Value,
+            org, change.Action, change.Target));
+        approved = true;
+    });
+    return approved ? Results.NoContent() : Results.BadRequest("Change is outside the delegation rules or invalid.");
+});
+
+async Task&lt;bool&gt; IsOrgAdminAsync(string org, HttpContext http, UserManager&lt;IdentityUser&gt; users)
+{
+    var subject = http.User.FindFirst(Claims.Subject)?.Value;
+    var adminName = app.Configuration["Lab:OrgAdmin"];
+    return org == "sepehr" &amp;&amp; http.User.HasScope("org_admin") &amp;&amp; http.User.HasAudience("identity-admin") &amp;&amp; subject is not null &amp;&amp;
+        !string.IsNullOrEmpty(adminName) &amp;&amp; (await users.FindByNameAsync(adminName))?.Id == subject;
+}
+
+static bool ApplyOrgChange(OrgAccess data, AccessChange change, HashSet&lt;string&gt; allowed)
+{
+    if (string.IsNullOrWhiteSpace(change.Target) || change.Target.Length &gt; 100) return false;
+
+    switch (change.Action)
+    {
+        case "add-member":
+            return data.Members.TryAdd(change.Target, new Member(true, []));
+        case "set-role":
+            var newPermissions = (change.Values ?? []).ToHashSet(StringComparer.Ordinal);
+            if (!newPermissions.IsSubsetOf(allowed) ||
+                (data.Roles.TryGetValue(change.Target, out var previous) &amp;&amp; !previous.IsSubsetOf(allowed)))
+                return false;
+            data.Roles[change.Target] = newPermissions;
+            return true;
+        case "set-group":
+            var roles = (change.Values ?? []).ToHashSet(StringComparer.Ordinal);
+            var affected = roles.Concat(data.Groups.GetValueOrDefault(change.Target) ?? new HashSet&lt;string&gt;());
+            if (affected.Any(role =&gt; !data.Roles.TryGetValue(role, out var rights) || !rights.IsSubsetOf(allowed)))
+                return false;
+            data.Groups[change.Target] = roles;
+            return true;
+        case "set-membership-groups":
+            if (!data.Members.TryGetValue(change.Target, out var member) || !member.Active) return false;
+            var groups = (change.Values ?? []).ToHashSet(StringComparer.Ordinal);
+            if (groups.Concat(member.Groups).Any(group =&gt;
+                    !data.Groups.TryGetValue(group, out var links) ||
+                    links.Any(role =&gt; !data.Roles.TryGetValue(role, out var rights) || !rights.IsSubsetOf(allowed))))
+                return false;
+            data.Members[change.Target] = member with { Groups = groups };
+            return true;
+        default:
+            return false;
+    }
+}
+
+// Put this type after all top-level statements and functions:
+record AccessChange(string Action, string Target, string[]? Values);</code></pre>
+        <p>در این مدل کوچک، تغییر نقش یا گروهی که در اختیار مدیر نیست حتی برای جایگزین کردن آن رد می‌شود. این شرط محافظه‌کارانه جلوی واگذاری غیرمستقیم را می‌گیرد. گراف در همان تراکنش خوانده و تغییر می‌کند. رشتهٔ ورودی نام مجوز را ایجاد نمی‌کند و کاتالوگ توسعه‌دهنده در شرط واگذاری بررسی می‌شود.</p>
+        <h3>۲. فرم مدیریت را داخل پنل نمایش بده</h3>
+        <p>در تنظیمات OIDC پنل <code dir="ltr">options.Scope.Add("org_admin")</code> را اضافه کن. پیش از Build، HttpClient زیر را ثبت کن و مسیرهای فرم را قبل از Run قرار بده. نشست مدیر باید پس از اضافه شدن scope دوباره برقرار شود. فرم فقط داده را منتقل می‌کند و اختیار از سرویس هویت تعیین می‌شود.</p>
+        <pre dir="ltr" class="identity-code"><code>builder.Services.AddHttpClient("identity-admin", client =&gt;
+    client.BaseAddress = new Uri("https://localhost:7101/"));
+
+// Before RunAsync():
+app.MapGet("/admin", async (HttpContext http, IHttpClientFactory clients,
+    Microsoft.AspNetCore.Antiforgery.IAntiforgery xsrf) =&gt;
+{
+    http.Response.Headers.CacheControl = "no-store";
+    var token = await http.GetTokenAsync("access_token");
+    if (token is null) return Results.Challenge(authenticationSchemes: ["oidc"]);
+    using var request = new HttpRequestMessage(HttpMethod.Get, "internal/org-admin/sepehr/");
+    request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+    using var response = await clients.CreateClient("identity-admin").SendAsync(request, http.RequestAborted);
+    if (!response.IsSuccessStatusCode) return Results.StatusCode((int)response.StatusCode);
+
+    var model = System.Net.WebUtility.HtmlEncode(await response.Content.ReadAsStringAsync(http.RequestAborted));
+    var csrf = System.Net.WebUtility.HtmlEncode(xsrf.GetAndStoreTokens(http).RequestToken);
+    return Results.Content($"""
+        &lt;html lang="fa" dir="rtl"&gt;&lt;meta charset="utf-8"&gt;&lt;h1&gt;دسترسی سپهر&lt;/h1&gt;&lt;pre dir="ltr"&gt;{model}&lt;/pre&gt;
+        &lt;form method="post" action="/admin"&gt;
+        &lt;input type="hidden" name="__RequestVerificationToken" value="{csrf}"&gt;
+        &lt;label&gt;عملیات &lt;select name="action"&gt;&lt;option&gt;set-role&lt;/option&gt;&lt;option&gt;set-group&lt;/option&gt;
+        &lt;option&gt;set-membership-groups&lt;/option&gt;&lt;option&gt;add-member&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+        &lt;label&gt;هدف &lt;input name="target" required&gt;&lt;/label&gt;
+        &lt;label&gt;مقادیر با کاما &lt;input name="values"&gt;&lt;/label&gt;&lt;button&gt;ثبت تغییر&lt;/button&gt;&lt;/form&gt;&lt;/html&gt;
+        """, "text/html; charset=utf-8");
+}).RequireAuthorization();
+
+app.MapPost("/admin", async (HttpContext http, IHttpClientFactory clients,
+    Microsoft.AspNetCore.Antiforgery.IAntiforgery xsrf) =&gt;
+{
+    if (!await xsrf.IsRequestValidAsync(http)) return Results.BadRequest();
+    var token = await http.GetTokenAsync("access_token");
+    if (token is null) return Results.Challenge(authenticationSchemes: ["oidc"]);
+    var form = await http.Request.ReadFormAsync(http.RequestAborted);
+    using var request = new HttpRequestMessage(HttpMethod.Post, "internal/org-admin/sepehr/");
+    request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+    request.Content = JsonContent.Create(new
+    {
+        action = form["action"].ToString(), target = form["target"].ToString(),
+        values = form["values"].ToString().Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+    });
+    using var response = await clients.CreateClient("identity-admin").SendAsync(request, http.RequestAborted);
+    return response.IsSuccessStatusCode ? Results.Redirect("/admin") : Results.StatusCode((int)response.StatusCode);
+}).RequireAuthorization();</code></pre>
+        <h3>اجرا و آزمون</h3>
+        <pre dir="ltr" class="identity-code"><code>dotnet run --project OrganizationPanel --launch-profile https -- --urls https://localhost:7102
+# Restart IdentityHost. Open /admin as the seeded organization admin.</code></pre>
+        <p>در فرم ابتدا <code dir="ltr">set-role</code> را برای <code dir="ltr">viewer</code> با مقدار <code dir="ltr">invoice.read</code> ثبت کن. بعد <code dir="ltr">set-group</code> را برای <code dir="ltr">review</code> با مقدار <code dir="ltr">viewer</code> بزن. با شناسهٔ مریم که در خروجی مدیریت دیده می‌شود، گروه‌ها را به مقدار <code dir="ltr">finance,review</code> تغییر بده. حالا دو منشأ خواندن ظاهر می‌شوند. افزودن <code dir="ltr">invoice.approve</code> به هرکدام از نقش‌ها باید <code dir="ltr">400</code> بدهد و منشأ دسترسی تغییر نکند. صفحهٔ مدیریت با حساب عادی مریم باید <code dir="ltr">403</code> بدهد.</p>
+      </section>
+
       <nav class="identity-pagination" aria-label="جابه‌جایی بین فصل‌ها">
         <a class="button-link" rel="prev" href="multi-tenant-access.html">فصل قبلی: عضویت چندسازمانی و کنترل دسترسی به داده در میکروسرویس</a>
         <a class="button-link" rel="next" href="access-revocation-and-audit.html">فصل بعدی: لغو عضویت در مهلت تعیین‌شده، کش و ممیزی</a>

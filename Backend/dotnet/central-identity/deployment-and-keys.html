@@ -73,6 +73,81 @@
     <main class="identity-chapter" id="chapter" tabindex="-1">
       <p>ساخت سامانه هویت مرکزی با <bdi lang="en">OpenIddict</bdi> و <bdi lang="en">ASP.NET Core Identity</bdi></p>
       <h1>۱۷. استقرار، کلیدها و مقیاس‌پذیری</h1>
+
+      <section aria-labelledby="lesson">
+        <h2 id="lesson">نشست و کلید را از عمر یک فرایند جدا کن</h2>
+        <p>در فصل ۴، با توقف پنل حافظهٔ آن از دست می‌رفت و مریم دوباره وارد می‌شد. در این تمرین، نشست پنل در کش مشترک نگه داشته می‌شود و کلید محافظت از کوکی در پوشهٔ مشترک می‌ماند. این آزمایش دو مشکل استقرار را روشن می‌کند. بعد از آن، تعویض گواهی امضا و رمزنگاری سرویس هویت را جداگانه بررسی می‌کنیم.</p>
+        <h3>۱. نشست پنل را قابل‌انتقال کن</h3>
+        <pre dir="ltr" class="identity-code"><code>docker run --name identity-lab-redis -p 127.0.0.1:6379:6379 -d redis:7-alpine
+dotnet add OrganizationPanel package Microsoft.Extensions.Caching.StackExchangeRedis --version 10.0.15
+dotnet user-secrets set Lab:Redis localhost:6379 --project OrganizationPanel
+$ring = Join-Path $env:LOCALAPPDATA 'CentralIdentityLab/PanelKeyRing'
+New-Item -ItemType Directory -Force $ring | Out-Null
+dotnet user-secrets set Lab:PanelKeyRing $ring --project OrganizationPanel</code></pre>
+        <p>در <code dir="ltr">OrganizationPanel/Program.cs</code>، فضای نام‌های <code dir="ltr">Microsoft.AspNetCore.DataProtection</code> و <code dir="ltr">Microsoft.Extensions.Caching.Distributed</code> را اضافه کن. ثبت کش حافظه‌ای فصل ۴ و کلاس <code dir="ltr">PanelTicketStore</code> قبلی را جایگزین کن. ثبت <code dir="ltr">SessionStore</code> با همان نام باقی می‌ماند. باینری Ticket با Data Protection محافظت می‌شود.</p>
+        <pre dir="ltr" class="identity-code"><code>// Replace AddMemoryCache() before Build():
+var directory = builder.Configuration["Lab:PanelKeyRing"] ?? throw new InvalidOperationException("Missing key ring path.");
+builder.Services.AddDataProtection()
+    .SetApplicationName("central-identity-org-panel")
+    .PersistKeysToFileSystem(new DirectoryInfo(directory));
+builder.Services.AddStackExchangeRedisCache(options =&gt;
+{
+    options.Configuration = builder.Configuration["Lab:Redis"] ?? throw new InvalidOperationException("Missing Redis.");
+    options.InstanceName = "org-panel:";
+});
+
+// Replace PanelTicketStore at the end of Program.cs:
+sealed class PanelTicketStore(IDistributedCache cache, IDataProtectionProvider protection) : ITicketStore
+{
+    private readonly IDataProtector protector = protection.CreateProtector("OrgPanel.SessionTicket.v1");
+
+    public async Task&lt;string&gt; StoreAsync(AuthenticationTicket ticket)
+    {
+        var id = Guid.NewGuid().ToString("N");
+        await RenewAsync(id, ticket);
+        return id;
+    }
+
+    public Task RenewAsync(string key, AuthenticationTicket ticket) =&gt;
+        cache.SetAsync(key, protector.Protect(TicketSerializer.Default.Serialize(ticket)),
+            new DistributedCacheEntryOptions
+            {
+                AbsoluteExpiration = ticket.Properties.ExpiresUtc ?? DateTimeOffset.UtcNow.AddMinutes(10)
+            });
+
+    public async Task&lt;AuthenticationTicket?&gt; RetrieveAsync(string key)
+    {
+        var value = await cache.GetAsync(key);
+        if (value is null) return null;
+        try { return TicketSerializer.Default.Deserialize(protector.Unprotect(value)); }
+        catch (System.Security.Cryptography.CryptographicException) { return null; }
+    }
+
+    public Task RemoveAsync(string key) =&gt; cache.RemoveAsync(key);
+}</code></pre>
+        <p>این Redis روی loopback برای تمرین اجرا می‌شود. در استقرار، ارتباط Redis باید احراز‌شده و متناسب با محیط محافظت شود. پوشهٔ key ring را به همهٔ نمونه‌های همان پنل بده و با مجوز فایل و محافظت از کلید در حالت سکون محدودش کن. برنامه‌های مستقل باید نام و محدودهٔ محافظت مستقل داشته باشند. <a href="https://learn.microsoft.com/en-us/aspnet/core/security/data-protection/configuration/overview">تنظیم Data Protection</a></p>
+        <h3>۲. الگوی ثبت گواهی‌های استقرار سرویس هویت</h3>
+        <p>در یک محیط staging با پایگاه داده و نگهداری اسرار آماده، به‌جای گواهی‌های Development فصل ۴ از ثبت زیر استفاده کن. قالب اصلی فصل ۴ عمداً فقط در Development اجرا می‌شود. برای استقرار staging، قبل از برداشتن آن محدودیت، تنظیمات PKI، دیتابیس مشترک، سرویس ارسال پیامک و حذف صندوق پیام آزمایشگاه را انجام بده. دو گواهی امضا و رمزنگاری جدا هستند. تمام نمونه‌های سرویس هویت باید مجموعهٔ لازم برای اعتبارسنجی توکن‌های در گردش را داشته باشند.</p>
+        <pre dir="ltr" class="identity-code"><code>// Staging server options, with paths/passwords supplied by the deployment secret store:
+var signing = System.Security.Cryptography.X509Certificates.X509CertificateLoader.LoadPkcs12FromFile(
+    builder.Configuration["Keys:SigningFile"]!, builder.Configuration["Keys:SigningPassword"]);
+var encryption = System.Security.Cryptography.X509Certificates.X509CertificateLoader.LoadPkcs12FromFile(
+    builder.Configuration["Keys:EncryptionFile"]!, builder.Configuration["Keys:EncryptionPassword"]);
+options.AddSigningCertificate(signing);
+options.AddEncryptionCertificate(encryption);
+
+// Register previous certificates during rotation when present:
+// options.AddSigningCertificate(previousSigning);
+// options.AddEncryptionCertificate(previousEncryption);</code></pre>
+        <p>برای تغییر کلید، ابتدا مجموعهٔ مشترک گواهی‌ها را در staging روی همهٔ نمونه‌ها آماده کن. سپس صدور با کلید جدید و پذیرش نمونه‌ای از توکن قبلی را بررسی کن. گواهی قبلی را فقط بعد از پایان عمر توکن‌های وابسته و بازهٔ بازگشت کنار بگذار. در استقرار چندنمونه‌ای، صدور و مصرف OTP، شمارش تلاش و ذخیرهٔ دادهٔ دامنه هم به منبع مشترک و مصرف اتمی نیاز دارند. SQLite و صندوق محلی این دوره نمونهٔ تک‌میزبانی‌اند. <a href="https://documentation.openiddict.com/configuration/encryption-and-signing-credentials">گواهی‌های امضا و رمزنگاری OpenIddict</a></p>
+        <h3>اجرا و آزمون</h3>
+        <pre dir="ltr" class="identity-code"><code>dotnet run --project OrganizationPanel --launch-profile https -- --urls https://localhost:7102
+# Sign in and read a demo invoice. Stop this panel process with Ctrl+C.
+dotnet run --project OrganizationPanel --launch-profile https -- --urls https://localhost:7102
+docker exec identity-lab-redis redis-cli PING</code></pre>
+        <p>در همان مرورگر، قبل از پایان عمر نشست و توکن، صفحهٔ فاکتور را تازه کن. وقتی key ring و Redis ثابت‌اند، راه‌اندازی مجدد باید نشست را حفظ کند. در یک اجرای آزمایشی با پوشهٔ key ring تازه، همان کوکی قبلی نباید نشست ایجاد کند. این آزمون تداوم نشست بین فرایندها را می‌سنجد. آزمون چندنمونه‌ای را پشت یک نشانی عمومی ثابت با دو نمونهٔ پنل و همان Redis و key ring تکرار کن و بررسی کن جابه‌جایی بین نمونه‌ها نشست را قطع نکند.</p>
+      </section>
+
       <nav class="identity-pagination" aria-label="جابه‌جایی بین فصل‌ها">
         <a class="button-link" rel="prev" href="production-token-lifecycle.html">فصل قبلی: چرخه عمر توکن و نشست در <bdi lang="en">Production</bdi></a>
         <a class="button-link" rel="next" href="final-project.html">فصل بعدی: پروژه نهایی و تصمیم‌های معماری</a>

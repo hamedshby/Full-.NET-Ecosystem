@@ -73,6 +73,99 @@
     <main class="identity-chapter" id="chapter" tabindex="-1">
       <p>ساخت سامانه هویت مرکزی با <bdi lang="en">OpenIddict</bdi> و <bdi lang="en">ASP.NET Core Identity</bdi></p>
       <h1>۱۶. چرخه عمر توکن و نشست در <bdi lang="en">Production</bdi></h1>
+
+      <section aria-labelledby="lesson">
+        <h2 id="lesson">نشست محلی، Access Token و Refresh Token ساعت جدا دارند</h2>
+        <p>پنل ممکن است هنوز مریم را بشناسد، در حالی که Access Token قبلی منقضی شده است. برای دیدن این رفتار، عمر توکن دسترسی را در آزمایش کوتاه می‌کنیم و یک عمل صریح برای تمدید می‌سازیم. Refresh Token از مخزن نشست سمت سرور خوانده می‌شود و به مرورگر فرستاده نمی‌شود.</p>
+        <h3>۱. تمدید و ابطال را فقط برای پنل فعال کن</h3>
+        <p>در IdentityHost تنظیمات زیر را به ثبت سرور و کلاینت <code dir="ltr">org-panel</code> اضافه کن. در handler مبادلهٔ فصل ۱۵، همان شاخهٔ کد را برای <code dir="ltr">request.IsRefreshTokenGrantType()</code> هم اجرا کن تا قبل از صدور، غیرفعال‌بودن حساب بررسی شود. در AddValidation محلی فصل ۸ نیز <code dir="ltr">options.EnableTokenEntryValidation()</code> را اضافه کن. InvoiceApi همچنان introspection را اجرا می‌کند.</p>
+        <pre dir="ltr" class="identity-code"><code>// In the OpenIddict server options:
+options.AllowRefreshTokenFlow();
+options.SetRevocationEndpointUris("connect/revoke");
+options.SetAccessTokenLifetime(TimeSpan.FromMinutes(2));
+options.SetRefreshTokenLifetime(TimeSpan.FromMinutes(10));
+
+// Add to the org-panel descriptor's Permissions collection:
+// Permissions.GrantTypes.RefreshToken,
+// Permissions.Endpoints.Revocation,
+
+// Replace the opening condition in the chapter 15 token handler:
+if (request.IsAuthorizationCodeGrantType() || request.IsRefreshTokenGrantType())</code></pre>
+        <p>در تنظیم OIDC پنل، <code dir="ltr">options.Scope.Add("offline_access")</code> را اضافه کن. در فرم <code dir="ltr">GET /session</code> فصل ۷، کنار دکمهٔ خروج محلی، دو دکمهٔ زیر را بگذار. هر دو همان فیلد ضدجعل فرم را ارسال می‌کنند.</p>
+        <pre dir="ltr" class="identity-code"><code>&lt;button type="submit" formaction="/session/refresh"&gt;تمدید توکن نشست&lt;/button&gt;
+&lt;button type="submit" formaction="/session/revoke"&gt;ابطال توکن‌ها و خروج&lt;/button&gt;</code></pre>
+        <h3>۲. تمدید و ابطال از سمت سرور پنل</h3>
+        <p>مسیر زیر را در <code dir="ltr">OrganizationPanel/Program.cs</code> پیش از Run ثبت کن. پیش از جایگزین کردن اطلاعات نشست، موفقیت پاسخ و وجود توکن‌های لازم بررسی می‌شود. این تمرین تمدید دستی با یک درخواست در لحظه دارد. در تولید، تمدید هم‌زمان برای یک نشست باید هماهنگ شود.</p>
+        <pre dir="ltr" class="identity-code"><code>app.MapPost("/session/{operation}", async (string operation, HttpContext http, IHttpClientFactory clients,
+    Microsoft.AspNetCore.Antiforgery.IAntiforgery xsrf) =&gt;
+{
+    if (operation is not ("refresh" or "revoke")) return Results.NotFound();
+    if (!await xsrf.IsRequestValidAsync(http)) return Results.BadRequest();
+
+    var auth = await http.AuthenticateAsync(cookies);
+    if (!auth.Succeeded || auth.Properties is null || auth.Principal is null)
+        return Results.Challenge(authenticationSchemes: ["oidc"]);
+
+    var refresh = auth.Properties.GetTokenValue("refresh_token");
+    var access = auth.Properties.GetTokenValue("access_token");
+    if (string.IsNullOrEmpty(refresh)) return Results.BadRequest("Sign in again to obtain a refresh token.");
+
+    var client = clients.CreateClient("identity-admin");
+    if (operation == "revoke")
+    {
+        foreach (var token in new[] { refresh, access }.OfType&lt;string&gt;())
+        {
+            using var body = new FormUrlEncodedContent(new Dictionary&lt;string, string&gt;
+            {
+                ["client_id"] = "org-panel", ["client_secret"] = panelSecret, ["token"] = token
+            });
+            using var revoked = await client.PostAsync("connect/revoke", body, http.RequestAborted);
+            if (!revoked.IsSuccessStatusCode) return Results.StatusCode(502);
+        }
+        await http.SignOutAsync(cookies);
+        return Results.Redirect("/");
+    }
+
+    using var payload = new FormUrlEncodedContent(new Dictionary&lt;string, string&gt;
+    {
+        ["grant_type"] = "refresh_token", ["client_id"] = "org-panel",
+        ["client_secret"] = panelSecret, ["refresh_token"] = refresh
+    });
+    using var response = await client.PostAsync("connect/token", payload, http.RequestAborted);
+    if (!response.IsSuccessStatusCode)
+        return response.StatusCode == System.Net.HttpStatusCode.BadRequest
+            ? Results.BadRequest("Refresh rejected. Start a new sign-in.")
+            : Results.StatusCode(502);
+
+    var next = await response.Content.ReadFromJsonAsync&lt;System.Text.Json.JsonElement&gt;(http.RequestAborted);
+    if (!next.TryGetProperty("access_token", out var nextAccess) ||
+        nextAccess.GetString() is not { Length: &gt; 0 } updatedAccess)
+        return Results.StatusCode(502);
+
+    var tokens = auth.Properties.GetTokens().ToDictionary(token =&gt; token.Name, token =&gt; token.Value);
+    tokens["access_token"] = updatedAccess;
+    if (next.TryGetProperty("refresh_token", out var nextRefresh) &amp;&amp; nextRefresh.GetString() is { Length: &gt; 0 } updatedRefresh)
+        tokens["refresh_token"] = updatedRefresh;
+    if (next.TryGetProperty("expires_in", out var lifetime) &amp;&amp; lifetime.TryGetInt32(out var seconds))
+        tokens["expires_at"] = DateTimeOffset.UtcNow.AddSeconds(seconds).ToString("O");
+    auth.Properties.StoreTokens(tokens.Select(token =&gt; new AuthenticationToken
+    {
+        Name = token.Key, Value = token.Value
+    }));
+    await http.SignInAsync(cookies, auth.Principal, auth.Properties);
+    return Results.Redirect("/invoice/demo");
+}).RequireAuthorization();</code></pre>
+        <h3>اجرا و آزمون</h3>
+        <pre dir="ltr" class="identity-code"><code>dotnet run --project OrganizationPanel --launch-profile https -- --urls https://localhost:7102
+# Restart IdentityHost and InvoiceApi in separate terminals.</code></pre>
+        <ol>
+          <li>از مرورگر تازه با حساب فعال وارد پنل شو. قبل از دو دقیقه، فاکتور باید باز شود. پس از عبور از عمر توکن و تلورانس ساعت اعتبارسنجی تنظیم‌شده، درخواست با همان نشست باید رد شود.</li>
+          <li>در <code dir="ltr">/session</code> دکمهٔ تمدید را بزن. فاکتور باید دوباره باز شود. در مرحلهٔ بعد روی ابطال بزن و حذف کوکی پنل را بررسی کن. برای مقایسهٔ ابطال با خروج محلی، درخواست موفق ابطال سمت سرویس هویت و حذف نشست پنل را جدا در آزمایش ثبت کن.</li>
+          <li>با یک نشست تازه، لغو عضویت فصل ۱۰ را تکرار کن. داشتن Refresh Token یا گرفتن Access Token تازه، عضویت لغوشده را بازنمی‌گرداند.</li>
+        </ol>
+        <p>اعداد این فصل برای مشاهدهٔ سریع‌اند. در تولید، مدت‌ها، سیاست بازاستفادهٔ Refresh Token، هماهنگی تمدید و دامنهٔ خروج را با سیاست سازمان نهایی کن. <a href="https://documentation.openiddict.com/configuration/token-storage">ذخیره و ابطال توکن در OpenIddict</a> · <a href="https://www.rfc-editor.org/rfc/rfc9700.html#section-4.14">راهنمای امنیت Refresh Token</a></p>
+      </section>
+
       <nav class="identity-pagination" aria-label="جابه‌جایی بین فصل‌ها">
         <a class="button-link" rel="prev" href="client-credentials.html">فصل قبلی: <bdi lang="en">OAuth Client Credentials</bdi> و انتقال هویت بین سرویس‌ها</a>
         <a class="button-link" rel="next" href="deployment-and-keys.html">فصل بعدی: استقرار، کلیدها و مقیاس‌پذیری</a>

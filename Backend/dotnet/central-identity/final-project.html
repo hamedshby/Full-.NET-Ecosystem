@@ -73,6 +73,52 @@
     <main class="identity-chapter" id="chapter" tabindex="-1">
       <p>ساخت سامانه هویت مرکزی با <bdi lang="en">OpenIddict</bdi> و <bdi lang="en">ASP.NET Core Identity</bdi></p>
       <h1>۱۸. پروژه نهایی و تصمیم‌های معماری</h1>
+
+      <section aria-labelledby="lesson">
+        <h2 id="lesson">نسخهٔ اول را از روی شواهد تحویل بده</h2>
+        <p>در پایان باید بتوانی با مجموعه‌ای از داده‌های نمونه، ورود مریم در دو برنامه، دسترسی متفاوت او در سپهر و باران و درخواست کلید آبان را نمایش دهی. موفقیت پروژه وقتی قابل گزارش است که هر رفتار از مسیر واقعی برنامه مشاهده شده باشد.</p>
+        <h3>۱. محیط پذیرش را آماده کن</h3>
+        <p>در محیط تمرینی تازه، ابتدا سرویس هویت فصل ۴ را بالا بیاور و حساب‌های مریم و مدیر را ثبت و تأیید کن. بعد تغییرات فصل‌های ۵ تا ۱۱ را اعمال کن. مرحلهٔ آماده‌سازی فصل ۸ برای ایجاد عضویت اولیه به حساب از پیش موجود مریم نیاز دارد. شمارهٔ آزمایشی را طبق فصل ۶ و اختیار مدیر را طبق فصل ۹ تنظیم کن. برای اجرای بدون تغییر تست فصل ۱۲، شمارهٔ اولیهٔ <code dir="ltr">+15550100101</code> و حساب فعال مریم را نگه دار. کلیدهای آزمایشگاه را در شاخهٔ کد و متن گزارش قرار نده.</p>
+        <pre dir="ltr" class="identity-code"><code># Run from CentralIdentityLab. Open each command in its own PowerShell terminal.
+dotnet run --project IdentityHost --launch-profile https -- --urls https://localhost:7101
+dotnet run --project OrganizationPanel --launch-profile https -- --urls https://localhost:7102
+dotnet run --project InvoiceApi --launch-profile https -- --urls https://localhost:7103
+dotnet run --project MobileBff --launch-profile https -- --urls https://localhost:7104
+dotnet run --project MerchantGateway --launch-profile https -- --urls https://localhost:7105
+dotnet run --project FinancePanel --launch-profile https -- --urls https://localhost:7106</code></pre>
+        <h3>۲. گزارش آزمون نسخه را بساز</h3>
+        <p>پس از تنظیم سه متغیر فصل ۱۲، فایل زیر را در <code dir="ltr">acceptance/run-release.ps1</code> بگذار و با PowerShell 7 اجرا کن. گزارش JSON از نتیجهٔ واقعی آزمون ساخته می‌شود. خروجی شامل نتیجه و زمان اجراست و رازها یا توکن‌ها در گزارش درج نمی‌شوند.</p>
+        <pre dir="ltr" class="identity-code"><code>$ErrorActionPreference = 'Stop'
+Push-Location $PSScriptRoot
+try {
+    $started = [DateTimeOffset]::UtcNow
+    npx playwright test identity.spec.js --workers=1 --reporter=list
+    $testExit = $LASTEXITCODE
+    $report = [ordered]@{
+        startedUtc = $started.ToString('O')
+        finishedUtc = [DateTimeOffset]::UtcNow.ToString('O')
+        suite = 'version-one-acceptance'
+        status = if ($testExit -eq 0) { 'passed' } else { 'failed' }
+        ssoSecondPanel = 'manual-check-required'
+        keyRotation = 'manual-check-required'
+    }
+    $report | ConvertTo-Json | Set-Content -Encoding UTF8 acceptance-result.json
+    if ($testExit -ne 0) { exit $testExit }
+} finally {
+    Pop-Location
+}</code></pre>
+        <pre dir="ltr" class="identity-code"><code>pwsh -File acceptance/run-release.ps1
+Get-Content acceptance/acceptance-result.json</code></pre>
+        <h3>۳. تحویل را با این شواهد کامل کن</h3>
+        <ul>
+          <li><strong>نشست.</strong> آزمون خودکار نشان دهد PWA با SMS وارد می‌شود و همان مرورگر قبل از رمز و OTP کوکی پنل نمی‌گیرد. آزمون دستی فصل ۱۳ نشان دهد نشست قوی بین دو پنل قابل استفاده است.</li>
+          <li><strong>جداسازی.</strong> فاکتور سپهر برای مریم باز شود و فاکتور باران از دریافت تکی و فهرست حذف باشد. کلید آبان فقط پرداخت آبان را ببیند و کلید خام در درخواست سرویس پرداخت وجود نداشته باشد.</li>
+          <li><strong>لغو و ممیزی.</strong> زمان ثبت قطعی و زمان مشاهدهٔ رد درخواست را برای عضویت و کلید یادداشت کن. هر دو را با سقف ۶۰ ثانیه مقایسه کن و رویداد متناظر را در گزارش ممیزی پیدا کن.</li>
+          <li><strong>استقرار.</strong> در staging، تداوم نشست در دو فرایند و پذیرش توکن در گردش هنگام تغییر گواهی را ثبت کن. اگر این آزمون‌ها اجرا نشده‌اند، وضعیتشان را اجرا‌نشده ثبت کن.</li>
+        </ul>
+        <p>در تحویل معماری مشخص کن کدام تصمیم‌ها در نمونه ثابت‌اند و کدام‌ها پیش از تولید به توافق نیاز دارند. برای این مسیر، مهلت لغو، فرایند تأیید و بازیابی شماره، اختیار اولین مدیر، سیاست تمدید و زیرساخت مشترک از تصمیم‌های اصلی‌اند. گزارش فصل ۱۲ نقطهٔ شروع پذیرش نسخهٔ اول است و آزمایش‌های SSO و استقرار شواهد جداگانه دارند.</p>
+      </section>
+
       <nav class="identity-pagination" aria-label="جابه‌جایی بین فصل‌ها">
         <a class="button-link" rel="prev" href="deployment-and-keys.html">فصل قبلی: استقرار، کلیدها و مقیاس‌پذیری</a>
         <button class="button-link" type="button" disabled>فصل بعدی</button>

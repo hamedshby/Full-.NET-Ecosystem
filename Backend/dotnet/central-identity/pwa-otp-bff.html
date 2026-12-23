@@ -73,6 +73,101 @@
     <main class="identity-chapter" id="chapter" tabindex="-1">
       <p>ساخت سامانه هویت مرکزی با <bdi lang="en">OpenIddict</bdi> و <bdi lang="en">ASP.NET Core Identity</bdi></p>
       <h1>۶. <bdi lang="en">PWA</bdi>: موبایل + <bdi lang="en">OTP</bdi> و معماری <bdi lang="en">BFF</bdi></h1>
+
+      <section aria-labelledby="lesson">
+        <h2 id="lesson">مریم با موبایل وارد می‌شود و توکن در BFF می‌ماند</h2>
+        <p>BFF سروری است که درخواست مرورگر را می‌گیرد و با توکن خودش به API فاکتور می‌فرستد. با همان الگوی کوکی و مخزن نشست سمت سرورِ پنل، یک کلاینت مستقل می‌سازیم. برای جلوگیری از اتصال شمارهٔ دلخواه به حساب، تمرین فقط یک شماره و حساب از پیش تعیین‌شده دارد.</p>
+        <h3>۱. کلاینت وب را بساز و ثبت کن</h3>
+        <pre dir="ltr" class="identity-code"><code>dotnet new web -f net10.0 -o MobileBff
+dotnet add MobileBff package Microsoft.AspNetCore.Authentication.OpenIdConnect --version 10.0.15
+Copy-Item OrganizationPanel/Program.cs MobileBff/Program.cs
+dotnet user-secrets init --project MobileBff
+$pwaSecret = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+dotnet user-secrets set Lab:PwaSecret $pwaSecret --project IdentityHost
+dotnet user-secrets set Lab:PwaSecret $pwaSecret --project MobileBff
+dotnet user-secrets set Lab:MobileUser maryam@example.test --project IdentityHost
+dotnet user-secrets set Lab:VerifiedPhone '+15550100101' --project IdentityHost</code></pre>
+        <p>در فایل کپی‌شدهٔ <code dir="ltr">MobileBff/Program.cs</code>، مقدارهای <code dir="ltr">Lab:PanelSecret</code>، <code dir="ltr">org-panel</code> و <code dir="ltr">__Host-OrganizationPanel</code> را به‌ترتیب به <code dir="ltr">Lab:PwaSecret</code>، <code dir="ltr">mobile-pwa</code> و <code dir="ltr">__Host-MobilePwa</code> تغییر بده. <code dir="ltr">app.UseStaticFiles()</code> را قبل از Authentication بگذار و مسیر <code dir="ltr">/</code> قبلی را با مسیر زیر جایگزین کن. سه فایل استاتیک را در <code dir="ltr">MobileBff/wwwroot</code> قرار بده.</p>
+        <pre dir="ltr" class="identity-code"><code>app.MapGet("/", () =&gt; Results.Content(
+    """
+    &lt;!doctype html&gt;&lt;html lang="fa" dir="rtl"&gt;&lt;meta charset="utf-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+    &lt;link rel="manifest" href="/manifest.webmanifest"&gt;&lt;title&gt;وب‌اپ سپهر&lt;/title&gt;
+    &lt;a href="/invoice"&gt;مشاهدهٔ فاکتور نمونه&lt;/a&gt;&lt;script src="/register-sw.js"&gt;&lt;/script&gt;&lt;/html&gt;
+    """, "text/html; charset=utf-8"));</code></pre>
+        <pre dir="ltr" class="identity-code"><code>{
+  "name": "Sepehr Invoices",
+  "short_name": "Sepehr",
+  "id": "/",
+  "start_url": "/",
+  "display": "standalone"
+}</code></pre>
+        <pre dir="ltr" class="identity-code"><code>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+// Save the line above as register-sw.js.
+// Save the two lines below as sw.js.
+self.addEventListener('install', event =&gt; event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate', event =&gt; event.waitUntil(self.clients.claim()));</code></pre>
+        <p>نام فایل manifest را <code dir="ltr">manifest.webmanifest</code> بگذار. برای این تمرین خواندن فاکتور آنلاین است و Service Worker هیچ پاسخ احراز‌شده‌ای را کش نمی‌کند. شرایط نصب و آیکون‌ها را بعد از کارکرد ورود تکمیل کن.</p>
+        <p>در بلوک ثبت کلاینت‌ها در سرویس هویت، ثبت زیر را اضافه کن. سپس شرط سطح نشست در <code dir="ltr">/connect/authorize</code> را با بلوک دوم جایگزین کن. کلاینت پنل فقط سطح <code dir="ltr">panel_mfa</code> را می‌پذیرد و کلاینت وب می‌تواند از هر دو سطح استفاده کند.</p>
+        <pre dir="ltr" class="identity-code"><code>await SaveClientAsync(clients, new OpenIddictApplicationDescriptor
+{
+    ClientId = "mobile-pwa",
+    ClientSecret = app.Configuration["Lab:PwaSecret"] ?? throw new InvalidOperationException("Missing PWA secret."),
+    ClientType = ClientTypes.Confidential,
+    RedirectUris = { new Uri("https://localhost:7104/signin-oidc") },
+    Permissions =
+    {
+        Permissions.Endpoints.Authorization, Permissions.Endpoints.Token,
+        Permissions.GrantTypes.AuthorizationCode, Permissions.ResponseTypes.Code,
+        Permissions.Prefixes.Scope + invoiceScope
+    }
+});</code></pre>
+        <pre dir="ltr" class="identity-code"><code>var level = cookie.Principal?.FindFirst("lab_assurance")?.Value;
+var allowed = level == "panel_mfa" || (request.ClientId == "mobile-pwa" &amp;&amp; level == "sms_only");
+if (user is null || !allowed)
+{
+    return Results.Challenge(
+        new AuthenticationProperties { RedirectUri = http.Request.GetEncodedPathAndQuery() },
+        [IdentityConstants.ApplicationScheme]);
+}</code></pre>
+        <h3>۲. فرم شماره را در همان صفحه اضافه کن</h3>
+        <p>در <code dir="ltr">LabLogin.cshtml.cs</code> سازنده را با یک پارامتر <code dir="ltr">IConfiguration configuration</code> گسترش بده. دو عضو نمونهٔ زیر را اضافه و بدنهٔ <code dir="ltr">OnPostStartAsync</code> را جایگزین کن. در فرم، برچسب و فیلد رمز را فقط برای <code dir="ltr">!Model.IsMobile</code> نمایش بده. برای موبایل فیلد <code dir="ltr">Login</code> همان شماره است. سطحی که در کوکی ثبت می‌شود از تلاش ذخیره‌شده می‌آید.</p>
+        <pre dir="ltr" class="identity-code"><code>public bool IsMobile =&gt; HasAuthorizationReturn() &amp;&amp;
+    Microsoft.AspNetCore.WebUtilities.QueryHelpers
+        .ParseQuery(ReturnUrl[ReturnUrl.IndexOf('?')..])["client_id"].ToString() == "mobile-pwa";
+
+public async Task&lt;IActionResult&gt; OnPostStartAsync()
+{
+    if (!HasAuthorizationReturn()) return BadRequest();
+    if (IsMobile)
+    {
+        var linkedPhone = configuration["Lab:VerifiedPhone"];
+        var linkedUser = configuration["Lab:MobileUser"];
+        if (!string.IsNullOrEmpty(linkedUser) &amp;&amp; !string.IsNullOrEmpty(linkedPhone) &amp;&amp;
+            string.Equals(Login?.Trim(), linkedPhone, StringComparison.Ordinal))
+        {
+            var user = await users.FindByNameAsync(linkedUser);
+            if (user is not null &amp;&amp; await signIn.CanSignInAsync(user) &amp;&amp; !await users.IsLockedOutAsync(user))
+                AttemptId = otp.Start(user.Id, "sms_only", ReturnUrl, linkedPhone) ?? Guid.Empty;
+        }
+    }
+    else
+    {
+        var user = await users.FindByNameAsync(Login ?? "");
+        if (user is not null &amp;&amp;
+            (await signIn.CheckPasswordSignInAsync(user, Password ?? "", lockoutOnFailure: true)).Succeeded)
+            AttemptId = otp.Start(user.Id, "panel_mfa", ReturnUrl) ?? Guid.Empty;
+    }
+    SetBrowserAttempt();
+    return Page();
+}</code></pre>
+        <p>برای محیط واقعی، پاسخ درخواست شماره را یکسان کن تا ثبت بودن شماره آشکار نشود. ارسال را روی حساب و مبدأ محدود کن و اتصال شماره را با فرایند تأیید و بازیابی انجام بده. <a href="https://datatracker.ietf.org/doc/rfc10017/">الگوی BFF در راهنمای IETF</a></p>
+        <h3>اجرا و آزمون</h3>
+        <pre dir="ltr" class="identity-code"><code>dotnet run --project MobileBff --launch-profile https -- --urls https://localhost:7104
+# In separate terminals, keep IdentityHost on 7101 and InvoiceApi on 7103.</code></pre>
+        <p>در پنجرهٔ خصوصی، فاکتور PWA را باز کن و با شمارهٔ آزمایشی و کد صندوق فصل ۵ وارد شو. شمارهٔ دیگری نباید حساب مریم را وارد کند. در ابزار شبکهٔ مرورگر، کوکی نشست BFF را ببین و بررسی کن درخواست API فاکتور از سمت مرورگر با Bearer Token ارسال نشده باشد. سپس در همان پنجره، فاکتور پنل را باز کن. باید فرم رمز پنل را ببینی.</p>
+      </section>
+
       <nav class="identity-pagination" aria-label="جابه‌جایی بین فصل‌ها">
         <a class="button-link" rel="prev" href="organization-sms-otp.html">فصل قبلی: پنل سازمانی: نام کاربری و رمز + <bdi lang="en">OTP</bdi> پیامکی</a>
         <a class="button-link" rel="next" href="step-up-and-sign-out.html">فصل بعدی: سیاست نشست و <bdi lang="en">Step-up</bdi>: جلوگیری از ورود به پنل با نشست <bdi lang="en">SMS-only</bdi></a>

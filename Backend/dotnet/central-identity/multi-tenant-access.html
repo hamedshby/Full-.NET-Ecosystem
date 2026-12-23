@@ -73,6 +73,180 @@
     <main class="identity-chapter" id="chapter" tabindex="-1">
       <p>ساخت سامانه هویت مرکزی با <bdi lang="en">OpenIddict</bdi> و <bdi lang="en">ASP.NET Core Identity</bdi></p>
       <h1>۸. عضویت چندسازمانی و کنترل دسترسی به داده در میکروسرویس</h1>
+
+      <section aria-labelledby="lesson">
+        <h2 id="lesson">فاکتور، سازمان مالک خودش را مشخص می‌کند</h2>
+        <p>توکن مریم معتبر است، اما سرویس باید برای هر رکورد تصمیم بگیرد. دو فاکتور ساختگی داریم. مریم در سپهر و باران عضو است و تنها در سپهر یک مسیر از عضویت به مجوز خواندن دارد. در این مرحله، سرویس وضعیت مجوز را از منبع معتبر می‌خواند و برای همین دو رکورد کش نمی‌گذاریم.</p>
+        <h3>۱. مدل دسترسی را به سرویس هویت اضافه کن</h3>
+        <p>کد را در <code dir="ltr">IdentityHost/AccessLab.cs</code> بگذار. برای کوچک نگه‌داشتن مثال، وضعیت سازمان‌ها در یک سند SQLite ذخیره می‌شود. تراکنش نوشتن، خواندن وضعیت و ثبت نتیجه را سری می‌کند. ماژول دسترسی مالک این سند است و سرویس فاکتور فقط نتیجهٔ خواندن مجوز را از طریق API می‌گیرد.</p>
+        <pre dir="ltr" class="identity-code"><code>using Microsoft.Data.Sqlite;
+using System.Text.Json;
+
+public sealed record Member(bool Active, HashSet&lt;string&gt; Groups);
+public sealed record AccessEvent(DateTimeOffset At, string Actor, string Org, string Action, string Target);
+public sealed class OrgAccess
+{
+    public Dictionary&lt;string, Member&gt; Members { get; init; } = new();
+    public Dictionary&lt;string, HashSet&lt;string&gt;&gt; Groups { get; init; } = new();
+    public Dictionary&lt;string, HashSet&lt;string&gt;&gt; Roles { get; init; } = new();
+
+    public string[] Sources(string user, string permission)
+    {
+        if (!Members.TryGetValue(user, out var member) || !member.Active) return [];
+        return (from groupName in member.Groups
+                from role in Groups.GetValueOrDefault(groupName) ?? new HashSet&lt;string&gt;()
+                where Roles.TryGetValue(role, out var rights) &amp;&amp; rights.Contains(permission)
+                select $"{groupName} / {role}").Distinct().Order().ToArray();
+    }
+}
+public sealed class AccessState
+{
+    public Dictionary&lt;string, OrgAccess&gt; Organizations { get; init; } = new();
+    public List&lt;AccessEvent&gt; Audit { get; init; } = new();
+}
+public sealed class AccessLab
+{
+    public const string Scheme =
+        OpenIddict.Validation.AspNetCore.OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
+    private const string Connection = "Data Source=access-lab.db;Default Timeout=5";
+
+    public AccessLab()
+    {
+        using var db = new SqliteConnection(Connection);
+        db.Open();
+        using var command = db.CreateCommand();
+        command.CommandText = """
+            CREATE TABLE IF NOT EXISTS access_state (id INTEGER PRIMARY KEY, body TEXT NOT NULL);
+            INSERT OR IGNORE INTO access_state VALUES (1, '{}');
+            """;
+        command.ExecuteNonQuery();
+    }
+
+    public T Read&lt;T&gt;(Func&lt;AccessState, T&gt; read)
+    {
+        using var db = new SqliteConnection(Connection);
+        db.Open();
+        return read(Load(db, null));
+    }
+
+    public void Write(Action&lt;AccessState&gt; edit)
+    {
+        using var db = new SqliteConnection(Connection);
+        db.Open();
+        using var transaction = db.BeginTransaction(deferred: false);
+        var state = Load(db, transaction);
+        edit(state);
+        using var command = db.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = "UPDATE access_state SET body = $body WHERE id = 1";
+        command.Parameters.AddWithValue("$body", JsonSerializer.Serialize(state));
+        command.ExecuteNonQuery();
+        transaction.Commit();
+    }
+
+    private static AccessState Load(SqliteConnection db, SqliteTransaction? transaction)
+    {
+        using var command = db.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = "SELECT body FROM access_state WHERE id = 1";
+        return JsonSerializer.Deserialize&lt;AccessState&gt;((string)command.ExecuteScalar()!)!;
+    }
+}</code></pre>
+        <p>در <code dir="ltr">IdentityHost/Program.cs</code>، فضای نام <code dir="ltr">Microsoft.AspNetCore.Authorization</code> را اضافه کن. ثبت سرویس و handler را در محل‌های مشخص‌شده قرار بده. استفاده از <code dir="ltr">Claims.Subject</code> باعث می‌شود پرس‌وجو همیشه برای صاحب توکن باشد. اعتبارسنجی محلی OpenIddict با همان سرور و کلیدهای همین برنامه کار می‌کند.</p>
+        <pre dir="ltr" class="identity-code"><code>dotnet add IdentityHost package OpenIddict.Validation.ServerIntegration --version 7.10.1</code></pre>
+        <pre dir="ltr" class="identity-code"><code>// Before Build():
+builder.Services.AddSingleton&lt;AccessLab&gt;();
+builder.Services.AddOpenIddict().AddValidation(options =&gt;
+{
+    options.UseLocalServer();
+    options.AddAudiences(apiId);
+    options.UseAspNetCore();
+});
+
+// Before RunAsync():
+app.MapGet("/internal/access/{org}", (HttpContext http, string org, AccessLab access) =&gt;
+{
+    var sub = http.User.FindFirst(Claims.Subject)?.Value;
+    if (sub is null || !http.User.HasScope(invoiceScope)) return Results.Forbid(authenticationSchemes: [AccessLab.Scheme]);
+    var sources = access.Read(state =&gt; state.Organizations.GetValueOrDefault(org)?.Sources(sub, "invoice.read") ?? []);
+    return Results.Ok(new { allowed = sources.Length &gt; 0, sources });
+}).RequireAuthorization(new AuthorizeAttribute { AuthenticationSchemes = AccessLab.Scheme });
+
+// Inside the existing startup scope, after creation of the Identity database:
+var maryam = await scope.ServiceProvider.GetRequiredService&lt;UserManager&lt;IdentityUser&gt;&gt;()
+    .FindByNameAsync("maryam@example.test") ?? throw new InvalidOperationException("Register Maryam first in chapter 4.");
+app.Services.GetRequiredService&lt;AccessLab&gt;().Write(state =&gt;
+{
+    if (state.Organizations.Count != 0) return;
+    var sepehr = new OrgAccess();
+    sepehr.Roles["reader"] = ["invoice.read"];
+    sepehr.Groups["finance"] = ["reader"];
+    sepehr.Members[maryam.Id] = new(true, ["finance"]);
+    var baran = new OrgAccess();
+    baran.Members[maryam.Id] = new(true, []);
+    state.Organizations["sepehr"] = sepehr;
+    state.Organizations["baran"] = baran;
+});</code></pre>
+        <h3>۲. تصمیم دسترسی را در سرویس مالک فاکتور اعمال کن</h3>
+        <p>در <code dir="ltr">InvoiceApi/Program.cs</code> ثبت HttpClient را قبل از Build بگذار و مسیر فاکتور فصل ۴ را با این مسیرها جایگزین کن. تابع کمکی قبل از Run یا پس از آن و قبل از تعریف رکورد قرار می‌گیرد. رکورد را بعد از Run و سایر توابع قرار بده.</p>
+        <pre dir="ltr" class="identity-code"><code>builder.Services.AddHttpClient("access", client =&gt;
+{
+    client.BaseAddress = new Uri("https://localhost:7101/");
+    client.Timeout = TimeSpan.FromSeconds(3);
+});
+
+// Routes before RunAsync():
+var invoices = new[]
+{
+    new Invoice("demo", "sepehr", 120000),
+    new Invoice("baran-demo", "baran", 180000)
+};
+
+app.MapGet("/invoices/{id}", async (string id, HttpContext http, IHttpClientFactory clients) =&gt;
+{
+    var invoice = invoices.SingleOrDefault(item =&gt; item.Id == id);
+    if (invoice is null || !await CanReadAsync(invoice.Organization, http, clients))
+        return Results.NotFound();
+    return Results.Ok(invoice);
+}).RequireAuthorization();
+
+app.MapGet("/invoices", async (HttpContext http, IHttpClientFactory clients) =&gt;
+{
+    var visible = new List&lt;Invoice&gt;();
+    foreach (var invoice in invoices)
+        if (await CanReadAsync(invoice.Organization, http, clients)) visible.Add(invoice);
+    return Results.Ok(visible);
+}).RequireAuthorization();
+
+// Helpers at the end of Program.cs, after RunAsync():
+static async Task&lt;bool&gt; CanReadAsync(string org, HttpContext http, IHttpClientFactory clients)
+{
+    if (!System.Net.Http.Headers.AuthenticationHeaderValue.TryParse(
+        http.Request.Headers.Authorization.ToString(), out var bearer) ||
+        !bearer.Scheme.Equals("Bearer", StringComparison.OrdinalIgnoreCase)) return false;
+    using var request = new HttpRequestMessage(HttpMethod.Get, $"internal/access/{Uri.EscapeDataString(org)}");
+    request.Headers.Authorization = bearer;
+    try
+    {
+        using var response = await clients.CreateClient("access").SendAsync(request, http.RequestAborted);
+        return response.IsSuccessStatusCode &amp;&amp;
+            (await response.Content.ReadFromJsonAsync&lt;AccessAnswer&gt;(http.RequestAborted))?.Allowed == true;
+    }
+    catch (HttpRequestException) { return false; }
+    catch (OperationCanceledException) when (!http.RequestAborted.IsCancellationRequested) { return false; }
+}
+
+record Invoice(string Id, string Organization, int Total);
+record AccessAnswer(bool Allowed);</code></pre>
+        <p>برای دیدن رفتار، در هر دو برنامهٔ پنل و BFF مسیر <code dir="ltr">app.MapGet("/invoice", ...)</code> را به <code dir="ltr">app.MapGet("/invoice/{id?}", async (string? id, HttpContext http, IHttpClientFactory clients) =&gt;</code> تغییر بده. آدرس درخواست داخلی را در همان handler به عبارت زیر تغییر بده. پارامتر مسیر فقط شناسه یا حالت فهرست را انتخاب می‌کند و تصمیم دسترسی همچنان در API انجام می‌شود.</p>
+        <pre dir="ltr" class="identity-code"><code>using var request = new HttpRequestMessage(HttpMethod.Get,
+    id == "all" ? "invoices" : $"invoices/{Uri.EscapeDataString(id ?? "demo")}");</code></pre>
+        <h3>اجرا و آزمون</h3>
+        <pre dir="ltr" class="identity-code"><code>dotnet run --project InvoiceApi --launch-profile https -- --urls https://localhost:7103
+# Restart IdentityHost and OrganizationPanel in their own terminals.</code></pre>
+        <p>با مریم وارد پنل شو. <code dir="ltr">/invoice/demo</code> باید فاکتور سپهر را نشان دهد، <code dir="ltr">/invoice/baran-demo</code> باید <code dir="ltr">404</code> باشد و <code dir="ltr">/invoice/all</code> فقط یک فاکتور برگرداند. تست را با عضویت فعال باران انجام بده تا معلوم شود عضویت به‌تنهایی کافی نیست. <a href="https://learn.microsoft.com/en-us/aspnet/core/security/authorization/resource-based">Resource-based Authorization</a></p>
+      </section>
+
       <nav class="identity-pagination" aria-label="جابه‌جایی بین فصل‌ها">
         <a class="button-link" rel="prev" href="step-up-and-sign-out.html">فصل قبلی: سیاست نشست و <bdi lang="en">Step-up</bdi>: جلوگیری از ورود به پنل با نشست <bdi lang="en">SMS-only</bdi></a>
         <a class="button-link" rel="next" href="manage-roles-and-groups.html">فصل بعدی: مدیریت نقش و گروه: محدودیت واگذاری و منشأ مجوزها</a>

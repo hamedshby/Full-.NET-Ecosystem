@@ -73,6 +73,171 @@
     <main class="identity-chapter" id="chapter" tabindex="-1">
       <p>ساخت سامانه هویت مرکزی با <bdi lang="en">OpenIddict</bdi> و <bdi lang="en">ASP.NET Core Identity</bdi></p>
       <h1>۱۱. مدیریت کلید مرچنت در <bdi lang="en">Gateway</bdi>: جداسازی داده، تعویض و لغو</h1>
+
+      <section aria-labelledby="lesson">
+        <h2 id="lesson">کلید آبان فقط پرداخت آبان را می‌بیند</h2>
+        <p>کلید متعلق به نرم‌افزار مرچنت است. Gateway کلید را اعتبارسنجی می‌کند، دامنهٔ یکپارچه‌سازی را از رکورد کلید می‌گیرد و درخواست داخلی جداگانه‌ای به سرویس پرداخت می‌فرستد. برای تمرین، سرویس پرداخت یک مسیر در InvoiceApi است. کلید خام فقط هنگام صدور و در ورودی Gateway دیده می‌شود.</p>
+        <h3>۱. چرخهٔ کلید را در مدیریت مرکزی ثبت کن</h3>
+        <p>در <code dir="ltr">AccessState</code> خاصیت <code dir="ltr">public Dictionary&lt;string, MerchantKey&gt; MerchantKeys { get; init; } = new();</code> و در انتهای <code dir="ltr">AccessLab.cs</code> رکورد زیر را اضافه کن. کلید شامل یک شناسهٔ عمومی و یک راز تصادفی است. مخزن تنها مقدار لازم برای بررسی راز، محدوده و وضعیت کلید را نگه می‌دارد.</p>
+        <pre dir="ltr" class="identity-code"><code>public sealed record MerchantKey(string Id, string Merchant, string Integration, string Scope,
+    string Verifier, DateTimeOffset Expires, bool Revoked);</code></pre>
+        <p>در <code dir="ltr">IdentityHost/Program.cs</code> فضای نام <code dir="ltr">System.Security.Cryptography</code> را اضافه کن. مسیرهای زیر را پیش از Run اضافه و تابع کمکی را کنار سایر توابع قرار بده. برای نمونه همان مدیر آزمایشی اختیار مدیریت این دو مرچنت را دارد. صدور پس از ثبت ممیزی، کلید خام را یک‌بار برمی‌گرداند.</p>
+        <pre dir="ltr" class="identity-code"><code>app.MapPost("/internal/merchant-keys", async (HttpContext http, KeyChange change,
+    UserManager&lt;IdentityUser&gt; users, AccessLab access) =&gt;
+{
+    if (!await IsOrgAdminAsync("sepehr", http, users)) return Results.StatusCode(403);
+    http.Response.Headers.CacheControl = "no-store";
+    if (change.Merchant is not ("aban" or "navid")) return Results.BadRequest();
+
+    string? raw = null;
+    var accepted = false;
+    access.Write(state =&gt;
+    {
+        if (change.Action == "issue")
+        {
+            var id = Guid.NewGuid().ToString("N");
+            var secret = RandomNumberGenerator.GetBytes(32);
+            raw = id + "." + Convert.ToHexString(secret);
+            state.MerchantKeys.Add(id, new(id, change.Merchant, "orders-v1", "payment.status",
+                Convert.ToHexString(SHA256.HashData(secret)), DateTimeOffset.UtcNow.AddDays(7), false));
+            accepted = true;
+        }
+        else if (change.Action == "revoke" &amp;&amp; change.KeyId is not null &amp;&amp;
+            state.MerchantKeys.TryGetValue(change.KeyId, out var previous) &amp;&amp;
+            previous.Merchant == change.Merchant &amp;&amp; !previous.Revoked)
+        {
+            state.MerchantKeys[change.KeyId] = previous with { Revoked = true };
+            accepted = true;
+        }
+        if (accepted)
+            state.Audit.Add(new(DateTimeOffset.UtcNow, http.User.FindFirst(Claims.Subject)!.Value,
+                change.Merchant, "merchant-key-" + change.Action, raw?.Split('.')[0] ?? change.KeyId!));
+    });
+    return !accepted ? Results.BadRequest() : raw is null ? Results.NoContent() : Results.Ok(new { key = raw });
+}).RequireAuthorization(new AuthorizeAttribute { AuthenticationSchemes = AccessLab.Scheme });
+
+app.MapGet("/internal/merchant-key-verifiers/{id:guid}", (Guid id, HttpContext http, AccessLab access) =&gt;
+{
+    http.Response.Headers.CacheControl = "no-store";
+    if (!SecretMatches(http.Request.Headers["X-Gateway-Proof"], app.Configuration["Lab:GatewayRegistry"]))
+        return Results.Unauthorized();
+
+    var key = access.Read(state =&gt; state.MerchantKeys.GetValueOrDefault(id.ToString("N")));
+    return key is null || key.Revoked || key.Expires &lt;= DateTimeOffset.UtcNow
+        ? Results.NotFound() : Results.Ok(key);
+});
+
+// Local function before types:
+static bool SecretMatches(string? received, string? expected) =&gt;
+    !string.IsNullOrEmpty(expected) &amp;&amp; !string.IsNullOrEmpty(received) &amp;&amp;
+    CryptographicOperations.FixedTimeEquals(System.Text.Encoding.UTF8.GetBytes(received),
+        System.Text.Encoding.UTF8.GetBytes(expected));
+
+// With the other record definitions:
+record KeyChange(string Action, string Merchant, string? KeyId);</code></pre>
+        <p>در پنل، فرم کوچک زیر را به خروجی <code dir="ltr">GET /admin</code> بعد از فرم نقش اضافه کن. سپس handler جداگانهٔ POST را قبل از Run بگذار. صفحهٔ صدور را ذخیره نکن و مقدار کلید را در گزارش‌ها ثبت نکن.</p>
+        <pre dir="ltr" class="identity-code"><code>&lt;form method="post" action="/admin/merchant-keys"&gt;
+&lt;input type="hidden" name="__RequestVerificationToken" value="{csrf}"&gt;
+&lt;label&gt;مرچنت &lt;select name="merchant"&gt;&lt;option&gt;aban&lt;/option&gt;&lt;option&gt;navid&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;label&gt;عملیات &lt;select name="action"&gt;&lt;option&gt;issue&lt;/option&gt;&lt;option&gt;revoke&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;label&gt;شناسهٔ کلید قبلی &lt;input name="keyId"&gt;&lt;/label&gt;&lt;button&gt;اجرای عملیات کلید&lt;/button&gt;&lt;/form&gt;</code></pre>
+        <pre dir="ltr" class="identity-code"><code>app.MapPost("/admin/merchant-keys", async (HttpContext http, IHttpClientFactory clients,
+    Microsoft.AspNetCore.Antiforgery.IAntiforgery xsrf) =&gt;
+{
+    http.Response.Headers.CacheControl = "no-store";
+    if (!await xsrf.IsRequestValidAsync(http)) return Results.BadRequest();
+    var token = await http.GetTokenAsync("access_token");
+    if (token is null) return Results.Challenge(authenticationSchemes: ["oidc"]);
+    var form = await http.Request.ReadFormAsync(http.RequestAborted);
+    using var request = new HttpRequestMessage(HttpMethod.Post, "internal/merchant-keys");
+    request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+    request.Content = JsonContent.Create(new
+    {
+        merchant = form["merchant"].ToString(), action = form["action"].ToString(), keyId = form["keyId"].ToString()
+    });
+    using var response = await clients.CreateClient("identity-admin").SendAsync(request, http.RequestAborted);
+    if (response.StatusCode == System.Net.HttpStatusCode.NoContent) return Results.Redirect("/admin");
+    if (!response.IsSuccessStatusCode) return Results.StatusCode((int)response.StatusCode);
+    var key = (await response.Content.ReadFromJsonAsync&lt;Dictionary&lt;string, string&gt;&gt;(http.RequestAborted))!["key"];
+    return Results.Content($"&lt;html lang='fa'&gt;&lt;meta charset='utf-8'&gt;&lt;p&gt;کلید جدید&lt;/p&gt;&lt;code id='new-key'&gt;{System.Net.WebUtility.HtmlEncode(key)}&lt;/code&gt;&lt;/html&gt;",
+        "text/html; charset=utf-8");
+}).RequireAuthorization();</code></pre>
+        <h3>۲. Gateway را بساز و مسیر داخلی را محدود کن</h3>
+        <pre dir="ltr" class="identity-code"><code>dotnet new web -f net10.0 -o MerchantGateway
+dotnet user-secrets init --project MerchantGateway
+$registry = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+$payments = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+dotnet user-secrets set Lab:GatewayRegistry $registry --project MerchantGateway
+dotnet user-secrets set Lab:GatewayRegistry $registry --project IdentityHost
+dotnet user-secrets set Lab:GatewayPayments $payments --project MerchantGateway
+dotnet user-secrets set Lab:GatewayPayments $payments --project InvoiceApi</code></pre>
+        <p>کد کامل <code dir="ltr">MerchantGateway/Program.cs</code> را جایگزین کن. Gateway ابتدا رکورد معتبر را از مخزن می‌گیرد و سپس راز ارائه‌شده را همان‌جا می‌سنجد. فقط شناسهٔ مرچنت و یکپارچه‌سازی، همراه با اعتبارنامهٔ داخلی جداگانه به مقصد می‌روند.</p>
+        <pre dir="ltr" class="identity-code"><code>using System.Security.Cryptography;
+
+var builder = WebApplication.CreateBuilder(args);
+var registryProof = builder.Configuration["Lab:GatewayRegistry"] ?? throw new InvalidOperationException("Missing registry proof.");
+var paymentProof = builder.Configuration["Lab:GatewayPayments"] ?? throw new InvalidOperationException("Missing payment proof.");
+builder.Services.AddHttpClient("registry", client =&gt; client.BaseAddress = new Uri("https://localhost:7101/"));
+builder.Services.AddHttpClient("payments", client =&gt; client.BaseAddress = new Uri("https://localhost:7103/"));
+
+var app = builder.Build();
+app.MapGet("/merchant/payments/{id}", async (string id, HttpContext http, IHttpClientFactory clients) =&gt;
+{
+    http.Response.Headers.CacheControl = "no-store";
+    var raw = http.Request.Headers["X-Api-Key"].ToString();
+    if (raw.Length != 97 || raw[32] != '.' || !Guid.TryParseExact(raw[..32], "N", out var keyId))
+        return Results.Unauthorized();
+    byte[] provided;
+    try { provided = Convert.FromHexString(raw[33..]); }
+    catch (FormatException) { return Results.Unauthorized(); }
+
+    using var lookup = new HttpRequestMessage(HttpMethod.Get, $"internal/merchant-key-verifiers/{keyId:N}");
+    lookup.Headers.Add("X-Gateway-Proof", registryProof);
+    using var record = await clients.CreateClient("registry").SendAsync(lookup, http.RequestAborted);
+    if (record.StatusCode == System.Net.HttpStatusCode.NotFound) return Results.Unauthorized();
+    if (!record.IsSuccessStatusCode) return Results.StatusCode(503);
+
+    var key = await record.Content.ReadFromJsonAsync&lt;KeyRecord&gt;(http.RequestAborted);
+    if (key is null || key.Scope != "payment.status" || key.Revoked || key.Expires &lt;= DateTimeOffset.UtcNow ||
+        !CryptographicOperations.FixedTimeEquals(SHA256.HashData(provided), Convert.FromHexString(key.Verifier)))
+        return Results.Unauthorized();
+
+    using var payment = new HttpRequestMessage(HttpMethod.Get, $"internal/payments/{Uri.EscapeDataString(id)}");
+    payment.Headers.Add("X-Gateway-Proof", paymentProof);
+    payment.Headers.Add("X-Verified-Merchant", key.Merchant);
+    payment.Headers.Add("X-Verified-Integration", key.Integration);
+    using var result = await clients.CreateClient("payments").SendAsync(payment, http.RequestAborted);
+    return Results.Content(await result.Content.ReadAsStringAsync(http.RequestAborted),
+        "application/json", statusCode: (int)result.StatusCode);
+});
+await app.RunAsync();
+record KeyRecord(string Merchant, string Integration, string Scope, string Verifier, DateTimeOffset Expires, bool Revoked);</code></pre>
+        <p>پیش از Run در InvoiceApi مسیر زیر را اضافه کن. اعتماد به شناسهٔ مرچنت فقط پس از احراز درخواست داخلی اعمال می‌شود. رکورد مقصد همچنان مرجع مالکیت است.</p>
+        <pre dir="ltr" class="identity-code"><code>app.MapGet("/internal/payments/{id}", (string id, HttpContext http) =&gt;
+{
+    var expected = app.Configuration["Lab:GatewayPayments"];
+    var proof = http.Request.Headers["X-Gateway-Proof"].ToString();
+    if (string.IsNullOrEmpty(expected) || !System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
+            System.Text.Encoding.UTF8.GetBytes(expected), System.Text.Encoding.UTF8.GetBytes(proof)))
+        return Results.Unauthorized();
+
+    var owner = id switch { "pay-aban" =&gt; "aban", "pay-navid" =&gt; "navid", _ =&gt; null };
+    if (owner is null || http.Request.Headers["X-Verified-Merchant"].ToString() != owner ||
+        http.Request.Headers["X-Verified-Integration"].ToString() != "orders-v1") return Results.NotFound();
+
+    return Results.Ok(new { id, merchant = owner, status = "settled" });
+});</code></pre>
+        <h3>اجرا و آزمون</h3>
+        <pre dir="ltr" class="identity-code"><code>dotnet run --project MerchantGateway --launch-profile https -- --urls https://localhost:7105
+# Restart IdentityHost, OrganizationPanel and InvoiceApi.
+# Issue the first key for aban in /admin, then paste it into the test prompt.
+$key = Read-Host 'Paste the local test key'
+curl.exe -i -H "X-Api-Key: $key" https://localhost:7105/merchant/payments/pay-aban
+curl.exe -i -H "X-Api-Key: $key" https://localhost:7105/merchant/payments/pay-navid
+curl.exe -i https://localhost:7103/internal/payments/pay-aban</code></pre>
+        <p>به‌ترتیب انتظار <code dir="ltr">200</code>، <code dir="ltr">404</code> و <code dir="ltr">401</code> داریم. برای تعویض، کلید دوم را صادر کن و موفقیت هر دو را برای پرداخت آبان بررسی کن. سپس شناسهٔ قبل از نقطهٔ کلید اول را در فرم لغو بده. کلید اول بعد از ثبت لغو باید در مهلت فاز رد شود و کلید دوم همچنان <code dir="ltr">200</code> بگیرد.</p>
+      </section>
+
       <nav class="identity-pagination" aria-label="جابه‌جایی بین فصل‌ها">
         <a class="button-link" rel="prev" href="access-revocation-and-audit.html">فصل قبلی: لغو عضویت در مهلت تعیین‌شده، کش و ممیزی</a>
         <a class="button-link" rel="next" href="integration-tests.html">فصل بعدی: تست پذیرش نسخهٔ اول: سیاست نشست، جداسازی داده و مهلت لغو</a>

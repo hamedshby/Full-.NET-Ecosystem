@@ -106,6 +106,20 @@
         <p>وقتی مریم در فصل بعد پنل سازمانی را باز کند، پنل او را به سرویس هویت می‌فرستد. سرویس هویت نشست خودش را بررسی می‌کند و پس از احراز متناسب، <bdi lang="en">OpenIddict</bdi> نتیجه را از طریق <bdi lang="en">OpenID Connect</bdi> به پنل می‌رساند. پنل بر اساس آن پاسخ معتبر، نشست محلی خودش را ایجاد می‌کند. این مرز توضیح می‌دهد چرا یک کوکی برای صفحهٔ «حساب من» کافی است و ورود به پنل به جریان جداگانه نیاز دارد.</p>
       </section>
 
+      <section aria-labelledby="local-lab">
+        <h2 id="local-lab">تمرین عملی: ورود و خروج مریم</h2>
+        <p>با <bdi lang="en">.NET 10 SDK</bdi> این نمونه را در یک پوشهٔ تمرینی بساز. گزینهٔ <code dir="ltr">-au Individual</code> قالب <bdi lang="en">Razor Pages</bdi> را با <bdi lang="en">ASP.NET Core Identity</bdi> و <bdi lang="en">SQLite</bdi> ایجاد می‌کند.</p>
+        <pre dir="ltr"><code>dotnet new webapp -au Individual -o IdentityHostLab
+cd IdentityHostLab
+dotnet run --launch-profile https</code></pre>
+        <ol>
+          <li>نشانی <bdi lang="en">HTTPS</bdi> چاپ‌شده در ترمینال را باز کن. روی <bdi lang="en">Register</bdi> بزن و حساب آزمایشی مریم را با <code dir="ltr">maryam@example.test</code> و یک رمز تمرینی تازه بساز. این قالب، ایمیل را به‌عنوان نام کاربری به کار می‌برد. اگر صفحهٔ ثبت‌نام گزینهٔ <bdi lang="en">Apply Migrations</bdi> نشان داد، آن را برای آماده‌سازی پایگاه دادهٔ محلی اجرا کن و صفحه را دوباره بارگذاری کن.</li>
+          <li>پیوند تأیید حساب را در صفحهٔ تأیید ثبت‌نامِ نمونهٔ توسعه باز کن. سپس از <bdi lang="en">Login</bdi> وارد شو و از نام حساب در نوار بالا، صفحهٔ مدیریت حساب را باز کن. این صفحه در تمرین نقش «حساب من» را دارد.</li>
+          <li>صفحهٔ حساب را تازه‌سازی کن. باید همچنان وارد باشی. <bdi lang="en">Logout</bdi> را بزن و دوباره همان نشانی صفحهٔ حساب را باز کن. این بار باید فرم ورود نمایش داده شود. سپس یک‌بار رمز اشتباه بده و بررسی کن که صفحهٔ حساب باز نمی‌شود.</li>
+        </ol>
+        <p>در <code dir="ltr">Program.cs</code> بخش <code dir="ltr">AddDefaultIdentity</code> را پیدا کن. همان‌جاست که سرویس‌های حساب و ورود به برنامه اضافه می‌شوند. تمرین با قالب آماده، ثبت حساب، نشست و خروج را نشان می‌دهد. آزمون قفل موقت زمانی انجام می‌شود که شمارش خطا در مسیر ورود فعال باشد. <a href="https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity?view=aspnetcore-10.0">راهنمای قالب و ثبت حساب در Microsoft Learn</a></p>
+      </section>
+
       <section aria-labelledby="acceptance">
         <h2 id="acceptance">چطور نتیجهٔ این فصل را بررسی کنیم؟</h2>
         <ul>

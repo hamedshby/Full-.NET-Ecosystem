@@ -73,6 +73,64 @@
     <main class="identity-chapter" id="chapter" tabindex="-1">
       <p>ساخت سامانه هویت مرکزی با <bdi lang="en">OpenIddict</bdi> و <bdi lang="en">ASP.NET Core Identity</bdi></p>
       <h1>۷. سیاست نشست و <bdi lang="en">Step-up</bdi>: جلوگیری از ورود به پنل با نشست <bdi lang="en">SMS-only</bdi></h1>
+
+      <section aria-labelledby="lesson">
+        <h2 id="lesson">سطح نشست را هم سرور هویت می‌سنجد، هم پنل</h2>
+        <p>در فصل ۶ مریم با پیامک وارد PWA شد و پنل دوباره احراز خواست. <bdi lang="en">Step-up</bdi> یعنی انجام احراز قوی‌تر برای برنامه‌ای که سطح بالاتری می‌خواهد. حالا تازگی احراز را هم می‌سنجیم و نتیجه را در توکن هویت به پنل می‌رسانیم.</p>
+        <h3>۱. نتیجهٔ احراز را به توکن هویت محدود کن</h3>
+        <p>در handler سرویس هویت، عبارت <code dir="ltr">allowed</code> را با بررسی تازگی زیر جایگزین کن. در شاخهٔ رد نشست، پیش از Challenge، حالت <code dir="ltr">prompt=none</code> را کنترل کن. در این حالت کلاینت خواسته است رابط ورود نمایش داده نشود.</p>
+        <pre dir="ltr" class="identity-code"><code>var fresh = long.TryParse(cookie.Principal?.FindFirst("lab_auth_time")?.Value, out var seconds) &amp;&amp;
+    seconds &gt;= DateTimeOffset.UtcNow.AddMinutes(-10).ToUnixTimeSeconds() &amp;&amp;
+    seconds &lt;= DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+var allowed = fresh &amp;&amp; (level == "panel_mfa" ||
+    (request.ClientId == "mobile-pwa" &amp;&amp; level == "sms_only"));
+
+// Inside the existing branch for an insufficient session:
+if (request.HasPromptValue(PromptValues.None))
+{
+    return Results.Forbid(new AuthenticationProperties(new Dictionary&lt;string, string?&gt;
+    {
+        [OpenIddictServerAspNetCoreConstants.Properties.Error] = Errors.LoginRequired
+    }), [OpenIddictServerAspNetCoreDefaults.AuthenticationScheme]);
+}
+
+// After adding sub to identity, before building the principal:
+identity.AddClaim(new Claim("acr", level!).SetDestinations(Destinations.IdentityToken));</code></pre>
+        <p>در تنظیمات OIDC فایل <code dir="ltr">OrganizationPanel/Program.cs</code>، دو سطر زیر را اضافه کن. در PWA سیاست پذیرش خودش برقرار می‌ماند.</p>
+        <pre dir="ltr" class="identity-code"><code>options.MapInboundClaims = false;
+options.Events.OnTokenValidated = context =&gt;
+{
+    if (context.Principal?.HasClaim("acr", "panel_mfa") != true)
+        context.Fail("The organization panel requires panel_mfa.");
+    return Task.CompletedTask;
+};</code></pre>
+        <h3>۲. خروج محلی را قابل آزمایش کن</h3>
+        <p>در پنل و BFF قبل از <code dir="ltr">Build()</code>، <code dir="ltr">builder.Services.AddAntiforgery()</code> را اضافه کن. مسیرهای زیر را قبل از <code dir="ltr">RunAsync()</code> ثبت کن. خروج، نشست و توکن ذخیره‌شدهٔ همان برنامه را حذف می‌کند. نشست سرویس هویت ممکن است هنوز معتبر باشد و باز کردن دوبارهٔ پنل بتواند ورود یکپارچه را آغاز کند.</p>
+        <pre dir="ltr" class="identity-code"><code>app.MapGet("/session", (HttpContext http, Microsoft.AspNetCore.Antiforgery.IAntiforgery xsrf) =&gt;
+{
+    http.Response.Headers.CacheControl = "no-store";
+    var token = xsrf.GetAndStoreTokens(http);
+    var value = System.Net.WebUtility.HtmlEncode(token.RequestToken);
+    return Results.Content($"""
+        &lt;form method="post" action="/logout"&gt;
+        &lt;input type="hidden" name="__RequestVerificationToken" value="{value}"&gt;
+        &lt;button type="submit"&gt;خروج از این برنامه&lt;/button&gt;
+        &lt;/form&gt;
+        """, "text/html; charset=utf-8");
+}).RequireAuthorization();
+
+app.MapPost("/logout", async (HttpContext http, Microsoft.AspNetCore.Antiforgery.IAntiforgery xsrf) =&gt;
+{
+    if (!await xsrf.IsRequestValidAsync(http)) return Results.BadRequest();
+    await http.SignOutAsync(cookies);
+    return Results.Redirect("/");
+}).RequireAuthorization();</code></pre>
+        <h3>اجرا و آزمون</h3>
+        <pre dir="ltr" class="identity-code"><code>dotnet run --project OrganizationPanel --launch-profile https -- --urls https://localhost:7102
+# Restart IdentityHost (7101) and MobileBff (7104) using the earlier commands.</code></pre>
+        <p>پس از ورود پیامکی، در همان مرورگر پنل را باز کن. تا تکمیل رمز و OTP، پنل نباید کوکی خودش را صادر کند. بعد از موفقیت، در PWA نشانی <code dir="ltr">/session</code> را باز کن و خروج بزن. در ابزار مرورگر حذف کوکی PWA را بررسی کن و مطمئن شو کوکی پنل باقی مانده است. برای آزمون تازگی، زمان ۱۰ دقیقه را در محیط تمرین موقتاً به یک دقیقه کاهش بده و از پنجره‌ای که نشست محلی پنل ندارد ورود تازه را امتحان کن. <a href="https://openid.net/specs/openid-connect-core-1_0.html">سطح احراز و رفتار prompt در OpenID Connect</a></p>
+      </section>
+
       <nav class="identity-pagination" aria-label="جابه‌جایی بین فصل‌ها">
         <a class="button-link" rel="prev" href="pwa-otp-bff.html">فصل قبلی: <bdi lang="en">PWA</bdi>: موبایل + <bdi lang="en">OTP</bdi> و معماری <bdi lang="en">BFF</bdi></a>
         <a class="button-link" rel="next" href="multi-tenant-access.html">فصل بعدی: عضویت چندسازمانی و کنترل دسترسی به داده در میکروسرویس</a>

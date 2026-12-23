@@ -73,6 +73,121 @@
     <main class="identity-chapter" id="chapter" tabindex="-1">
       <p>ساخت سامانه هویت مرکزی با <bdi lang="en">OpenIddict</bdi> و <bdi lang="en">ASP.NET Core Identity</bdi></p>
       <h1>۱۲. تست پذیرش نسخهٔ اول: سیاست نشست، جداسازی داده و مهلت لغو</h1>
+
+      <section aria-labelledby="lesson">
+        <h2 id="lesson">سه شرط انتشار را با یک اجرای تکرارپذیر بسنج</h2>
+        <p>این تمرین از پیچاندن تست دور مسیر اصلی پرهیز می‌کند. Playwright از همان فرم‌هایی استفاده می‌کند که مریم و مدیر در مرورگر می‌بینند. درخواست پرداخت هم از Gateway واقعی آزمایشگاه می‌گذرد. آزمون را روی پایگاه دادهٔ تمرینی انجام بده، چون عضویت و کلید ایجاد و لغو می‌شوند.</p>
+        <p>برای تکرارپذیری، در شاخهٔ لغو فصل ۱۰ یک مسیر فعال‌سازی آزمایشی اضافه کن. آن را به همان مدیر سپهر محدود کن. در فرم مدیریت دو گزینهٔ فعال‌سازی و لغو را داشته باش. فعال‌سازی، گروه‌های قبلی را نگه می‌دارد و فقط وضعیت عضویت را تغییر می‌دهد.</p>
+        <pre dir="ltr" class="identity-code"><code>case "activate-membership":
+    if (!data.Members.TryGetValue(change.Target, out var suspended)) return false;
+    data.Members[change.Target] = suspended with { Active = true };
+    return true;</code></pre>
+        <p>در فرم مدیریت، گزینهٔ <code dir="ltr">activate-membership</code> را اضافه کن. فایل زیر را در <code dir="ltr">acceptance/identity.spec.js</code> بگذار. حساب‌های تأییدشدهٔ مریم و مدیر باید از قبل موجود باشند. تست‌ها رمزها را از متغیر محیطی و OTP آزمایشی را از همان صندوق فصل ۵ می‌گیرند.</p>
+        <pre dir="ltr" class="identity-code"><code>const { test, expect } = require('@playwright/test');
+const { readFile } = require('node:fs/promises');
+const path = require('node:path');
+
+const panel = 'https://localhost:7102';
+const mobile = 'https://localhost:7104';
+const gateway = 'https://localhost:7105/merchant/payments';
+const idp = 'https://localhost:7101';
+const inbox = path.join(process.env.LOCALAPPDATA, 'CentralIdentityLab', 'Sms');
+
+async function start(page, url, login, password) {
+  await page.goto(url);
+  await page.locator('#Login').fill(login);
+  if (password) await page.locator('#Password').fill(password);
+  await page.getByRole('button', { name: 'ادامه' }).click();
+  const id = await page.locator('#AttemptId').inputValue();
+  const code = await readFile(path.join(inbox, id.replaceAll('-', '') + '.txt'), 'utf8');
+  await page.locator('#Code').fill(code);
+  await page.getByRole('button', { name: 'تأیید کد' }).click();
+}
+
+async function adminChange(page, action, id) {
+  const form = page.locator('form[action="/admin"]');
+  await form.locator('[name=action]').selectOption(action);
+  await form.locator('[name=target]').fill(id);
+  await form.getByRole('button').click();
+  await expect(page.getByRole('heading', { name: 'دسترسی سپهر' })).toBeVisible();
+}
+
+async function merchantKey(page, action, keyId = '') {
+  await page.goto(panel + '/admin');
+  const form = page.locator('form[action="/admin/merchant-keys"]');
+  await form.locator('[name=merchant]').selectOption('aban');
+  await form.locator('[name=action]').selectOption(action);
+  await form.locator('[name=keyId]').fill(keyId);
+  await form.getByRole('button').click();
+  if (action === 'issue') return await page.locator('#new-key').textContent();
+  await expect(page.getByRole('heading', { name: 'دسترسی سپهر' })).toBeVisible();
+}
+
+test('version one acceptance', async ({ browser, request }) =&gt; {
+  test.setTimeout(180_000);
+  const memberId = process.env.LAB_MARYAM_ID;
+  const maryamPassword = process.env.LAB_MARYAM_PASSWORD;
+  const adminPassword = process.env.LAB_ADMIN_PASSWORD;
+  if (!memberId || !maryamPassword || !adminPassword) throw new Error('Set all three LAB variables.');
+
+  const maryam = await browser.newContext();
+  const manager = await browser.newContext();
+  const userPage = await maryam.newPage();
+  const adminPage = await manager.newPage();
+  await start(adminPage, panel + '/admin', 'admin@example.test', adminPassword);
+  await adminChange(adminPage, 'activate-membership', memberId);
+
+  await start(userPage, mobile + '/invoice/demo', '+15550100101');
+  await expect(userPage).toHaveURL(mobile + '/invoice/demo');
+  await userPage.goto(panel + '/invoice/demo');
+  await expect(userPage).toHaveURL(new RegExp('^' + idp.replaceAll('.', '\\.') + '/LabLogin'));
+  await expect(userPage.locator('#Password')).toBeVisible();
+  expect((await maryam.cookies()).some(c =&gt; c.name === '__Host-OrganizationPanel')).toBe(false);
+
+  await start(userPage, panel + '/invoice/demo', 'maryam@example.test', maryamPassword);
+  await expect(userPage).toHaveURL(panel + '/invoice/demo');
+  expect((await userPage.goto(panel + '/invoice/baran-demo')).status()).toBe(404);
+  const members = await userPage.goto(panel + '/invoice/all');
+  expect((await members.json()).map(item =&gt; item.organization)).toEqual(['sepehr']);
+
+  const oldKey = await merchantKey(adminPage, 'issue');
+  const newKey = await merchantKey(adminPage, 'issue');
+  const pay = (payment, key) =&gt; request.get(gateway + '/' + payment, { headers: { 'X-Api-Key': key } });
+  expect((await pay('pay-aban', oldKey)).status()).toBe(200);
+  expect((await pay('pay-aban', newKey)).status()).toBe(200);
+  expect((await pay('pay-navid', oldKey)).status()).toBe(404);
+
+  try {
+    await adminChange(adminPage, 'revoke-membership', memberId);
+    const revokedMembershipAt = Date.now();
+    await expect.poll(async () =&gt; (await userPage.goto(panel + '/invoice/demo')).status(),
+      { timeout: 60_000 }).toBe(404);
+    console.log('Membership rejection observed after ms:', Date.now() - revokedMembershipAt);
+
+    await merchantKey(adminPage, 'revoke', oldKey.split('.')[0]);
+    const revokedKeyAt = Date.now();
+    await expect.poll(async () =&gt; (await pay('pay-aban', oldKey)).status(), { timeout: 60_000 }).toBe(401);
+    expect((await pay('pay-aban', newKey)).status()).toBe(200);
+    console.log('API key rejection observed after ms:', Date.now() - revokedKeyAt);
+  } finally {
+    await adminChange(adminPage, 'activate-membership', memberId);
+    await merchantKey(adminPage, 'revoke', newKey.split('.')[0]);
+    await maryam.close();
+    await manager.close();
+  }
+});</code></pre>
+        <h3>اجرا و تفسیر نتیجه</h3>
+        <pre dir="ltr" class="identity-code"><code>cd acceptance
+npm init -y
+npm install --save-dev @playwright/test
+npx playwright install chromium
+$env:LAB_MARYAM_ID = Read-Host 'Maryam UserId from /admin'
+$env:LAB_MARYAM_PASSWORD = Read-Host 'Local Maryam password' -MaskInput
+$env:LAB_ADMIN_PASSWORD = Read-Host 'Local admin password' -MaskInput
+npx playwright test identity.spec.js --workers=1</code></pre>
+        <p>هر پنج برنامه را با پورت‌های فصل‌های قبل اجرا کن. اعتماد به گواهی محلی باید برقرار باشد. انتظار یک تست موفق و دو زمان ثبت‌شده برای مشاهدهٔ رد دسترسی است. زمان چاپ‌شده از مشاهدهٔ پاسخ موفق لغو در مرورگر محاسبه می‌شود. برای سنجش دقیق قرارداد، مهر زمانی رویداد ممیزی سرور را با زمان مشاهدهٔ آخرین رد در هر نمونه مقایسه کن. هنگام اجرای دوبارهٔ فوری، مهلت ارسال مجدد OTP را در نظر بگیر. این سناریو کش مثبت ندارد. اگر کش اضافه شد، دادهٔ گرم و تأخیر حذف کش را به ماتریس آزمون اضافه کن.</p>
+      </section>
+
       <nav class="identity-pagination" aria-label="جابه‌جایی بین فصل‌ها">
         <a class="button-link" rel="prev" href="merchant-api-keys.html">فصل قبلی: مدیریت کلید مرچنت در <bdi lang="en">Gateway</bdi>: جداسازی داده، تعویض و لغو</a>
         <a class="button-link" rel="next" href="connect-panels-and-api.html">فصل بعدی: افزودن پنل دوم و بررسی <bdi lang="en">SSO</bdi> با سیاست نشست سازمانی</a>

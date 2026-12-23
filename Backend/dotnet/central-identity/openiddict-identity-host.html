@@ -73,6 +73,349 @@
     <main class="identity-chapter" id="chapter" tabindex="-1">
       <p>ساخت سامانه هویت مرکزی با <bdi lang="en">OpenIddict</bdi> و <bdi lang="en">ASP.NET Core Identity</bdi></p>
       <h1>۴. ساخت سرور هویت با <bdi lang="en">OpenIddict</bdi> و اعتبارسنجی توکن در <bdi lang="en">API</bdi></h1>
+
+      <section aria-labelledby="lab-goal">
+        <h2 id="lab-goal">در پایان تمرین چه اتفاقی می‌افتد؟</h2>
+        <p>مریم در پنل روی «مشاهدهٔ فاکتور نمونه» می‌زند. مرورگر برای ورود به سرویس هویت می‌رود. وقتی مریم به پنل برمی‌گردد، سرور پنل با <bdi lang="en">Authorization Code + PKCE</bdi> توکن می‌گیرد و فاکتور آزمایشی سپهر را از <bdi lang="en">API</bdi> می‌خواند. درخواست مستقیم به همان <bdi lang="en">API</bdi> بدون توکن، پاسخ <code dir="ltr">401</code> می‌گیرد.</p>
+        <ul>
+          <li><strong>سرویس هویت، پورت ۷۱۰۱.</strong> فرم و حساب از <bdi lang="en">ASP.NET Core Identity</bdi> می‌آیند. <bdi lang="en">OpenIddict</bdi> ثبت کلاینت، کد ورود، مبادلهٔ کد و صدور توکن را انجام می‌دهد.</li>
+          <li><strong>پنل سازمانی، پورت ۷۱۰۲.</strong> پنل کلاینت <bdi lang="en">OpenID Connect</bdi> است و خودش درخواست خواندن فاکتور را می‌فرستد. مرورگر فقط کوکی نشست پنل را دارد و توکن‌ها در حافظهٔ سرور پنل می‌مانند.</li>
+          <li><strong>API فاکتور، پورت ۷۱۰۳.</strong> سرویس وضعیت و مخاطب توکن را از طریق <bdi lang="en">Token Introspection</bdi> بررسی می‌کند. در این روش، <bdi lang="en">API</bdi> خودش را نزد سرویس هویت احراز می‌کند و دربارهٔ اعتبار توکن از آن می‌پرسد.</li>
+        </ul>
+        <p>دامنهٔ تمرین یک حساب و یک فاکتور ساختگی است. نمونه فقط در محیط توسعه اجرا می‌شود و برای یادگیری مسیر پروتکل از ورود محلی فصل دوم استفاده می‌کند. شرط رمز و پیامک پنل در فصل بعد و بررسی مالکیت فاکتور و عضویت سازمانی در فاز دسترسی اضافه می‌شود.</p>
+      </section>
+
+      <section aria-labelledby="prepare">
+        <h2 id="prepare">۱. سه برنامه را بساز</h2>
+        <p>با <bdi lang="en">.NET 10 SDK</bdi> و <bdi lang="en">PowerShell</bdi>، دستورها را در یک پوشهٔ تمرینی اجرا کن. هر برنامه یک گواهی محلی مورد اعتماد برای <bdi lang="en">HTTPS</bdi> لازم دارد. دو اعتبارنامهٔ تصادفی جدا می‌سازیم و هرکدام را با <bdi lang="en">User Secrets</bdi> در دو طرف همان ارتباط نگه می‌داریم. این اعتبارنامه‌ها برای محیط توسعه‌اند. <a href="https://learn.microsoft.com/en-us/aspnet/core/security/app-secrets">مدیریت رازهای توسعه در ASP.NET Core</a></p>
+        <pre dir="ltr" class="identity-code"><code id="lab-setup">dotnet dev-certs https --trust
+mkdir CentralIdentityLab
+cd CentralIdentityLab
+
+dotnet new webapp -au Individual -f net10.0 -o IdentityHost
+dotnet new web -f net10.0 -o OrganizationPanel
+dotnet new web -f net10.0 -o InvoiceApi
+
+dotnet add IdentityHost package OpenIddict.AspNetCore --version 7.10.1
+dotnet add IdentityHost package OpenIddict.EntityFrameworkCore --version 7.10.1
+dotnet add OrganizationPanel package Microsoft.AspNetCore.Authentication.OpenIdConnect --version 10.0.15
+dotnet add InvoiceApi package OpenIddict.Validation.AspNetCore --version 7.10.1
+dotnet add InvoiceApi package OpenIddict.Validation.SystemNetHttp --version 7.10.1
+
+dotnet user-secrets init --project IdentityHost
+dotnet user-secrets init --project OrganizationPanel
+dotnet user-secrets init --project InvoiceApi
+
+$panelSecret = [Convert]::ToHexString([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+$apiSecret = [Convert]::ToHexString([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+
+dotnet user-secrets set "Lab:PanelSecret" $panelSecret --project IdentityHost
+dotnet user-secrets set "Lab:PanelSecret" $panelSecret --project OrganizationPanel
+dotnet user-secrets set "Lab:ApiSecret" $apiSecret --project IdentityHost
+dotnet user-secrets set "Lab:ApiSecret" $apiSecret --project InvoiceApi</code></pre>
+      </section>
+
+      <section aria-labelledby="identity-host">
+        <h2 id="identity-host">۲. سرویس هویت را برای صدور کد آماده کن</h2>
+        <p>محتوای <code dir="ltr">IdentityHost/Program.cs</code> را با این کد جایگزین کن. قالب، مدل <code dir="ltr">ApplicationDbContext</code> و صفحه‌های حساب را فراهم کرده است. کد، حساب‌ها و ثبت‌های OpenIddict را در یک فایل <bdi lang="en">SQLite</bdi> تازه ایجاد می‌کند. <code dir="ltr">EnsureCreatedAsync</code> فقط برای ساخت پایگاه دادهٔ همین تمرین است.</p>
+        <pre dir="ltr" class="identity-code"><code id="identity-host-program">using System.Security.Claims;
+using IdentityHost.Data;
+using Microsoft.AspNetCore;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Http.Extensions;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using OpenIddict.Abstractions;
+using OpenIddict.Server.AspNetCore;
+using static OpenIddict.Abstractions.OpenIddictConstants;
+
+const string issuer = "https://localhost:7101/";
+const string panelId = "org-panel";
+const string invoiceScope = "invoice_api";
+const string apiId = "invoice-api";
+
+var builder = WebApplication.CreateBuilder(args);
+if (!builder.Environment.IsDevelopment())
+{
+    throw new InvalidOperationException("Run this sample in Development.");
+}
+
+var panelSecret = builder.Configuration["Lab:PanelSecret"]
+    ?? throw new InvalidOperationException("Set Lab:PanelSecret with user-secrets.");
+var apiSecret = builder.Configuration["Lab:ApiSecret"]
+    ?? throw new InvalidOperationException("Set Lab:ApiSecret with user-secrets.");
+
+builder.Services.AddDbContext&lt;ApplicationDbContext&gt;(options =&gt;
+{
+    options.UseSqlite("Data Source=central-identity-lab.db");
+    options.UseOpenIddict();
+});
+builder.Services.AddDefaultIdentity&lt;IdentityUser&gt;(options =&gt;
+    options.SignIn.RequireConfirmedAccount = true)
+    .AddEntityFrameworkStores&lt;ApplicationDbContext&gt;();
+builder.Services.AddRazorPages();
+
+builder.Services.AddOpenIddict()
+    .AddCore(options =&gt;
+        options.UseEntityFrameworkCore().UseDbContext&lt;ApplicationDbContext&gt;())
+    .AddServer(options =&gt;
+    {
+        options.SetIssuer(new Uri(issuer))
+            .SetAuthorizationEndpointUris("connect/authorize")
+            .SetTokenEndpointUris("connect/token")
+            .SetIntrospectionEndpointUris("connect/introspect");
+        options.AllowAuthorizationCodeFlow().RequireProofKeyForCodeExchange();
+        options.RegisterScopes(invoiceScope);
+        options.AddDevelopmentEncryptionCertificate()
+            .AddDevelopmentSigningCertificate();
+        options.UseAspNetCore().EnableAuthorizationEndpointPassthrough();
+    });
+
+var app = builder.Build();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapStaticAssets();
+app.MapRazorPages().WithStaticAssets();
+
+app.MapGet("/connect/authorize", async (
+    HttpContext http, UserManager&lt;IdentityUser&gt; users) =&gt;
+{
+    var request = http.GetOpenIddictServerRequest()
+        ?? throw new InvalidOperationException("Missing OpenIddict request.");
+
+    var cookie = await http.AuthenticateAsync(IdentityConstants.ApplicationScheme);
+    var user = cookie.Succeeded ? await users.GetUserAsync(cookie.Principal!) : null;
+    if (user is null)
+    {
+        return Results.Challenge(
+            new AuthenticationProperties { RedirectUri = http.Request.GetEncodedPathAndQuery() },
+            [IdentityConstants.ApplicationScheme]);
+    }
+
+    var identity = new ClaimsIdentity("OpenIddict");
+    identity.AddClaim(new Claim(Claims.Subject, await users.GetUserIdAsync(user)));
+    var principal = new ClaimsPrincipal(identity);
+    principal.SetScopes(request.GetScopes());
+    if (request.HasScope(invoiceScope))
+    {
+        principal.SetResources(apiId);
+    }
+
+    return Results.SignIn(principal,
+        authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
+});
+
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService&lt;ApplicationDbContext&gt;();
+    await db.Database.EnsureCreatedAsync();
+    var clients = scope.ServiceProvider.GetRequiredService&lt;IOpenIddictApplicationManager&gt;();
+
+    await SaveClientAsync(clients, new OpenIddictApplicationDescriptor
+    {
+        ClientId = panelId,
+        ClientSecret = panelSecret,
+        ClientType = ClientTypes.Confidential,
+        RedirectUris = { new Uri("https://localhost:7102/signin-oidc") },
+        Permissions =
+        {
+            Permissions.Endpoints.Authorization,
+            Permissions.Endpoints.Token,
+            Permissions.GrantTypes.AuthorizationCode,
+            Permissions.ResponseTypes.Code,
+            Permissions.Prefixes.Scope + invoiceScope
+        }
+    });
+
+    await SaveClientAsync(clients, new OpenIddictApplicationDescriptor
+    {
+        ClientId = apiId,
+        ClientSecret = apiSecret,
+        ClientType = ClientTypes.Confidential,
+        Permissions = { Permissions.Endpoints.Introspection }
+    });
+}
+
+await app.RunAsync();
+
+static async Task SaveClientAsync(
+    IOpenIddictApplicationManager clients, OpenIddictApplicationDescriptor descriptor)
+{
+    var existing = await clients.FindByClientIdAsync(descriptor.ClientId!);
+    if (existing is null)
+    {
+        await clients.CreateAsync(descriptor);
+        return;
+    }
+
+    await clients.UpdateAsync(existing, descriptor);
+}</code></pre>
+        <p>در <code dir="ltr">/connect/authorize</code>، OpenIddict ابتدا درخواست پروتکل را اعتبارسنجی می‌کند. سپس کد ما کوکی سرویس هویت را می‌سنجد. اگر مریم هنوز وارد نشده باشد، Identity فرم ورود را باز می‌کند و بعد به همان درخواست برمی‌گردد. پس از ورود، شناسهٔ پایدار حساب به‌صورت <code dir="ltr">sub</code> به OpenIddict داده می‌شود و درخواست <code dir="ltr">invoice_api</code>، مقصد توکن را به <code dir="ltr">invoice-api</code> محدود می‌کند. OpenIddict خودش کد را با بررسی <bdi lang="en">PKCE</bdi> در <code dir="ltr">/connect/token</code> مبادله می‌کند. <a href="https://documentation.openiddict.com/guides/getting-started/creating-your-own-server-instance">ساخت سرور OpenIddict</a> · <a href="https://documentation.openiddict.com/configuration/proof-key-for-code-exchange">الزام PKCE</a></p>
+      </section>
+
+      <section aria-labelledby="panel">
+        <h2 id="panel">۳. پنل را به سرویس هویت وصل کن</h2>
+        <p>محتوای <code dir="ltr">OrganizationPanel/Program.cs</code> را جایگزین کن. وقتی کاربر بدون نشست به <code dir="ltr">/invoice</code> می‌رسد، <bdi lang="en">OIDC Handler</bdi> مرورگر را به سرویس هویت می‌فرستد. همان کتابخانه کد را در بازگشت با مقدار متناظر <bdi lang="en">PKCE</bdi> مبادله می‌کند و نتیجهٔ ورود را اعتبارسنجی می‌کند.</p>
+        <pre dir="ltr" class="identity-code"><code id="organization-panel-program">using System.Net.Http.Headers;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.Extensions.Caching.Memory;
+
+const string cookies = CookieAuthenticationDefaults.AuthenticationScheme;
+
+var builder = WebApplication.CreateBuilder(args);
+var panelSecret = builder.Configuration["Lab:PanelSecret"]
+    ?? throw new InvalidOperationException("Set Lab:PanelSecret with user-secrets.");
+
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton&lt;PanelTicketStore&gt;();
+builder.Services.AddHttpClient("invoice", client =&gt;
+    client.BaseAddress = new Uri("https://localhost:7103/"));
+
+builder.Services.AddAuthentication(options =&gt;
+{
+    options.DefaultScheme = cookies;
+    options.DefaultChallengeScheme = "oidc";
+})
+.AddCookie(cookies, options =&gt;
+{
+    options.Cookie.Name = "__Host-OrganizationPanel";
+    options.Cookie.Path = "/";
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.HttpOnly = true;
+    options.ExpireTimeSpan = TimeSpan.FromMinutes(10);
+    options.SlidingExpiration = false;
+})
+.AddOpenIdConnect("oidc", options =&gt;
+{
+    options.Authority = "https://localhost:7101/";
+    options.ClientId = "org-panel";
+    options.ClientSecret = panelSecret;
+    options.CallbackPath = "/signin-oidc";
+    options.ResponseType = "code";
+    options.ResponseMode = "query";
+    options.SignInScheme = cookies;
+    options.UsePkce = true;
+    options.SaveTokens = true;
+    options.Scope.Clear();
+    options.Scope.Add("openid");
+    options.Scope.Add("invoice_api");
+});
+
+builder.Services.AddOptions&lt;CookieAuthenticationOptions&gt;(cookies)
+    .Configure&lt;PanelTicketStore&gt;((options, store) =&gt; options.SessionStore = store);
+builder.Services.AddAuthorization();
+
+var app = builder.Build();
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapGet("/", () =&gt; Results.Content(
+    """&lt;html lang="fa" dir="rtl"&gt;&lt;meta charset="utf-8"&gt;&lt;title&gt;پنل نمونه&lt;/title&gt;&lt;a href="/invoice"&gt;مشاهدهٔ فاکتور نمونه&lt;/a&gt;&lt;/html&gt;""",
+    "text/html; charset=utf-8"));
+
+app.MapGet("/invoice", async (HttpContext http, IHttpClientFactory clients) =&gt;
+{
+    http.Response.Headers.CacheControl = "no-store";
+    var token = await http.GetTokenAsync("access_token");
+    if (string.IsNullOrEmpty(token))
+    {
+        return Results.Challenge(authenticationSchemes: ["oidc"]);
+    }
+
+    using var request = new HttpRequestMessage(HttpMethod.Get, "invoices/demo");
+    request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+    using var response = await clients.CreateClient("invoice")
+        .SendAsync(request, http.RequestAborted);
+
+    return Results.Content(await response.Content.ReadAsStringAsync(http.RequestAborted),
+        "application/json", statusCode: (int)response.StatusCode);
+}).RequireAuthorization();
+
+await app.RunAsync();
+
+sealed class PanelTicketStore(IMemoryCache cache) : ITicketStore
+{
+    public async Task&lt;string&gt; StoreAsync(AuthenticationTicket ticket)
+    {
+        var key = Guid.NewGuid().ToString("N");
+        await RenewAsync(key, ticket);
+        return key;
+    }
+
+    public Task RenewAsync(string key, AuthenticationTicket ticket)
+    {
+        cache.Set(key, ticket,
+            ticket.Properties.ExpiresUtc ?? DateTimeOffset.UtcNow.AddMinutes(10));
+        return Task.CompletedTask;
+    }
+
+    public Task&lt;AuthenticationTicket?&gt; RetrieveAsync(string key) =&gt;
+        Task.FromResult(cache.Get&lt;AuthenticationTicket&gt;(key));
+
+    public Task RemoveAsync(string key)
+    {
+        cache.Remove(key);
+        return Task.CompletedTask;
+    }
+}</code></pre>
+        <p><code dir="ltr">SaveTokens</code> توکن‌ها را به اطلاعات نشست اضافه می‌کند. در این پیکربندی، <code dir="ltr">SessionStore</code> اطلاعات نشست را در حافظهٔ سرور نگه می‌دارد و کوکی مرورگر ارجاع نشست را حمل می‌کند. بنابراین با راه‌اندازی دوبارهٔ پنل، نشست نمونه از بین می‌رود. درخواست فاکتور را سرور پنل با <code dir="ltr">Access Token</code> می‌فرستد. <a href="https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-oidc-web-authentication">پیکربندی OIDC در ASP.NET Core</a> · <a href="https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.authentication.cookies.cookieauthenticationoptions.sessionstore">مستندات SessionStore</a></p>
+      </section>
+
+      <section aria-labelledby="api">
+        <h2 id="api">۴. API را فقط با توکن معتبر در دسترس بگذار</h2>
+        <p>محتوای <code dir="ltr">InvoiceApi/Program.cs</code> را جایگزین کن. شناسهٔ <code dir="ltr">invoice-api</code> هم در ثبت سرویس و هم به‌عنوان مخاطب مورد انتظار آمده است. به این ترتیب، هر توکن فعال صرفاً وقتی قابل پذیرش است که برای این <bdi lang="en">API</bdi> صادر شده باشد.</p>
+        <pre dir="ltr" class="identity-code"><code id="invoice-api-program">using OpenIddict.Validation.AspNetCore;
+
+const string apiId = "invoice-api";
+
+var builder = WebApplication.CreateBuilder(args);
+var apiSecret = builder.Configuration["Lab:ApiSecret"]
+    ?? throw new InvalidOperationException("Set Lab:ApiSecret with user-secrets.");
+
+builder.Services.AddAuthentication(
+    OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme);
+builder.Services.AddAuthorization();
+builder.Services.AddOpenIddict().AddValidation(options =&gt;
+{
+    options.SetIssuer(new Uri("https://localhost:7101/"));
+    options.AddAudiences(apiId);
+    options.UseIntrospection().SetClientId(apiId).SetClientSecret(apiSecret);
+    options.UseSystemNetHttp();
+    options.UseAspNetCore();
+});
+
+var app = builder.Build();
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapGet("/invoices/demo", () =&gt; Results.Ok(new
+{
+    invoiceId = "INV-DEMO",
+    organization = "Sepehr",
+    total = 120000
+})).RequireAuthorization();
+
+await app.RunAsync();</code></pre>
+        <p>با <code dir="ltr">RequireAuthorization()</code>، درخواست بدون هویت معتبر پیش از رسیدن به فاکتور رد می‌شود. بررسی عضویت مریم در سپهر روی این دادهٔ نمونه هنوز انجام نمی‌شود. <a href="https://documentation.openiddict.com/guides/getting-started/implementing-token-validation-in-your-apis">اعتبارسنجی توکن در API</a> · <a href="https://documentation.openiddict.com/integrations/system-net-http">ارتباط HTTP در OpenIddict</a></p>
+      </section>
+
+      <section aria-labelledby="run">
+        <h2 id="run">۵. اجرا و آزمون</h2>
+        <p>از پوشهٔ <code dir="ltr">CentralIdentityLab</code>، هر خط را در یک ترمینال جدا اجرا کن و برای هر برنامه منتظر پیام <code dir="ltr">Now listening on</code> بمان.</p>
+        <pre dir="ltr" class="identity-code"><code id="lab-run">dotnet run --project IdentityHost --launch-profile https -- --urls https://localhost:7101
+dotnet run --project InvoiceApi --launch-profile https -- --urls https://localhost:7103
+dotnet run --project OrganizationPanel --launch-profile https -- --urls https://localhost:7102</code></pre>
+        <ol>
+          <li><strong>حساب آزمایشی بساز.</strong> در <a href="https://localhost:7101/Identity/Account/Register" dir="ltr">صفحهٔ ثبت‌نام سرویس هویت</a> حساب <code dir="ltr">maryam@example.test</code> را با یک رمز تمرینی ثبت کن و پیوند تأیید توسعه را بزن. این پیوند مربوط به حساب آزمایشی قالب توسعه است.</li>
+          <li><strong>مسیر کامل را ببین.</strong> در یک پنجرهٔ خصوصی، <a href="https://localhost:7102/" dir="ltr">پنل نمونه</a> را باز کن و روی فاکتور بزن. پس از ورود در سرویس هویت، باید به <code dir="ltr">https://localhost:7102/invoice</code> برگردی و پاسخ <code dir="ltr">{"invoiceId":"INV-DEMO","organization":"Sepehr","total":120000}</code> را ببینی. بارگذاری دوبارهٔ صفحه باید با همان نشست کار کند.</li>
+          <li><strong>رد درخواست نامعتبر را بررسی کن.</strong> دو دستور زیر را اجرا کن. هر دو باید <code dir="ltr">401 Unauthorized</code> برگردانند و اطلاعات فاکتور در پاسخ نیاید.</li>
+        </ol>
+        <pre dir="ltr" class="identity-code"><code id="lab-negative-tests">curl.exe -i https://localhost:7103/invoices/demo
+curl.exe -i -H "Authorization: Bearer invalid-demo-token" https://localhost:7103/invoices/demo</code></pre>
+        <p>برای مشاهدهٔ نقش <bdi lang="en">PKCE</bdi> در ابزار شبکهٔ مرورگر، ثبت درخواست‌ها هنگام جابه‌جایی صفحه را حفظ کن و پارامترهای <code dir="ltr">code_challenge</code> و <code dir="ltr">code_challenge_method=S256</code> را در درخواست <code dir="ltr">/connect/authorize</code> بررسی کن. مبادلهٔ کد و توکن از سمت سرور پنل است و درخواست <code dir="ltr">/connect/token</code> در شبکهٔ مرورگر دیده نمی‌شود.</p>
+      </section>
+
       <nav class="identity-pagination" aria-label="جابه‌جایی بین فصل‌ها">
         <a class="button-link" rel="prev" href="oauth-openid-connect.html">فصل قبلی: مسیر ورود مرکزی با <bdi lang="en">OAuth 2.0</bdi> و <bdi lang="en">OpenID Connect</bdi>: <bdi lang="en">Authorization Code + PKCE</bdi></a>
         <a class="button-link" rel="next" href="organization-sms-otp.html">فصل بعدی: پنل سازمانی: نام کاربری و رمز + <bdi lang="en">OTP</bdi> پیامکی</a>

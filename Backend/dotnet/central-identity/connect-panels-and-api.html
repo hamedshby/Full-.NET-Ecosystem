@@ -73,6 +73,50 @@
     <main class="identity-chapter" id="chapter" tabindex="-1">
       <p>ساخت سامانه هویت مرکزی با <bdi lang="en">OpenIddict</bdi> و <bdi lang="en">ASP.NET Core Identity</bdi></p>
       <h1>۱۳. افزودن پنل دوم و بررسی <bdi lang="en">SSO</bdi> با سیاست نشست سازمانی</h1>
+
+      <section aria-labelledby="lesson">
+        <h2 id="lesson">دو پنل، دو کوکی محلی و یک نشست مرکزی</h2>
+        <p>مریم با رمز و OTP وارد پنل اول شده است. وقتی پنل مالی دوم را باز می‌کند، پنل دوم همچنان جریان OIDC خودش را آغاز می‌کند. سرویس هویت می‌بیند نشست مرکزی به اندازهٔ کافی قوی و تازه است و همان نتیجه را برای کلاینت جدید صادر می‌کند. نشست و اعتبارنامهٔ هر پنل مستقل‌اند.</p>
+        <h3>۱. ثبت پنل دوم در سرویس هویت</h3>
+        <p>در همان بلوک ثبت کلاینت‌های <code dir="ltr">IdentityHost/Program.cs</code> این ثبت را اضافه کن. پنل دوم فقط scope فاکتور را می‌گیرد. شرط فصل ۷ چون فقط برای <code dir="ltr">mobile-pwa</code> سطح SMS-only را می‌پذیرد، پنل دوم را هم مشمول سیاست سازمانی می‌کند.</p>
+        <pre dir="ltr" class="identity-code"><code>await SaveClientAsync(clients, new OpenIddictApplicationDescriptor
+{
+    ClientId = "finance-panel",
+    ClientSecret = app.Configuration["Lab:FinancePanelSecret"] ??
+        throw new InvalidOperationException("Missing finance panel secret."),
+    ClientType = ClientTypes.Confidential,
+    RedirectUris = { new Uri("https://localhost:7106/signin-oidc") },
+    Permissions =
+    {
+        Permissions.Endpoints.Authorization, Permissions.Endpoints.Token,
+        Permissions.GrantTypes.AuthorizationCode, Permissions.ResponseTypes.Code,
+        Permissions.Prefixes.Scope + invoiceScope
+    }
+});</code></pre>
+        <h3>۲. پنل دوم را روی همان جریان بساز</h3>
+        <pre dir="ltr" class="identity-code"><code>dotnet new web -f net10.0 -o FinancePanel
+dotnet add FinancePanel package Microsoft.AspNetCore.Authentication.OpenIdConnect --version 10.0.15
+Copy-Item OrganizationPanel/Program.cs FinancePanel/Program.cs
+dotnet user-secrets init --project FinancePanel
+$financeSecret = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+dotnet user-secrets set Lab:FinancePanelSecret $financeSecret --project IdentityHost
+dotnet user-secrets set Lab:FinancePanelSecret $financeSecret --project FinancePanel</code></pre>
+        <p>در فایل کپی‌شده، تنظیمات زیر را جایگزین کن و درخواست scope <code dir="ltr">org_admin</code> را از پنل مالی بردار. مسیرهای <code dir="ltr">/admin</code> و <code dir="ltr">/admin/merchant-keys</code> را هم از پنل مالی حذف کن. کنترل <code dir="ltr">acr</code> و BFF سمت سرور از پنل اول باقی می‌مانند.</p>
+        <pre dir="ltr" class="identity-code"><code>var panelSecret = builder.Configuration["Lab:FinancePanelSecret"]
+    ?? throw new InvalidOperationException("Set Lab:FinancePanelSecret.");
+
+// Inside AddCookie:
+options.Cookie.Name = "__Host-FinancePanel";
+
+// Inside AddOpenIdConnect:
+options.ClientId = "finance-panel";
+options.ClientSecret = panelSecret;</code></pre>
+        <h3>اجرا و آزمون</h3>
+        <pre dir="ltr" class="identity-code"><code>dotnet run --project FinancePanel --launch-profile https -- --urls https://localhost:7106
+# Restart IdentityHost and keep OrganizationPanel, MobileBff and InvoiceApi running.</code></pre>
+        <p>در مرورگری تازه، فاکتور پنل اول را با رمز و OTP باز کن. در همان مرورگر <code dir="ltr">https://localhost:7106/invoice/demo</code> را باز کن. باید تغییر مسیر OIDC انجام شود، فاکتور نمایش داده شود و کوکی جداگانهٔ پنل مالی ایجاد شود. با یک مرورگر خصوصی دیگر، ابتدا فقط به PWA وارد شو و همین نشانی پنل مالی را باز کن. نتیجه باید فرم رمز باشد. برای آزمون تازگی، پس از پایان بازهٔ تعریف‌شده از پنل محلی خارج شو و دوباره ورود پنل را آغاز کن. <a href="https://openid.net/specs/openid-connect-core-1_0.html">OpenID Connect Core</a></p>
+      </section>
+
       <nav class="identity-pagination" aria-label="جابه‌جایی بین فصل‌ها">
         <a class="button-link" rel="prev" href="integration-tests.html">فصل قبلی: تست پذیرش نسخهٔ اول: سیاست نشست، جداسازی داده و مهلت لغو</a>
         <a class="button-link" rel="next" href="account-session-lifecycle.html">فصل بعدی: چرخه عمر حساب و نشست</a>

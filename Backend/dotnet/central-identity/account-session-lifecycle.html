@@ -73,6 +73,88 @@
     <main class="identity-chapter" id="chapter" tabindex="-1">
       <p>ساخت سامانه هویت مرکزی با <bdi lang="en">OpenIddict</bdi> و <bdi lang="en">ASP.NET Core Identity</bdi></p>
       <h1>۱۴. چرخه عمر حساب و نشست</h1>
+
+      <section aria-labelledby="lesson">
+        <h2 id="lesson">تغییر شماره هویت را عوض نمی‌کند، غیرفعال‌سازی دسترسی را قطع می‌کند</h2>
+        <p>مدیر پلتفرم شمارهٔ جدید مریم را پس از بررسی خارج از این آزمایش ثبت می‌کند. شمارۀ جدید به همان <code dir="ltr">UserId</code> می‌رسد و عضویت‌های سپهر و باران باقی می‌مانند. وقتی حساب غیرفعال می‌شود، وضعیت جدید باید جلوی نشست و درخواست جدید را بگیرد.</p>
+        <h3>۱. وضعیت حساب را ذخیره کن</h3>
+        <p>دو خاصیت زیر را در <code dir="ltr">AccessState</code> اضافه کن. در آزمایش تک‌میزبانی، مقدار قبلی <code dir="ltr">Lab:VerifiedPhone</code> را به‌عنوان پیش‌فرض ثبت اولیه می‌خوانیم. عملیات تغییر فقط برای مدیر پلتفرم آزمایشی فعال است.</p>
+        <pre dir="ltr" class="identity-code"><code>public HashSet&lt;string&gt; DisabledAccounts { get; init; } = new();
+public Dictionary&lt;string, string&gt; VerifiedPhones { get; init; } = new();</code></pre>
+        <p>در کد شاخهٔ موبایل فصل ۶، <code dir="ltr">AccessLab access</code> را به سازندهٔ Razor Page اضافه و ابتدای شاخه را با کد زیر جایگزین کن. در شرط کاربر، تطبیق وضعیت حساب را هم طبق نمونه چک کن. در تأیید OTP نیز شرط رد حساب غیرفعال را اضافه کن.</p>
+        <pre dir="ltr" class="identity-code"><code>var linkedUser = configuration["Lab:MobileUser"];
+var user = string.IsNullOrEmpty(linkedUser) ? null : await users.FindByNameAsync(linkedUser);
+if (user is not null)
+{
+    var identity = access.Read(state =&gt; new
+    {
+        Number = state.VerifiedPhones.GetValueOrDefault(user.Id) ?? configuration["Lab:VerifiedPhone"],
+        Disabled = state.DisabledAccounts.Contains(user.Id)
+    });
+    if (!identity.Disabled &amp;&amp; string.Equals(Login?.Trim(), identity.Number, StringComparison.Ordinal) &amp;&amp;
+        await signIn.CanSignInAsync(user) &amp;&amp; !await users.IsLockedOutAsync(user))
+        AttemptId = otp.Start(user.Id, "sms_only", ReturnUrl, identity.Number) ?? Guid.Empty;
+}</code></pre>
+        <p>در شاخهٔ رمز، قبل از <code dir="ltr">CheckPasswordSignInAsync</code>، شرط <code dir="ltr">!access.Read(state =&gt; state.DisabledAccounts.Contains(user.Id))</code> را به شرط پذیرش اضافه کن. در مرحلهٔ تأیید کد، بلوک زیر را پس از شرط بررسی حساب و قبل از ساخت کوکی قرار بده. برای SMS بررسی می‌کند که کد هنوز به شمارهٔ جاری حساب مربوط باشد.</p>
+        <pre dir="ltr" class="identity-code"><code>if (access.Read(state =&gt; state.DisabledAccounts.Contains(user.Id) ||
+    (attempt.Mode == "sms_only" &amp;&amp; !string.Equals(attempt.VerifiedNumber,
+        state.VerifiedPhones.GetValueOrDefault(user.Id) ?? configuration["Lab:VerifiedPhone"],
+        StringComparison.Ordinal))))
+{
+    Message = "ورود پذیرفته نشد. ورود را دوباره آغاز کن.";
+    return Page();
+}</code></pre>
+        <p>در <code dir="ltr">/connect/authorize</code> پس از خواندن User، کاربر غیرفعال را مانند کاربر فاقد نشست در نظر بگیر. در <code dir="ltr">/internal/access/{org}</code> برای حساب غیرفعال منشأ خالی برگردان. در <code dir="ltr">IsOrgAdminAsync</code> نیز پس از گرفتن شناسه، فعال بودن حساب را بررسی کن.</p>
+        <pre dir="ltr" class="identity-code"><code>// /connect/authorize, immediately after reading user:
+if (user is not null &amp;&amp; http.RequestServices.GetRequiredService&lt;AccessLab&gt;()
+    .Read(state =&gt; state.DisabledAccounts.Contains(user.Id)))
+    user = null;
+
+// In /internal/access/{org}, replace the sources expression:
+var sources = access.Read(state =&gt; state.DisabledAccounts.Contains(sub) ? [] :
+    state.Organizations.GetValueOrDefault(org)?.Sources(sub, "invoice.read") ?? []);
+
+// In IsOrgAdminAsync, after the subject is known:
+if (subject is null || app.Services.GetRequiredService&lt;AccessLab&gt;()
+    .Read(state =&gt; state.DisabledAccounts.Contains(subject))) return false;</code></pre>
+        <h3>۲. تغییر کنترل‌شده را ممیزی کن</h3>
+        <p>قبل از منطق تغییر گروه در handler <code dir="ltr">POST</code> مدیریت، شاخهٔ زیر را بگذار. در فرم پنل، گزینه‌های <code dir="ltr">set-verified-phone</code> و <code dir="ltr">disable-account</code> را اضافه کن. این نمونه مسیر بازیابی عمومی باز نمی‌کند. تنظیم مدیر پلتفرم و تخصیص شماره در محیط واقعی باید پشت فرایند بررسی هویت باشد.</p>
+        <pre dir="ltr" class="identity-code"><code>if (change.Action is "set-verified-phone" or "disable-account")
+{
+    var platform = app.Configuration["Lab:PlatformAdmin"];
+    var actor = http.User.FindFirst(Claims.Subject)!.Value;
+    var platformId = string.IsNullOrEmpty(platform) ? null : (await users.FindByNameAsync(platform))?.Id;
+    if (actor != platformId || change.Target == actor) return Results.StatusCode(403);
+    var target = await users.FindByIdAsync(change.Target);
+    if (target is null) return Results.NotFound();
+    var phone = change.Values?.Length == 1 ? change.Values[0] : null;
+    if (change.Action == "set-verified-phone" &amp;&amp;
+        (phone is null || !System.Text.RegularExpressions.Regex.IsMatch(phone, @"^[+][1-9][0-9]{7,14}$")))
+        return Results.BadRequest();
+
+    var updated = false;
+    access.Write(state =&gt;
+    {
+        if (!state.Organizations[org].Members.ContainsKey(target.Id)) return;
+        if (change.Action == "disable-account") state.DisabledAccounts.Add(target.Id);
+        else
+        {
+            if (state.VerifiedPhones.Any(item =&gt; item.Key != target.Id &amp;&amp; item.Value == phone)) return;
+            state.VerifiedPhones[target.Id] = phone!;
+        }
+        state.Audit.Add(new(DateTimeOffset.UtcNow, actor, org, change.Action, target.Id));
+        updated = true;
+    });
+    if (!updated) return Results.BadRequest();
+    return Results.NoContent();
+}</code></pre>
+        <h3>اجرا و آزمون</h3>
+        <pre dir="ltr" class="identity-code"><code>dotnet user-secrets set Lab:PlatformAdmin admin@example.test --project IdentityHost
+dotnet run --project IdentityHost --launch-profile https -- --urls https://localhost:7101
+# Restart the panel after adding the new form options.</code></pre>
+        <p>در فرم مدیر، <code dir="ltr">set-verified-phone</code> را با شناسهٔ مریم و شمارهٔ آزمایشی <code dir="ltr">+15550100102</code> بزن. در نشست تازهٔ PWA، شمارهٔ قبلی نباید ورود بدهد و شمارهٔ جدید باید به همان حساب با همان فاکتور سپهر برسد. بعد روی یک کپی آزمایشی داده، عملیات <code dir="ltr">disable-account</code> را اجرا کن. هم ورود تازه و هم درخواست فاکتور با نشست قبلی باید رد شوند. برای تمرین‌های بعد از حساب فعال یا کپی سالم داده استفاده کن. <a href="https://pages.nist.gov/800-63-4/sp800-63b.html">راهنمای چرخهٔ عمر احراز هویت</a></p>
+      </section>
+
       <nav class="identity-pagination" aria-label="جابه‌جایی بین فصل‌ها">
         <a class="button-link" rel="prev" href="connect-panels-and-api.html">فصل قبلی: افزودن پنل دوم و بررسی <bdi lang="en">SSO</bdi> با سیاست نشست سازمانی</a>
         <a class="button-link" rel="next" href="client-credentials.html">فصل بعدی: <bdi lang="en">OAuth Client Credentials</bdi> و انتقال هویت بین سرویس‌ها</a>

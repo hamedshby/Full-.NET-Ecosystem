@@ -73,6 +73,40 @@
     <main class="identity-chapter" id="chapter" tabindex="-1">
       <p>ساخت سامانه هویت مرکزی با <bdi lang="en">OpenIddict</bdi> و <bdi lang="en">ASP.NET Core Identity</bdi></p>
       <h1>۱۰. لغو عضویت در مهلت تعیین‌شده، کش و ممیزی</h1>
+
+      <section aria-labelledby="lesson">
+        <h2 id="lesson">همان توکن، دسترسی متفاوت بعد از لغو</h2>
+        <p>مریم یک بار فاکتور سپهر را باز می‌کند. مدیر عضویت او را لغو می‌کند و مریم دوباره با همان نشست درخواست می‌زند. سرویس وضعیت عضویت را از فصل ۸ برای هر درخواست می‌خواند. در این نمونه که کش مثبت ندارد، اولین درخواست پس از ثبت قطعی باید رد شود. ۶۰ ثانیه سقف پذیرش آزمایشی است.</p>
+        <h3>لغو عضویت را به تراکنش مدیریت اضافه کن</h3>
+        <p>در <code dir="ltr">ApplyOrgChange</code>، قبل از <code dir="ltr">default</code> شاخهٔ زیر را اضافه کن. در این پروژه، ادمین از پیش تعیین‌شده صراحتاً اختیار لغو عضویت سپهر را دارد. همان تراکنش فصل ۹ ممیزی را می‌نویسد. در فرم <code dir="ltr">/admin</code> هم گزینهٔ <code dir="ltr">&lt;option&gt;revoke-membership&lt;/option&gt;</code> را اضافه کن.</p>
+        <pre dir="ltr" class="identity-code"><code>case "revoke-membership":
+    if (!data.Members.TryGetValue(change.Target, out var current) || !current.Active)
+        return false;
+    data.Members[change.Target] = current with { Active = false };
+    return true;</code></pre>
+        <p>در گروه <code dir="ltr">admin</code> مسیر مشاهدهٔ ممیزی را ثبت کن. برای تمرین، صفحهٔ مرور مستقیم آن لازم نیست. درخواست مدیریتی پنل را برای نمایش گزارش با یک پارامتر انتخابی هدایت می‌کنیم.</p>
+        <pre dir="ltr" class="identity-code"><code>admin.MapGet("/audit", async (string org, HttpContext http, UserManager&lt;IdentityUser&gt; users, AccessLab access) =&gt;
+{
+    if (!await IsOrgAdminAsync(org, http, users)) return Results.StatusCode(403);
+    var events = access.Read(state =&gt; state.Audit.Where(item =&gt; item.Org == org)
+        .OrderByDescending(item =&gt; item.At).Take(30).ToArray());
+    return Results.Ok(events);
+});
+
+// In OrganizationPanel's GET /admin, use this request instead:
+using var request = new HttpRequestMessage(HttpMethod.Get,
+    http.Request.Query.ContainsKey("audit") ? "internal/org-admin/sepehr/audit" : "internal/org-admin/sepehr/");</code></pre>
+        <h3>اجرا و آزمون</h3>
+        <pre dir="ltr" class="identity-code"><code>dotnet run --project IdentityHost --launch-profile https -- --urls https://localhost:7101
+# Restart OrganizationPanel and keep InvoiceApi running.</code></pre>
+        <ol>
+          <li>در یک پروفایل مرورگر مریم فاکتور را باز کند. در پروفایل دیگر، مدیر سپهر روی عضویت مریم عملیات <code dir="ltr">revoke-membership</code> را ثبت کند. زمان پاسخ موفق را آغاز مشاهده بگیر و زمان آخرین پذیرش یا اولین رد را ثبت کن.</li>
+          <li>با نشست اولیهٔ مریم، همان نشانی فاکتور را تازه کن. باید <code dir="ltr">404</code> بگیری و فهرست خالی شود. ورود دوباره برای انجام آزمون لازم نیست. در پنل مدیر، <code dir="ltr">/admin?audit=1</code> باید زمان، عامل و هدف تغییر را نشان دهد.</li>
+          <li>تا وقتی سرویس هویت در دسترس است، آزمون را با دو نمونهٔ InvoiceApi روی پورت‌های متفاوت تکرار کن. هر دو وضعیت را از یک منبع می‌گیرند. اگر بعداً کش اضافه شد، TTL سخت و رد درخواست پس از پایان اعتبار کش را جداگانه بسنج.</li>
+        </ol>
+        <p>لغو عضویت وضعیت دسترسی دامنه را عوض می‌کند. اعتبار توکن هنوز می‌تواند برقرار باشد. آزمون بالا با همان نشست این دو رفتار را از هم قابل مشاهده می‌کند. <a href="https://documentation.openiddict.com/configuration/token-storage">اعتبارسنجی و وضعیت توکن در OpenIddict</a></p>
+      </section>
+
       <nav class="identity-pagination" aria-label="جابه‌جایی بین فصل‌ها">
         <a class="button-link" rel="prev" href="manage-roles-and-groups.html">فصل قبلی: مدیریت نقش و گروه: محدودیت واگذاری و منشأ مجوزها</a>
         <a class="button-link" rel="next" href="merchant-api-keys.html">فصل بعدی: مدیریت کلید مرچنت در <bdi lang="en">Gateway</bdi>: جداسازی داده، تعویض و لغو</a>
