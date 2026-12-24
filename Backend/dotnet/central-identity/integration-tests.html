@@ -77,6 +77,13 @@
       <section aria-labelledby="lesson">
         <h2 id="lesson">سه شرط انتشار را با یک اجرای تکرارپذیر بسنج</h2>
         <p>این تمرین از پیچاندن تست دور مسیر اصلی پرهیز می‌کند. Playwright از همان فرم‌هایی استفاده می‌کند که مریم و مدیر در مرورگر می‌بینند. درخواست پرداخت هم از Gateway واقعی آزمایشگاه می‌گذرد. آزمون را روی پایگاه دادهٔ تمرینی انجام بده، چون عضویت و کلید ایجاد و لغو می‌شوند.</p>
+        <figure class="identity-infographic">
+          <a href="integration-tests-infographic.png" aria-label="دیدن تصویر کامل: سه معیار پذیرش نسخهٔ اول">
+            <img src="integration-tests-infographic.png" width="1536" height="1024" loading="lazy" decoding="async"
+              alt="آزمون سرتاسری سطح نشست، جداسازی داده و مهلت لغو را با هم بررسی می‌کند.">
+          </a>
+          <figcaption>سه معیار پذیرش نسخهٔ اول</figcaption>
+        </figure>
         <p>برای تکرارپذیری، در شاخهٔ لغو فصل ۱۰ یک مسیر فعال‌سازی آزمایشی اضافه کن. آن را به همان مدیر سپهر محدود کن. در فرم مدیریت دو گزینهٔ فعال‌سازی و لغو را داشته باش. فعال‌سازی، گروه‌های قبلی را نگه می‌دارد و فقط وضعیت عضویت را تغییر می‌دهد.</p>
         <pre dir="ltr" class="identity-code"><code>case "activate-membership":
     if (!data.Members.TryGetValue(change.Target, out var suspended)) return false;

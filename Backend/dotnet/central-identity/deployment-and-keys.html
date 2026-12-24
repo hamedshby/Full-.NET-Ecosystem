@@ -77,6 +77,13 @@
       <section aria-labelledby="lesson">
         <h2 id="lesson">نشست و کلید را از عمر یک فرایند جدا کن</h2>
         <p>در فصل ۴، با توقف پنل حافظهٔ آن از دست می‌رفت و مریم دوباره وارد می‌شد. در این تمرین، نشست پنل در کش مشترک نگه داشته می‌شود و کلید محافظت از کوکی در پوشهٔ مشترک می‌ماند. این آزمایش دو مشکل استقرار را روشن می‌کند. بعد از آن، تعویض گواهی امضا و رمزنگاری سرویس هویت را جداگانه بررسی می‌کنیم.</p>
+        <figure class="identity-infographic">
+          <a href="deployment-and-keys-infographic.png" aria-label="دیدن تصویر کامل: نشست مشترک بین نمونه‌های پنل">
+            <img src="deployment-and-keys-infographic.png" width="1536" height="1024" loading="lazy" decoding="async"
+              alt="دو فرایند پنل با Redis و key ring مشترک می‌توانند همان نشست را بخوانند.">
+          </a>
+          <figcaption>نشست مشترک بین نمونه‌های پنل</figcaption>
+        </figure>
         <h3>۱. نشست پنل را قابل‌انتقال کن</h3>
         <pre dir="ltr" class="identity-code"><code>docker run --name identity-lab-redis -p 127.0.0.1:6379:6379 -d redis:7-alpine
 dotnet add OrganizationPanel package Microsoft.Extensions.Caching.StackExchangeRedis --version 10.0.15

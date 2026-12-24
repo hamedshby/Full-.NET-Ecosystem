@@ -98,6 +98,13 @@
           <li><strong><bdi lang="en">Cookie Authentication</bdi> برای درخواست بعدی.</strong> پس از ورود موفق، پاسخ سرور کوکی احراز هویت را تنظیم می‌کند. مرورگر آن را در درخواست بعدی به همان برنامه می‌فرستد و برنامه هویت مریم را برای آن درخواست بازسازی می‌کند. صفحهٔ «حساب من» با <code dir="ltr">[Authorize]</code> ورود را الزامی می‌کند. در این صفحه نتیجهٔ قابل‌مشاهده نمایش حساب مریم پس از بارگذاری مجدد است.</li>
         </ol>
         <p>در فصل پیامک، بررسی رمز از برقراری نشست کامل جدا می‌شود. در جریان سفارشی می‌توان از <code dir="ltr">CheckPasswordSignInAsync</code> برای بررسی مرحلهٔ رمز بدون ساخت نشست ورود استفاده کرد. نتیجهٔ موفق این مرحله فقط اجازهٔ ادامه به بررسی کد را می‌دهد. نشست با سطح لازم برای پنل بعد از احراز هر دو مرحله برقرار می‌شود. <a href="https://learn.microsoft.com/en-us/aspnet/core/security/authentication/identity-configuration">تنظیمات Identity</a> · <a href="https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.identity.signinmanager-1.checkpasswordsigninasync">مستندات CheckPasswordSignInAsync</a></p>
+        <figure class="identity-infographic">
+          <a href="aspnet-core-identity-infographic.png" aria-label="دیدن تصویر کامل: نشست محلی مریم">
+            <img src="aspnet-core-identity-infographic.png" width="1536" height="1024" loading="lazy" decoding="async"
+              alt="ورود موفق ← کوکی نشست ← باز کردن دوبارهٔ صفحهٔ حساب.">
+          </a>
+          <figcaption>نشست محلی مریم</figcaption>
+        </figure>
       </section>
 
       <section aria-labelledby="cookie">

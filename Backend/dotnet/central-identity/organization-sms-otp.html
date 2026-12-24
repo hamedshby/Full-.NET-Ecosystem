@@ -77,6 +77,13 @@
       <section aria-labelledby="lesson">
         <h2 id="lesson">رمز درست، ورود هنوز کامل نشده</h2>
         <p>در فصل ۴ پنل با رمز وارد می‌شد. اینجا ورود پنل را به دو مرحله تبدیل می‌کنیم. پس از بررسی رمز، مرورگر فقط شناسهٔ یک تلاش کوتاه‌عمر را می‌گیرد. نشست Identity بعد از مصرف کد ساخته می‌شود. صندوق محلی تمرین جای ارسال واقعی پیامک را می‌گیرد و با دادهٔ آزمایشی کار می‌کند.</p>
+        <figure class="identity-infographic">
+          <a href="organization-sms-otp-infographic.png" aria-label="دیدن تصویر کامل: رمز درست فقط آغاز ورود است">
+            <img src="organization-sms-otp-infographic.png" width="1536" height="1024" loading="lazy" decoding="async"
+              alt="پس از رمز درست، تلاش موقت ساخته می‌شود. نشست پنل بعد از تأیید OTP برقرار می‌شود.">
+          </a>
+          <figcaption>رمز درست فقط آغاز ورود است</figcaption>
+        </figure>
         <h3>۱. وضعیت موقت ورود را اضافه کن</h3>
         <p>فایل <code dir="ltr">IdentityHost/LabOtp.cs</code> را بساز. یک حساب در هر مسیر هم‌زمان فقط یک تلاش قابل مصرف دارد. هر کد سه دقیقه، حداکثر پنج تلاش و یک فاصلهٔ ارسال مجدد ۳۰ ثانیه‌ای دارد. قفل، مصرف هم‌زمان یک کد را در همین نمونهٔ تک‌فرایندی هماهنگ می‌کند.</p>
         <pre dir="ltr" class="identity-code"><code>using System.Security.Cryptography;

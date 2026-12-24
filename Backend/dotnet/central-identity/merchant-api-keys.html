@@ -236,6 +236,13 @@ curl.exe -i -H "X-Api-Key: $key" https://localhost:7105/merchant/payments/pay-ab
 curl.exe -i -H "X-Api-Key: $key" https://localhost:7105/merchant/payments/pay-navid
 curl.exe -i https://localhost:7103/internal/payments/pay-aban</code></pre>
         <p>به‌ترتیب انتظار <code dir="ltr">200</code>، <code dir="ltr">404</code> و <code dir="ltr">401</code> داریم. برای تعویض، کلید دوم را صادر کن و موفقیت هر دو را برای پرداخت آبان بررسی کن. سپس شناسهٔ قبل از نقطهٔ کلید اول را در فرم لغو بده. کلید اول بعد از ثبت لغو باید در مهلت فاز رد شود و کلید دوم همچنان <code dir="ltr">200</code> بگیرد.</p>
+        <figure class="identity-infographic">
+          <a href="merchant-api-keys-infographic.png" aria-label="دیدن تصویر کامل: تعویض کلید آبان بدون قطعی">
+            <img src="merchant-api-keys-infographic.png" width="1536" height="1024" loading="lazy" decoding="async"
+              alt="ابتدا کلید دوم فعال می‌شود. پس از جابه‌جایی مصرف، کلید اول لغو می‌شود و کلید دوم کار می‌کند.">
+          </a>
+          <figcaption>تعویض کلید آبان بدون قطعی</figcaption>
+        </figure>
       </section>
 
       <nav class="identity-pagination" aria-label="جابه‌جایی بین فصل‌ها">

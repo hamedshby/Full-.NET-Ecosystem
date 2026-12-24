@@ -81,6 +81,29 @@
   font-size: clamp(1.0625rem, 1.7vw, 1.6rem);
 }
 
+.identity-infographic {
+  margin: 1.25rem 0;
+}
+
+.identity-infographic a {
+  display: block;
+  border-radius: var(--radius-sm);
+}
+
+.identity-infographic img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: inherit;
+}
+
+.identity-infographic figcaption {
+  margin-block-start: .45rem;
+  color: var(--muted);
+  font-size: .875rem;
+}
+
 .identity-code {
   overflow-x: auto;
   padding: .85rem 1rem;

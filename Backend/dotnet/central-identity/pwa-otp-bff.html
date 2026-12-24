@@ -77,6 +77,13 @@
       <section aria-labelledby="lesson">
         <h2 id="lesson">مریم با موبایل وارد می‌شود و توکن در BFF می‌ماند</h2>
         <p>BFF سروری است که درخواست مرورگر را می‌گیرد و با توکن خودش به API فاکتور می‌فرستد. با همان الگوی کوکی و مخزن نشست سمت سرورِ پنل، یک کلاینت مستقل می‌سازیم. برای جلوگیری از اتصال شمارهٔ دلخواه به حساب، تمرین فقط یک شماره و حساب از پیش تعیین‌شده دارد.</p>
+        <figure class="identity-infographic">
+          <a href="pwa-otp-bff-infographic.png" aria-label="دیدن تصویر کامل: مرز مرورگر و BFF">
+            <img src="pwa-otp-bff-infographic.png" width="1536" height="1024" loading="lazy" decoding="async"
+              alt="مرورگر کوکی نشست را دارد و BFF با توکن نگهداری‌شده در سمت سرور به API فاکتور درخواست می‌زند.">
+          </a>
+          <figcaption>مرز مرورگر و BFF</figcaption>
+        </figure>
         <h3>۱. کلاینت وب را بساز و ثبت کن</h3>
         <pre dir="ltr" class="identity-code"><code>dotnet new web -f net10.0 -o MobileBff
 dotnet add MobileBff package Microsoft.AspNetCore.Authentication.OpenIdConnect --version 10.0.15

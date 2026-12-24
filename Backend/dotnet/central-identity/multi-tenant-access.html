@@ -77,6 +77,13 @@
       <section aria-labelledby="lesson">
         <h2 id="lesson">فاکتور، سازمان مالک خودش را مشخص می‌کند</h2>
         <p>توکن مریم معتبر است، اما سرویس باید برای هر رکورد تصمیم بگیرد. دو فاکتور ساختگی داریم. مریم در سپهر و باران عضو است و تنها در سپهر یک مسیر از عضویت به مجوز خواندن دارد. در این مرحله، سرویس وضعیت مجوز را از منبع معتبر می‌خواند و برای همین دو رکورد کش نمی‌گذاریم.</p>
+        <figure class="identity-infographic">
+          <a href="multi-tenant-access-infographic.png" aria-label="دیدن تصویر کامل: بررسی مجوز روی خود فاکتور">
+            <img src="multi-tenant-access-infographic.png" width="1536" height="1024" loading="lazy" decoding="async"
+              alt="مجوز خواندن برای سازمان مالک رکورد سنجیده می‌شود. فاکتور سپهر مجاز و فاکتور باران رد می‌شود.">
+          </a>
+          <figcaption>بررسی مجوز روی خود فاکتور</figcaption>
+        </figure>
         <h3>۱. مدل دسترسی را به سرویس هویت اضافه کن</h3>
         <p>کد را در <code dir="ltr">IdentityHost/AccessLab.cs</code> بگذار. برای کوچک نگه‌داشتن مثال، وضعیت سازمان‌ها در یک سند SQLite ذخیره می‌شود. تراکنش نوشتن، خواندن وضعیت و ثبت نتیجه را سری می‌کند. ماژول دسترسی مالک این سند است و سرویس فاکتور فقط نتیجهٔ خواندن مجوز را از طریق API می‌گیرد.</p>
         <pre dir="ltr" class="identity-code"><code>using Microsoft.Data.Sqlite;

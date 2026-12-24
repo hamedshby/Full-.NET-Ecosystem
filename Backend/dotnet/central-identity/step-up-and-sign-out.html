@@ -77,6 +77,13 @@
       <section aria-labelledby="lesson">
         <h2 id="lesson">سطح نشست را هم سرور هویت می‌سنجد، هم پنل</h2>
         <p>در فصل ۶ مریم با پیامک وارد PWA شد و پنل دوباره احراز خواست. <bdi lang="en">Step-up</bdi> یعنی انجام احراز قوی‌تر برای برنامه‌ای که سطح بالاتری می‌خواهد. حالا تازگی احراز را هم می‌سنجیم و نتیجه را در توکن هویت به پنل می‌رسانیم.</p>
+        <figure class="identity-infographic">
+          <a href="step-up-and-sign-out-infographic.png" aria-label="دیدن تصویر کامل: ارتقای سطح احراز برای پنل">
+            <img src="step-up-and-sign-out-infographic.png" width="1536" height="1024" loading="lazy" decoding="async"
+              alt="نشست SMS-only برای پنل پذیرفته نمی‌شود. پس از رمز و OTP، پنل نشست خودش را می‌سازد.">
+          </a>
+          <figcaption>ارتقای سطح احراز برای پنل</figcaption>
+        </figure>
         <h3>۱. نتیجهٔ احراز را به توکن هویت محدود کن</h3>
         <p>در handler سرویس هویت، عبارت <code dir="ltr">allowed</code> را با بررسی تازگی زیر جایگزین کن. در شاخهٔ رد نشست، پیش از Challenge، حالت <code dir="ltr">prompt=none</code> را کنترل کن. در این حالت کلاینت خواسته است رابط ورود نمایش داده نشود.</p>
         <pre dir="ltr" class="identity-code"><code>var fresh = long.TryParse(cookie.Principal?.FindFirst("lab_auth_time")?.Value, out var seconds) &amp;&amp;

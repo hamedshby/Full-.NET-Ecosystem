@@ -77,6 +77,13 @@
       <section aria-labelledby="lesson">
         <h2 id="lesson">همان توکن، دسترسی متفاوت بعد از لغو</h2>
         <p>مریم یک بار فاکتور سپهر را باز می‌کند. مدیر عضویت او را لغو می‌کند و مریم دوباره با همان نشست درخواست می‌زند. سرویس وضعیت عضویت را از فصل ۸ برای هر درخواست می‌خواند. در این نمونه که کش مثبت ندارد، اولین درخواست پس از ثبت قطعی باید رد شود. ۶۰ ثانیه سقف پذیرش آزمایشی است.</p>
+        <figure class="identity-infographic">
+          <a href="access-revocation-and-audit-infographic.png" aria-label="دیدن تصویر کامل: لغو عضویت با همان توکن">
+            <img src="access-revocation-and-audit-infographic.png" width="1536" height="1024" loading="lazy" decoding="async"
+              alt="پیش از لغو، فاکتور باز می‌شود. لغو و رویداد ممیزی ثبت می‌شوند و درخواست بعدی با همان توکن رد می‌شود.">
+          </a>
+          <figcaption>لغو عضویت با همان توکن</figcaption>
+        </figure>
         <h3>لغو عضویت را به تراکنش مدیریت اضافه کن</h3>
         <p>در <code dir="ltr">ApplyOrgChange</code>، قبل از <code dir="ltr">default</code> شاخهٔ زیر را اضافه کن. در این پروژه، ادمین از پیش تعیین‌شده صراحتاً اختیار لغو عضویت سپهر را دارد. همان تراکنش فصل ۹ ممیزی را می‌نویسد. در فرم <code dir="ltr">/admin</code> هم گزینهٔ <code dir="ltr">&lt;option&gt;revoke-membership&lt;/option&gt;</code> را اضافه کن.</p>
         <pre dir="ltr" class="identity-code"><code>case "revoke-membership":

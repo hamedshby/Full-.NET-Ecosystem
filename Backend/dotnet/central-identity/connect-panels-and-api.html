@@ -77,6 +77,13 @@
       <section aria-labelledby="lesson">
         <h2 id="lesson">دو پنل، دو کوکی محلی و یک نشست مرکزی</h2>
         <p>مریم با رمز و OTP وارد پنل اول شده است. وقتی پنل مالی دوم را باز می‌کند، پنل دوم همچنان جریان OIDC خودش را آغاز می‌کند. سرویس هویت می‌بیند نشست مرکزی به اندازهٔ کافی قوی و تازه است و همان نتیجه را برای کلاینت جدید صادر می‌کند. نشست و اعتبارنامهٔ هر پنل مستقل‌اند.</p>
+        <figure class="identity-infographic">
+          <a href="connect-panels-and-api-infographic.png" aria-label="دیدن تصویر کامل: یک نشست مرکزی و دو نشست محلی">
+            <img src="connect-panels-and-api-infographic.png" width="1536" height="1024" loading="lazy" decoding="async"
+              alt="هر پنل کوکی خودش را دارد. سرویس هویت از نشست مرکزی قوی و تازه برای SSO استفاده می‌کند.">
+          </a>
+          <figcaption>یک نشست مرکزی و دو نشست محلی</figcaption>
+        </figure>
         <h3>۱. ثبت پنل دوم در سرویس هویت</h3>
         <p>در همان بلوک ثبت کلاینت‌های <code dir="ltr">IdentityHost/Program.cs</code> این ثبت را اضافه کن. پنل دوم فقط scope فاکتور را می‌گیرد. شرط فصل ۷ چون فقط برای <code dir="ltr">mobile-pwa</code> سطح SMS-only را می‌پذیرد، پنل دوم را هم مشمول سیاست سازمانی می‌کند.</p>
         <pre dir="ltr" class="identity-code"><code>await SaveClientAsync(clients, new OpenIddictApplicationDescriptor

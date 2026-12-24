@@ -77,6 +77,13 @@
       <section aria-labelledby="lesson">
         <h2 id="lesson">نشست محلی، Access Token و Refresh Token ساعت جدا دارند</h2>
         <p>پنل ممکن است هنوز مریم را بشناسد، در حالی که Access Token قبلی منقضی شده است. برای دیدن این رفتار، عمر توکن دسترسی را در آزمایش کوتاه می‌کنیم و یک عمل صریح برای تمدید می‌سازیم. Refresh Token از مخزن نشست سمت سرور خوانده می‌شود و به مرورگر فرستاده نمی‌شود.</p>
+        <figure class="identity-infographic">
+          <a href="production-token-lifecycle-infographic.png" aria-label="دیدن تصویر کامل: انقضای توکن و تمدید نشست">
+            <img src="production-token-lifecycle-infographic.png" width="1536" height="1024" loading="lazy" decoding="async"
+              alt="پنل با Refresh Token از سمت سرور، Access Token تازه می‌گیرد. وضعیت عضویت همچنان جدا سنجیده می‌شود.">
+          </a>
+          <figcaption>انقضای توکن و تمدید نشست</figcaption>
+        </figure>
         <h3>۱. تمدید و ابطال را فقط برای پنل فعال کن</h3>
         <p>در IdentityHost تنظیمات زیر را به ثبت سرور و کلاینت <code dir="ltr">org-panel</code> اضافه کن. در handler مبادلهٔ فصل ۱۵، همان شاخهٔ کد را برای <code dir="ltr">request.IsRefreshTokenGrantType()</code> هم اجرا کن تا قبل از صدور، غیرفعال‌بودن حساب بررسی شود. در AddValidation محلی فصل ۸ نیز <code dir="ltr">options.EnableTokenEntryValidation()</code> را اضافه کن. InvoiceApi همچنان introspection را اجرا می‌کند.</p>
         <pre dir="ltr" class="identity-code"><code>// In the OpenIddict server options:

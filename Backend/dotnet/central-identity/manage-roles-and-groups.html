@@ -77,6 +77,13 @@
       <section aria-labelledby="lesson">
         <h2 id="lesson">حد اختیار مدیر را روی نقش و گروه اعمال کن</h2>
         <p>مدیر سپهر حق واگذاری <code dir="ltr">invoice.read</code> را دارد. اگر او نقش خواندن را به گروه دیگری وصل کند، نتیجه در گزارش منشأ مشخص می‌شود. اگر بخواهد <code dir="ltr">invoice.approve</code> را از طریق تغییر همان نقش واگذار کند، تراکنش رد می‌شود. در نمونه، اختیار مدیر از حساب اولیهٔ تنظیم‌شده و فهرست صریح مجوزهای قابل‌واگذاری می‌آید.</p>
+        <figure class="identity-infographic">
+          <a href="manage-roles-and-groups-infographic.png" aria-label="دیدن تصویر کامل: منشأ مجوز و مرز واگذاری">
+            <img src="manage-roles-and-groups-infographic.png" width="1536" height="1024" loading="lazy" decoding="async"
+              alt="مجوز از عضویت به گروه و نقش می‌رسد. مدیر فقط مجوزهای داخل دامنهٔ واگذاری‌اش را می‌تواند اضافه کند.">
+          </a>
+          <figcaption>منشأ مجوز و مرز واگذاری</figcaption>
+        </figure>
         <h3>۱. ارتباط مدیریتی را به پنل محدود کن</h3>
         <p>در IdentityHost یک حساب تأییدشده با ایمیل <code dir="ltr">admin@example.test</code> طبق روش فصل ۴ بساز. سپس دستور تنظیم حساب را اجرا کن و کد سمت سرویس را قبل از Run بگذار. در تعریف سرور به <code dir="ltr">RegisterScopes</code> مقدار <code dir="ltr">"org_admin"</code> و در ثبت کلاینت پنل به Permissions مقدار <code dir="ltr">Permissions.Prefixes.Scope + "org_admin"</code> اضافه کن. در BFF این scope را اضافه نکن. با این تغییر، صرف داشتن توکن ورود برای نوشتن مجوز کافی نیست.</p>
         <pre dir="ltr" class="identity-code"><code>dotnet user-secrets set Lab:OrgAdmin admin@example.test --project IdentityHost</code></pre>

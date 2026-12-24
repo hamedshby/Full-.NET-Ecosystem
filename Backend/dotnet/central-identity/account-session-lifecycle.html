@@ -77,6 +77,13 @@
       <section aria-labelledby="lesson">
         <h2 id="lesson">تغییر شماره هویت را عوض نمی‌کند، غیرفعال‌سازی دسترسی را قطع می‌کند</h2>
         <p>مدیر پلتفرم شمارهٔ جدید مریم را پس از بررسی خارج از این آزمایش ثبت می‌کند. شمارۀ جدید به همان <code dir="ltr">UserId</code> می‌رسد و عضویت‌های سپهر و باران باقی می‌مانند. وقتی حساب غیرفعال می‌شود، وضعیت جدید باید جلوی نشست و درخواست جدید را بگیرد.</p>
+        <figure class="identity-infographic">
+          <a href="account-session-lifecycle-infographic.png" aria-label="دیدن تصویر کامل: تغییر شماره و غیرفعال‌سازی حساب">
+            <img src="account-session-lifecycle-infographic.png" width="1536" height="1024" loading="lazy" decoding="async"
+              alt="تغییر شماره UserId را عوض نمی‌کند. غیرفعال‌سازی حساب، ورود جدید و دسترسی به داده را قطع می‌کند.">
+          </a>
+          <figcaption>تغییر شماره و غیرفعال‌سازی حساب</figcaption>
+        </figure>
         <h3>۱. وضعیت حساب را ذخیره کن</h3>
         <p>دو خاصیت زیر را در <code dir="ltr">AccessState</code> اضافه کن. در آزمایش تک‌میزبانی، مقدار قبلی <code dir="ltr">Lab:VerifiedPhone</code> را به‌عنوان پیش‌فرض ثبت اولیه می‌خوانیم. عملیات تغییر فقط برای مدیر پلتفرم آزمایشی فعال است.</p>
         <pre dir="ltr" class="identity-code"><code>public HashSet&lt;string&gt; DisabledAccounts { get; init; } = new();

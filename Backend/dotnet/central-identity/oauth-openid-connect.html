@@ -94,6 +94,13 @@
           <li><strong>سرور پنل به سرویس فاکتور درخواست می‌زند.</strong> پنل <bdi lang="en">Access Token</bdi> را همراه درخواست می‌فرستد. سرویس فاکتور اعتبار توکن و مخاطب آن، یعنی <bdi lang="en">API</bdi> مقصد، را بررسی می‌کند. برای دادهٔ واقعی، عضویت و مجوز مریم را هم در سازمان مالک فاکتور می‌سنجد. به همین دلیل توکن معتبر و عضویت در باران به‌تنهایی مجوز خواندن فاکتور باران را ایجاد نمی‌کند.</li>
         </ol>
         <p>پنل در هر تلاش دو مقدار دیگر هم نگه می‌دارد. <code dir="ltr">state</code> کمک می‌کند پاسخ بازگشت با همان تلاش و نشست مرورگر تطبیق داده شود. <code dir="ltr">nonce</code> مقدار داخل <bdi lang="en">ID Token</bdi> را به همان درخواست احراز هویت پیوند می‌دهد. <bdi lang="en">PKCE</bdi> کنترل مرحلهٔ مبادلهٔ کد است. در پیاده‌سازی، ساخت و بررسی این مقادیر را به کتابخانهٔ پروتکل می‌سپاریم. <a href="https://openid.net/specs/openid-connect-core-1_0.html#CodeFlowAuth">جریان Authorization Code در OpenID Connect</a> · <a href="https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1.1">راهنمای امنیت OAuth 2.0</a></p>
+        <figure class="identity-infographic">
+          <a href="oauth-openid-connect-infographic.png" aria-label="دیدن تصویر کامل: مسیر Authorization Code + PKCE">
+            <img src="oauth-openid-connect-infographic.png" width="1536" height="1024" loading="lazy" decoding="async"
+              alt="کد با مرورگر برمی‌گردد. پنل از سمت سرور، کد و verifier همان تلاش را با توکن مبادله می‌کند.">
+          </a>
+          <figcaption>مسیر Authorization Code + PKCE</figcaption>
+        </figure>
       </section>
 
       <section aria-labelledby="pkce">
