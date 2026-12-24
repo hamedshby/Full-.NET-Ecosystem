@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="درس Azure Fundamentals از مسیر ۲۷ ساعتهٔ Azure برای توسعه‌دهندگان .NET.">
+  <title>Azure Fundamentals | آژور مقدماتی</title>
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../site-theme.css">
+  <link rel="stylesheet" href="overview.css">
+  <script src="../../home-theme.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
+  <header class="site-header"><nav class="site-nav" aria-label="ناوبری">
+    <a class="brand" href="../../index.html">آکادمی مهندسی نرم‌افزار</a>
+    <div class="nav-links"><a href="../">دوآپس و کلاد</a><a href="index.html">آژور مقدماتی</a></div>
+  </nav></header>
+  <main id="main-content" class="layout">
+    <details class="contents" open>
+      <summary>فهرست مسیر · ۲۷ ساعت</summary>
+      <nav aria-label="فهرست درس‌های آژور مقدماتی"><ol>
+        <li><a href="index.html">نمای کلی مسیر</a></li>
+        <li><a aria-current="page" href="fundamentals.html"><bdi lang="en">Azure Fundamentals</bdi> <span>۲ ساعت</span></a></li>
+        <li><a href="app-service.html"><bdi lang="en">Azure App Service</bdi> <span>۴ ساعت</span></a></li>
+        <li><a href="sql-database.html"><bdi lang="en">Azure SQL Database</bdi> <span>۲ ساعت</span></a></li>
+        <li><a href="blob-storage.html"><bdi lang="en">Azure Blob Storage</bdi> <span>۳ ساعت</span></a></li>
+        <li><a href="service-bus.html"><bdi lang="en">Azure Service Bus</bdi> <span>۴ ساعت</span></a></li>
+        <li><a href="functions.html"><bdi lang="en">Azure Functions</bdi> <span>۴ ساعت</span></a></li>
+        <li><a href="key-vault.html"><bdi lang="en">Azure Key Vault</bdi> <span>۳ ساعت</span></a></li>
+        <li><a href="devops.html"><bdi lang="en">Azure DevOps</bdi> <span>۵ ساعت</span></a></li>
+      </ol></nav>
+    </details>
+    <article class="lesson">
+      <p class="eyebrow">درس عملی · ۲ ساعت</p>
+      <h1><bdi lang="en">Azure Fundamentals</bdi></h1>
+      <p class="intro">فرض کنید می‌خواهید یک برنامهٔ فهرست کارها را در اینترنت در دسترس بگذارید. برای ساختنش به یک محل اجرای برنامه و یک سرویس برای نگهداری داده‌ها نیاز دارید. در رایانش ابری یا Cloud Computing، منابع پردازش و ذخیره‌سازی را از راه شبکه در اختیار می‌گیرید. در این درس، برای برنامهٔ فهرست کارها یک گروه منابع خالی در Azure می‌سازید.</p>
+      <nav class="lesson-sections" aria-label="بخش‌های این درس">
+        <a href="#cloud-basics">مفاهیم پایه</a>
+        <a href="#azure-portal">آشنایی با Azure Portal</a>
+        <a href="#resource-group-lab">تمرین گروه منابع</a>
+      </nav>
+      <section id="cloud-basics">
+        <h2>مفاهیم پایه و مثال برنامهٔ فهرست کارها</h2>
+        <p>در مثال ما، برنامهٔ <bdi lang="en">ASP.NET Core</bdi> فهرست کارها را به کاربر نشان می‌دهد. در مرحله‌ای بعد می‌توانیم یک <bdi lang="en">Web App</bdi> در سرویس <bdi lang="en">Azure App Service</bdi> برای اجرای برنامه و یک منبع <bdi lang="en">Azure SQL Database</bdi> برای داده‌ها بسازیم. این‌ها منابع فرضیِ آینده‌اند؛ در این درس فقط یک گروه منابع خالی می‌سازیم تا ظرف مدیریتی را بشناسیم.
+        </p>
+        <p><bdi lang="en">Azure</bdi> مجموعه‌ای از سرویس‌های ابری است؛ «سرویس» نوع قابلیتی است که Azure ارائه می‌کند، مثل اجرای برنامه یا پایگاه داده. وقتی از قابلیتی نمونه‌ای مشخص می‌سازیم و پیکربندی می‌کنیم، آن نمونه یک <bdi lang="en">resource</bdi> (منبع) است. پس سرویس به قابلیت اشاره دارد و resource به نمونهٔ مشخصی که برای برنامه ساخته‌ایم.
+        </p>
+        <p>منابع در یک <bdi lang="en">subscription</bdi> (اشتراک) ساخته می‌شوند. اشتراک محدوده‌ای برای سازمان‌دهی و مدیریت منابع است و اطلاعات صورتحساب و کنترل دسترسی به آن وابسته‌اند. اشتراک آزمایشی، منابع تمرین را در بر می‌گیرد؛ ساختن اشتراک به‌تنهایی برنامه یا پایگاه داده ایجاد نمی‌کند.
+        </p>
+        <p>برای آن‌که منابع یک برنامه را یک‌جا پیدا و مدیریت کنیم، آن‌ها را در یک <bdi lang="en">Resource Group</bdi> قرار می‌دهیم. گروه منابع ظرف مدیریتی منابع مرتبط است. در این تمرین گروه خالی <bdi lang="en">rg-tasklist-lab</bdi> را می‌سازیم؛ در ادامهٔ مسیر، Web App و پایگاه دادهٔ برنامه می‌توانند در آن قرار بگیرند. کنار هم گذاشتن منابعی که با هم ساخته، پیگیری یا پاک می‌شوند، مدیریت چرخهٔ عمرشان را ساده می‌کند.
+        </p>
+        <p>هنگام ساخت گروه منابع، یک <bdi lang="en">region</bdi> (ناحیه) انتخاب می‌کنیم. این ناحیه مشخص می‌کند Azure فرادادهٔ گروه را کجا نگه دارد. هر منبعی که بعداً به گروه اضافه می‌شود، محل استقرار خودش را دارد و می‌تواند در ناحیه‌ای متفاوت باشد. برای نمونه، فرادادهٔ <bdi lang="en">rg-tasklist-lab</bdi> ممکن است در یک ناحیه باشد و Web App و پایگاه داده در ناحیه‌ای دیگر؛ محل هر منبع را جداگانه هنگام ساخت بررسی می‌کنیم.
+        </p>
+
+      </section>
+      <section id="azure-portal">
+        <h2>آشنایی با Azure Portal</h2>
+        <p><bdi lang="en">Azure Portal</bdi> وب‌سایتی برای دیدن و مدیریت اشتراک‌ها و منابع Azure است. در مرورگر به <a href="https://portal.azure.com/" rel="noopener"><bdi lang="en">portal.azure.com</bdi></a> بروید و با حسابی وارد شوید که به یک اشتراک Azure دسترسی دارد. اگر هنوز حساب یا اشتراک در دسترس ندارید، این بخش را به‌عنوان آشنایی با صفحه‌ها بخوانید؛ برای دیدن منابع واقعی باید چنین دسترسی‌ای داشته باشید.
+        </p>
+        <p>پس از ورود، از <bdi lang="en">Global Search</bdi> در بالای Portal استفاده کنید. ابتدا <bdi lang="en">Subscriptions</bdi> را جست‌وجو و نتیجهٔ مربوط به فهرست اشتراک‌ها را باز کنید. در فهرست، نام و شناسهٔ اشتراک را با اطلاعات تمرین یا اشتراکی که مسئول آن هستید تطبیق دهید؛ اگر چند اشتراک می‌بینید، فقط بر اساس نام حدس نزنید و شناسه را هم بررسی کنید.
+        </p>
+        <p>یک <bdi lang="en">directory</bdi> (دایرکتوری) در Azure محل مدیریت هویت‌های یک سازمان است. هر اشتراک به یک دایرکتوری وابسته است. Portal می‌تواند به چند دایرکتوری دسترسی داشته باشد و فهرست منابع را بر اساس دایرکتوری و اشتراک‌های انتخاب‌شده محدود کند. از فیلتر <bdi lang="en">Directory + subscriptions</bdi> دایرکتوری سازمانی درست را انتخاب کنید و مطمئن شوید اشتراک آزمایشی در انتخاب‌ها باقی مانده است. اگر فهرست اشتراک یا گروه منابع خالی به نظر می‌رسد، ابتدا همین انتخاب‌ها را بررسی کنید؛ ممکن است فقط نمای فعلی فیلتر شده باشد.
+        </p>
+        <p>حالا در <bdi lang="en">Global Search</bdi> عبارت <bdi lang="en">Resource groups</bdi> را جست‌وجو کنید و صفحهٔ فهرست گروه‌ها را باز کنید. این کار یک صفحهٔ فهرست (یا سرویس مدیریتی) را نشان می‌دهد. با انتخاب ردیف یک گروه مشخص، صفحهٔ همان منبع باز می‌شود؛ زبانهٔ <bdi lang="en">Overview</bdi> خلاصه و مشخصات همان گروه را نشان می‌دهد. بنابراین نتیجهٔ جست‌وجو برای یک فهرست را با بازکردن یک منبع مشخص یکی نگیرید.
+        </p>
+        <p class="key-point"><strong>نقطهٔ بررسی فقط‌خواندنی:</strong> بدون ساختن یا تغییر دادن چیزی، نام و شناسهٔ اشتراک آزمایشی را پیدا کنید، انتخاب <bdi lang="en">Directory + subscriptions</bdi> را ببینید و فهرست <bdi lang="en">Resource groups</bdi> را باز کنید. بتوانید توضیح دهید که فهرست گروه‌ها با صفحهٔ <bdi lang="en">Overview</bdi> یک گروه مشخص چه تفاوتی دارد.
+        </p>
+        <p><a href="https://learn.microsoft.com/en-us/azure/azure-portal/azure-portal-overview" rel="noopener">راهنمای رسمی Microsoft Learn: <bdi lang="en">Azure Portal overview</bdi></a> · <a href="https://learn.microsoft.com/azure/azure-portal/set-preferences" rel="noopener">تنظیم دایرکتوری و اشتراک‌های Portal</a></p>
+      </section>
+      <section id="resource-group-lab">
+        <h2>تمرین: ساخت گروه منابع خالی</h2>
+        <p>در این تمرین فقط ظرف مدیریتی برنامهٔ فهرست کارها را می‌سازیم. پیش‌نیازها: اشتراک آزمایشی فعال و تأییدشده‌ای که اجازهٔ ساخت گروه منابع در سطح اشتراک را دارید. اگر اشتراک شخصی یا سازمانی‌تان را نمی‌شناسید، از اشتراک تأییدشدهٔ تمرین استفاده کنید؛ نام نمونهٔ زیر را به‌عنوان نام واقعی اشتراک خود وارد نکنید.</p>
+        <dl>
+          <dt><bdi lang="en">Subscription</bdi></dt>
+          <dd>مقدار مورد انتظار: اشتراک آزمایشی فعال و مجاز شما. «Dev Test Subscription» فقط یک نام نمونه است؛ اشتراک واقعی را از فهرست انتخاب کنید.</dd>
+          <dt><bdi lang="en">Resource group name</bdi></dt>
+          <dd>مقدار مورد انتظار: <bdi lang="en">rg-tasklist-lab</bdi>.</dd>
+          <dt><bdi lang="en">Region</bdi></dt>
+          <dd>مقدار مورد انتظار: ناحیه‌ای که برای تمرین تأیید شده است. <bdi lang="en">Central US</bdi> فقط نمونه است و اگر در اشتراک شما در دسترس و مجاز بود آن را انتخاب کنید.</dd>
+        </dl>
+        <ol class="roadmap">
+          <li>در <bdi lang="en">Azure Portal</bdi> از <bdi lang="en">Global Search</bdi> عبارت <bdi lang="en">Resource groups</bdi> را جست‌وجو کنید و صفحهٔ فهرست گروه‌ها را باز کنید.</li>
+          <li>روی <bdi lang="en">Create</bdi> بزنید و در زبانهٔ <bdi lang="en">Basics</bdi>، اشتراک فعال و تأییدشدهٔ خود را در <bdi lang="en">Subscription</bdi> انتخاب کنید. در کادر نام <bdi lang="en">Resource group</bdi> مقدار <bdi lang="en">rg-tasklist-lab</bdi> را وارد کنید و در <bdi lang="en">Region</bdi> ناحیهٔ تأییدشده را برگزینید.</li>
+          <li><bdi lang="en">Review + Create</bdi> را انتخاب کنید. پس از پایان اعتبارسنجی، خلاصه را بازبینی کنید؛ اگر خطایی نیست، دکمهٔ <bdi lang="en">Create</bdi> را بزنید.</li>
+          <li>پس از پایان ساخت، به فهرست <bdi lang="en">Resource groups</bdi> برگردید و <bdi lang="en">rg-tasklist-lab</bdi> را پیدا کنید. اگر هنوز نمایش داده نمی‌شود، فهرست را تازه‌سازی کنید.</li>
+          <li>گروه را باز کنید و در <bdi lang="en">Overview</bdi> بررسی کنید اشتراک و ناحیه با انتخاب‌هایتان یکی باشد و فهرست منابع خالی باشد. این صفحه تأیید می‌کند که فعلاً فقط گروه ساخته شده است.</li>
+        </ol>
+        <h3>اگر ساخت انجام نشد</h3>
+        <ul>
+          <li>اگر اشتراک پیدا نیست، انتخاب <bdi lang="en">Directory + subscriptions</bdi> و اشتراک‌های فعال را دوباره بررسی کنید؛ اگر هنوز نیست، از مسئول اشتراک بخواهید دسترسی درست را مشخص کند.</li>
+          <li>اگر پیام مجوز دیدید، ساخت را تکرار نکنید؛ برای ایجاد گروه در سطح اشتراک به مجوز مناسب نیاز دارید. از مسئول اشتراک بخواهید دسترسی لازم را فراهم کند.</li>
+          <li>اگر اعتبارسنجی ناحیه یا سیاست سازمانی خطا داد، جزئیات خطا را بخوانید و ناحیهٔ دیگری را فقط در صورتی انتخاب کنید که تمرین یا مسئول اشتراک آن را مجاز دانسته باشد.</li>
+        </ul>
+        <h3>پاک‌سازی اختیاری</h3>
+        <p>اگر این گروه را خودتان در همین تمرین ساختید و هنوز خالی است، می‌توانید آن را حذف کنید. حذف گروه منابع، همهٔ منابع داخل آن را نیز حذف می‌کند؛ پیش از حذف، Overview را بررسی کنید. اگر گروه را برای درس بعد نگه می‌دارید یا منبعی به آن اضافه شده، آن را حذف نکنید.</p>
+        <p><a href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/manage-resource-groups-portal" rel="noopener">راهنمای رسمی Microsoft Learn: ساخت و مدیریت گروه منابع در Portal</a></p>
+      </section>
+      <p><a href="https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview">ساختار منابع Azure در Microsoft Learn</a></p>
+      <nav class="lesson-nav" aria-label="پیمایش درس‌ها"><a href="index.html">→ درس قبلی: نمای کلی مسیر</a><a href="app-service.html">درس بعدی: <bdi lang="en">Azure App Service</bdi> ←</a></nav>
+    </article>
+  </main>
+</body>
+</html>

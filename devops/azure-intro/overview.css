@@ -1,0 +1,25 @@
+.layout { width: min(1440px, calc(100% - 2rem)); margin: 1.5rem auto 3rem; display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.contents, .lesson { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.contents { grid-column: 1; grid-row: 1; position: sticky; top: 6rem; padding: 1rem; }
+.contents summary { cursor: pointer; font-weight: 700; color: var(--brand); }
+.contents ol { margin: .8rem 0 0; padding-inline-start: 1.3rem; }
+.contents li { padding: .38rem 0; }
+.contents a { color: var(--ink); text-decoration: none; }
+.contents a:hover, .contents a[aria-current="page"], .lesson-nav a:hover { color: var(--brand); text-decoration: underline; }
+.contents span { display: block; color: var(--muted); font-size: .8rem; }
+.lesson { grid-column: 2; grid-row: 1; padding: clamp(1.2rem, 3vw, 2.4rem); }
+.eyebrow { color: var(--brand); font-weight: 700; }
+h1 { margin: .4rem 0; font-size: clamp(2rem, 4vw, 3rem); }
+.intro { color: var(--muted); max-width: 68ch; line-height: 1.9; }
+.roadmap { padding-inline-start: 1.5rem; }
+.roadmap li { padding: .65rem .2rem; }
+.roadmap h2 { font-size: 1.1rem; margin: 0; }
+.roadmap small { color: var(--muted); font-weight: 400; margin-inline-start: .5rem; }
+.roadmap p { margin: .25rem 0 0; color: var(--muted); }
+.source-image { margin: 1.5rem 0 0; }
+.source-image img { display: block; max-width: 100%; height: auto; border-radius: .8rem; border: 1px solid var(--line); }
+.source-image figcaption { color: var(--muted); font-size: .85rem; margin-top: .4rem; }
+.lesson-nav { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--line); margin-top: 1.5rem; padding-top: 1rem; }
+.lesson-nav a { color: var(--brand); font-weight: 700; text-decoration: none; }
+.disabled { color: var(--muted); opacity: .65; }
+@media (max-width: 760px) { .layout { grid-template-columns: 1fr; } .contents, .lesson { grid-column: 1; grid-row: auto; position: static; } .contents:not([open]) { padding-block: .8rem; } .contents:not([open]) nav { display: none; } }

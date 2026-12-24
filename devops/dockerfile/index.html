@@ -1,0 +1,248 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="آموزش Dockerfile برای .NET و SQL Server؛ از ساخت Image تا استقرار روی سرور."><title>آموزش Dockerfile برای .NET | آکادمی مهندسی نرم‌افزار</title><link rel="stylesheet" href="../../styles.css"><link rel="stylesheet" href="../gitlab-cicd/study.css"><script src="../../script.js" defer></script><script src="../gitlab-cicd/course-navigation.js" defer></script><link rel="stylesheet" href="../../site-theme.css"><script src="../../home-theme.js"></script></head><body class="lesson-page gitlab-study-page dockerfile-study-page"><a class="skip-link" href="#lesson-content">پرش به محتوای آموزشی</a><header class="course-header"><nav class="course-nav" aria-label="ناوبری دوره"><a class="course-brand" href="../../index.html">آکادمی مهندسی نرم‌افزار</a><span class="course-name">Dockerfile و Docker</span><a class="back-link" href="../">بازگشت به دوآپس و کلاد</a><button class="course-menu-button" type="button" data-course-menu-toggle aria-expanded="true" aria-controls="course-sidebar">فهرست مطالب</button><button id="theme-toggle" class="icon-button" type="button" aria-label="تغییر تم" aria-pressed="false">◐</button></nav></header><nav class="breadcrumb" aria-label="مسیر راهنما"><a href="../../index.html">آکادمی</a><span>/</span><a href="../">دوآپس و کلاد</a><span>/</span><span aria-current="page">Dockerfile</span></nav><div class="lesson-shell"><aside id="course-sidebar" class="course-sidebar" data-current-lesson="dockerfile"><div class="sidebar-heading"><span>آموزش مستقل</span><strong>Dockerfile برای .NET</strong><span>از ساخت تا استقرار</span></div><nav aria-label="فهرست آموزش Dockerfile"><ol><li><a href="#topic-1"><span>۰۱</span>مفاهیم پایه</a></li><li><a href="#topic-2"><span>۰۲</span>ساختار پروژه</a></li><li><a href="#topic-3"><span>۰۳</span>ابزار ساخت برنامه</a></li><li><a href="#topic-4"><span>۰۴</span>محیط اجرای برنامه</a></li><li><a href="#topic-5"><span>۰۵</span>ساخت فایل تصویر</a></li><li><a href="#topic-6"><span>۰۶</span>شرح دستورهای ساخت</a></li><li><a href="#topic-7"><span>۰۷</span>نادیده‌گرفتن فایل‌های اضافی</a></li><li><a href="#topic-8"><span>۰۸</span>ساخت و اجرای برنامه</a></li><li><a href="#topic-9"><span>۰۹</span>اجرای برنامه و پایگاه داده</a></li><li><a href="#server-flow"><span>۱۰</span>رساندن برنامه به سرور</a></li><li><a href="#gitlab-kubernetes"><span>۱۱</span>انتشار و اجرای برنامه</a></li><li><a href="#interview-questions"><span>۱۲</span>پرسش‌های مصاحبه و پاسخ</a></li></ol></nav></aside><main id="lesson-content" class="lesson-content"><article><header class="gitlab-study-hero"><p class="study-status">درس دوآپس · مقدماتی تا کاربردی</p><h1>Dockerfile برای برنامه‌های .NET و SQL Server</h1><p>در پایان این درس می‌توانید از کد ASP.NET Core یک Image بسازید، آن را به شکل Container اجرا کنید و مسیر انتقال همان نسخه به سرور را توضیح دهید.</p></header><div class="lesson-body"><p>این راهنما به‌طور ویژه برای <strong>شروع از صفرِ مطلق</strong> نوشته شده است؛ طوری که هیچ پیش‌فرض پنهانی باقی نماند و دقیقاً بدانید هر خط و هر علامت در داکر چه کاری انجام می‌دهد.</p>
+<p>---</p>
+<section id="topic-1" class="lesson-section" aria-labelledby="topic-1-title"><p class="section-kicker">بخش 1</p><h2 id="topic-1-title">۱. تصویر ذهنی و مفاهیم پایه</h2>
+<p><strong>داکر (Docker)</strong> پلتفرمی است که برنامه و تمام وابستگی‌هایش (کتابخانه‌ها، تنظیمات، نسخه زبان) را داخل یک بسته‌بندی سبک و ایزوله به نام <strong>کانتینر (Container)</strong> قرار می‌دهد تا روی هر سیستمی دقیقاً به یک شکل اجرا شود.</p>
+<div class="table-wrap"><table class="diagnostic-table"><tbody>
+<tr><th scope="col">مفهوم</th><th scope="col">تشبیه ساده</th><th scope="col">توضیح فنی</th></tr>
+<tr><td><strong>Image (ایمیج)</strong></td><td>دستور پخت / قالب</td><td>فایل آماده و تغییرناپذیر شامل سیستم‌عامل پایه، کد و وابستگی‌ها.</td></tr>
+<tr><td><strong>Container (کانتینر)</strong></td><td>غذای آماده در ظرف</td><td>نمونه درحال‌اجرای یک Image؛ سبک، ایزوله و قابل حذف/بازسازی.</td></tr>
+<tr><td><strong>Dockerfile</strong></td><td>دفترچه دستور ساخت</td><td>فایل متنی ساده (بدون پسوند <code>.txt</code>) که به داکر می‌گوید چطور یک Image بسازد.</td></tr>
+<tr><td><strong>Docker Hub / MCR</strong></td><td>اپ‌استور ایمیج‌ها</td><td>مخزن عمومی (یا رسمی مایکروسافت) برای دانلود و انتشار ایمیج‌ها.</td></tr>
+<tr><td><strong>Volume</strong></td><td>هارد اکسترنال</td><td>برای ماندگاری داده‌ها (مثل دیتابیس SQL Server) پس از خاموش یا حذف شدن کانتینر.</td></tr>
+</tbody></table></div>
+<p>### قوانین طلایی قبل از خواندن <code>Dockerfile</code></p>
+<ol>
+<li><strong>معنی نقطه تکی (<code>.</code>):</strong> یعنی «<strong>همین پوشه‌ی فعلی</strong>» که الان در آن قرار دارید.</li>
+<li><strong>معنی <code>COPY . .</code>:</strong> دو نقطه با فاصله جدا شده‌اند:</li>
+</ol>
+<p>* نقطه‌ی اول: همه‌ی فایل‌ها و پوشه‌های کامپیوتر من (در همین پوشه‌ی فعلی).</p>
+<p>* نقطه‌ی دوم: داخل پوشه‌ی فعلی توی داکر.</p>
+<p>* <strong>به زبان ساده:</strong> همه‌چیز را از کامپیوترم کپی کن توی داکر.</p>
+<ol>
+<li><strong>قانون جادویی ساخت پوشه در داکر:</strong></li>
+</ol>
+<p>* <strong><code>WORKDIR /src</code></strong>: اگر پوشه‌ی <code>/src</code> وجود نداشته باشد، <strong>خودش می‌سازدش</strong> و می‌رود داخل آن.</p>
+<p>* <strong><code>COPY منبع مقصد</code></strong>: اگر پوشه‌های میانیِ در <code>مقصد</code> وجود نداشته باشند (مثل <code>MyApi/</code> که قبلاً با <code>WORKDIR</code> نساخته‌ایم)، <strong>داکر خودش آن‌ها را می‌سازد</strong> و نیازی به <code>mkdir</code> نیست.</p>
+<p>---</p>
+</section>
+<section id="topic-2" class="lesson-section" aria-labelledby="topic-2-title"><p class="section-kicker">بخش 2</p><h2 id="topic-2-title">۲. ساختار پوشه‌ها روی کامپیوتر شما (قبل از شروع)</h2>
+<p>فرض کنید روی کامپیوتر خودتان این ساختار را دارید:</p>
+<div class="code-block"><div class="code-label"><span>نمونهٔ آموزشی</span><span>text</span></div><pre dir="ltr"><code>MySolution/                 &lt;-- این همان پوشه‌ای است که دستور docker build را از تویش می‌زنید
+├── Dockerfile
+├── .dockerignore
+└── MyApi/
+    ├── MyApi.csproj
+    ├── Program.cs
+    └── Controllers/</code></pre></div>
+<p>---</p>
+</section>
+<section id="topic-3" class="lesson-section" aria-labelledby="topic-3-title"><p class="section-kicker">بخش 3</p><h2 id="topic-3-title">۳. کالبدشکافی <code>FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build</code></h2>
+<p>این دستور نقطه شروع یک مرحله از ساخت ایمیج است. اگر آن را تکه‌تکه کنیم:</p>
+<div class="table-wrap"><table class="diagnostic-table"><tbody>
+<tr><th scope="col">بخش دستور</th><th scope="col">معنی دقیق</th><th scope="col">مثال روزمره</th></tr>
+<tr><td><strong><code>FROM</code></strong></td><td>شروع یک مرحله جدید و تعیین ایمیج پایه</td><td>«از این جعبه آماده شروع کن»</td></tr>
+<tr><td><strong><code>mcr.microsoft.com/dotnet/sdk:8.0</code></strong></td><td>آدرس کامل ایمیج + نام آن + نسخه (Tag)</td><td>«جعبه ابزار دات‌نت ۸ ساخت مایکروسافت»</td></tr>
+<tr><td><strong><code>AS build</code></strong></td><td>نام مستعار (Alias) برای همین مرحله در همین <code>Dockerfile</code></td><td>«برچسب میز کار شماره ۱: <code>build</code>»</td></tr>
+</tbody></table></div>
+<p><em> <strong><code>mcr.microsoft.com</code></strong>: مخفف </em>Microsoft Container Registry* (مخزن رسمی ایمیج‌های مایکروسافت).</p>
+<p>* <strong><code>dotnet/sdk</code></strong>: ایمیج دارای ابزارهای کامل توسعه (کامپایلر، <code>restore</code>، <code>build</code>، <code>publish</code>).</p>
+<p>* <strong><code>:8.0</code></strong>: برچسب نسخه (Tag) که مشخص می‌کند نسخه ۸.۰ را می‌خواهیم (نه ۷ یا <code>latest</code>).</p>
+<p>* <strong><code>AS build</code></strong>: هیچ ایمیجی در هارد ذخیره نمی‌کند؛ فقط یک برچسب موقت داخل همین فایل است تا در مرحله بعد با <code>--from=build</code> به آن ارجاع دهیم.</p>
+<p>---</p>
+</section>
+<section id="topic-4" class="lesson-section" aria-labelledby="topic-4-title"><p class="section-kicker">بخش 4</p><h2 id="topic-4-title">۴. مقایسه ایمیج‌های <code>runtime</code>، <code>aspnet</code> و <code>sdk</code> در دات‌نت</h2>
+<p>هر ایمیج بعدی، همه‌ی قابلیت‌های قبلی را به‌علاوه ابزارهای بیشتر دارد. قاعده ساده: <strong>برای کامپایل از <code>sdk</code> و برای اجرا از سبک‌ترین ایمیجِ ممکن استفاده کنید.</strong></p>
+<div class="table-wrap"><table class="diagnostic-table"><tbody>
+<tr><th scope="col">ایمیج</th><th scope="col">چه چیزی داخلش است؟</th><th scope="col">حجم تقریبی</th><th scope="col">کاربرد اصلی</th></tr>
+<tr><td><strong><code>dotnet/runtime</code></strong></td><td>فقط <code>.NET Runtime</code></td><td>کمترین</td><td>Console App، Worker Service، Background Service</td></tr>
+<tr><td><strong><code>dotnet/aspnet</code></strong></td><td><code>runtime</code> + کتابخانه‌های ASP.NET Core (مثل Kestrel و MVC)</td><td>متوسط</td><td>Web API، MVC، Razor Pages، Blazor Server</td></tr>
+<tr><td><strong><code>dotnet/sdk</code></strong></td><td><code>aspnet</code> + کامپایلر و ابزارهای <code>dotnet build/publish/restore</code></td><td>بیشترین</td><td>مرحله اول Multi-stage build، CI/CD، توسعه</td></tr>
+</tbody></table></div>
+<aside class="lesson-note"><strong>بیلد بدون نصب SDK روی میزبان</strong><span>اگر SDK دات‌نت روی سیستم نصب نیست، می‌توانید SDK را فقط در یک Container موقت اجرا کنید. این نمونه برای Bash است و باید از ریشهٔ مخزن اجرا شود؛ پوشهٔ جاری به مسیر /src داخل Container متصل می‌شود.</span></aside>
+<div class="code-block"><div class="code-label"><span>Build پروژه با SDK داخل Container</span><span>Bash</span></div><pre dir="ltr"><code>docker run --rm -v "$(pwd):/src" -w /src mcr.microsoft.com/dotnet/sdk:10.0 dotnet build</code></pre></div>
+<p><code>--rm</code> کانتینر موقت را بعد از پایان حذف می‌کند. <code>-v</code> پوشهٔ پروژه را به <code>/src</code> وصل می‌کند و <code>-w /src</code> دستور را از همان مسیر اجرا می‌کند. اگر Solution یا پروژه در زیرپوشه است، مسیر دستور <code>dotnet build</code> را با ساختار واقعی پروژه تطبیق دهید. در PowerShell مسیر Volume را با قالب مناسب Docker Desktop همان سیستم وارد کنید.</p></section>
+<section id="topic-5" class="lesson-section" aria-labelledby="topic-5-title"><p class="section-kicker">بخش 5</p><h2 id="topic-5-title">۵. <code>Dockerfile</code> کامل و بهینه (Multi-stage Build) برای ASP.NET Core</h2>
+<div class="code-block"><div class="code-label"><span>نمونهٔ آموزشی</span><span>dockerfile</span></div><pre dir="ltr"><code>FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+
+WORKDIR /src
+
+COPY [&quot;MyApi/MyApi.csproj&quot;, &quot;MyApi/&quot;]
+
+RUN dotnet restore &quot;MyApi/MyApi.csproj&quot;
+
+COPY . .
+
+WORKDIR &quot;/src/MyApi&quot;
+
+RUN dotnet publish &quot;MyApi.csproj&quot; -c Release -o /app/publish /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
+
+WORKDIR /app
+
+EXPOSE 8080
+
+ENV ASPNETCORE_URLS=http://+:8080
+
+COPY --from=build /app/publish .
+
+ENTRYPOINT [&quot;dotnet&quot;, &quot;MyApi.dll&quot;]</code></pre></div>
+<p>---</p>
+</section>
+<section id="topic-6" class="lesson-section" aria-labelledby="topic-6-title"><p class="section-kicker">بخش 6</p><h2 id="topic-6-title">۶. توضیح خط‌به‌خط + ارجاعات و سوال‌های پرتکرار</h2>
+<div class="code-block"><pre dir="ltr"><code>FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build</code></pre></div>
+<p>* <strong>چه کاری می‌کند؟</strong> یک محیط ایزوله از مایکروسافت می‌گیرد که <code>.NET 8 SDK</code> رویش نصب است و نام موقت آن را <code>build</code> می‌گذارد.</p>
+<p>* <strong>چرا با وجود SDK روی ویندوز، دوباره دانلود می‌کنیم؟</strong> چون کانتینر ایزوله است و به SDK سیستم میزبان تکیه نمی‌کند تا بیلد روی همه سرورها تکرارپذیر باشد.</p>
+<p>* <strong>ارجاع به خطوط بعدی:</strong> برچسب <code>build</code> در <strong>خط 12</strong> (<code>--from=build</code>) دوباره صدا زده می‌شود.</p>
+<div class="code-block"><pre dir="ltr"><code>WORKDIR /src</code></pre></div>
+<p>* <strong>چه کاری می‌کند؟</strong> پوشه <code>/src</code> را داخل محیط مرحله اول می‌سازد (اگر نباشد) و اشاره‌گر مکان فعلی را روی آن می‌گذارد.</p>
+<p>* <strong>آیا این پوشه روی هارد ویندوز من ساخته می‌شود؟</strong> خیر، کاملاً داخل فضای ایزوله مرحله ساخت است.</p>
+<p>* <strong>ارجاع به خطوط بعدی:</strong> تا وقتی <code>WORKDIR</code> عوض نشود، مقصد دستورات بعدی (مثل <strong>خط 3</strong> و <strong>خط 5</strong>) همین <code>/src</code> است.</p>
+<div class="code-block"><pre dir="ltr"><code>COPY ["MyApi/MyApi.csproj", "MyApi/"]</code></pre></div>
+<p>* <strong>چه کاری می‌کند؟</strong> فقط فایل <code>MyApi.csproj</code> را از کامپیوتر شما (سمت چپ) برمی‌دارد و در مقصد <code>/src/MyApi/</code> (سمت راست) قرار می‌دهد.</p>
+<p>* <strong>چرا پوشه <code>MyApi</code> را قبلاً نساختیم؟</strong> چون دستور <code>COPY</code> خودش پوشه‌ی مقصد (<code>MyApi/</code>) را می‌سازد! نتیجه بعد از این خط:</p>
+<div class="code-block"><div class="code-label"><span>ساختار فایل پس از کپی پروژه</span><span>Directory</span></div><pre dir="ltr"><code>/src/
+└── MyApi/
+    └── MyApi.csproj</code></pre></div>
+<p>* <strong>چرا فقط همین یک فایل کپی شد؟</strong> برای استفاده از کش (Cache). اگر کدهای C# عوض شوند ولی <code>.csproj</code> تغییر نکرده باشد، <strong>خط 4</strong> پکیج‌های NuGet را دوباره دانلود نمی‌کند.</p>
+<div class="code-block"><pre dir="ltr"><code>RUN dotnet restore "MyApi/MyApi.csproj"</code></pre></div>
+<p>* <strong>چه کاری می‌کند؟</strong> پکیج‌های NuGet تعریف‌شده در فایل کپی‌شده از <strong>خط 3</strong> را دانلود و داخل کش همین مرحله ذخیره می‌کند تا در <strong>خط 7</strong> آماده باشند.</p>
+<div class="code-block"><pre dir="ltr"><code>COPY . .</code></pre></div>
+<p>* <strong>چه کاری می‌کند؟</strong> تمام فایل‌های باقی‌مانده از پوشه پروژه را به <code>/src</code> (تنظیم‌شده در <strong>خط 2</strong>) کپی می‌کند.</p>
+<p>* <strong>مگه <code>MyApi.csproj</code> در خط 3 کپی نشده بود؟</strong> بله، روی هم نوشته می‌شود (Overwrite)، اما چون فایل‌های <code>.cs</code> این‌جا وارد می‌شوند، تغییر در کدهای C# فقط از <strong>خط 5</strong> به بعد کش را باطل می‌کند، نه <strong>خط 4</strong> را.</p>
+<div class="code-block"><pre dir="ltr"><code>WORKDIR "/src/MyApi"</code></pre></div>
+<p>* <strong>چه کاری می‌کند؟</strong> مسیر کاری را از <code>/src</code> (خط 2) به <code>/src/MyApi</code> تغییر می‌دهد تا دستور <strong>خط 7</strong> داخل همان پوشه اجرا شود.</p>
+<p>* <strong>چرا نقل‌قول (<code>""</code>) گذاشتیم؟</strong> عادت ایمن برای جلوگیری از خطا در صورت وجود فاصله (Space) در مسیر.</p>
+<div class="code-block"><pre dir="ltr"><code>RUN dotnet publish "MyApi.csproj" -c Release -o /app/publish /p:UseAppHost=false</code></pre></div>
+<p>* <strong>چه کاری می‌کند؟</strong> پروژه را با کدهای کپی‌شده از <strong>خط 5</strong> و پکیج‌های <strong>خط 4</strong> در حالت <code>Release</code> کامپایل می‌کند.</p>
+<p>* <strong><code>-o /app/publish</code></strong>: خروجی‌ها را در پوشه <code>/app/publish</code> (در ریشه مرحله <code>build</code>) می‌ریزد. اگر نباشد، خودش می‌سازد.</p>
+<p>* <strong><code>/p:UseAppHost=false</code></strong>: فایل اجرایی <code>.exe</code> مخصوص پلتفرم نمی‌سازد، چون با دستور <code>dotnet</code> اجرا می‌شود.</p>
+<p>* <strong>ارجاع به خطوط بعدی:</strong> پوشه <code>/app/publish</code> در <strong>خط 12</strong> خوانده می‌شود.</p>
+<div class="code-block"><pre dir="ltr"><code>FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final</code></pre></div>
+<p>* <strong>چه کاری می‌کند؟</strong> یک محیط جدید، تمیز و سبک‌تر فقط برای اجرای برنامه باز می‌کند و نام آن را <code>final</code> می‌گذارد.</p>
+<p>* <strong>آیا خط‌های ۱ تا ۷ پریدند؟</strong> برای فایل‌سیستم این مرحله بله (یک صفحه سفید است)، اما مرحله <code>build</code> هنوز در حافظه ساخت هست تا <strong>خط 12</strong> از آن کپی بگیرد. در پایان <code>docker build</code>، مرحله <code>build</code> دور ریخته می‌شود و فقط مرحله <code>final</code> در ایمیج نهایی می‌ماند.</p>
+<div class="code-block"><pre dir="ltr"><code>WORKDIR /app</code></pre></div>
+<p>* <strong>چه کاری می‌کند؟</strong> پوشه <code>/app</code> را در مرحله <code>final</code> (متفاوت از <code>/app/publish</code> در مرحله <code>build</code>) می‌سازد و وارد آن می‌شود.</p>
+<p>* <strong>ارجاع به خطوط بعدی:</strong> نقطه <code>.</code> در <strong>خط 12</strong> به همین <code>/app</code> اشاره دارد.</p>
+<div class="code-block"><pre dir="ltr"><code>EXPOSE 8080</code></pre></div>
+<p>* <strong>چه کاری می‌کند؟</strong> صرفاً یک برچسب/مستندسازی است که اعلام می‌کند برنامه داخل کانتینر روی پورت <code>8080</code> گوش می‌دهد. به‌تنهایی پورت را به بیرون سیستم باز نمی‌کند.</p>
+<div class="code-block"><pre dir="ltr"><code>ENV ASPNETCORE_URLS=http://+:8080</code></pre></div>
+<p>* <strong>چه کاری می‌کند؟</strong> به وب‌سرور Kestrel می‌گوید روی همه‌ی آدرس‌های شبکه (<code>+</code>) و پورت <code>8080</code> داخل کانتینر گوش بدهد تا از بیرون قابل دسترس باشد.</p>
+<div class="code-block"><pre dir="ltr"><code>COPY --from=build /app/publish .</code></pre></div>
+<p>* <strong>چه کاری می‌کند؟</strong> انتقال یک‌طرفه فایل‌ها در لحظه بیلد! از مرحله اول (<code>build</code> نام‌گذاری‌شده در <strong>خط 1</strong>)، پوشه <code>/app/publish</code> (ساخته‌شده در <strong>خط 7</strong>) را می‌خواند و در مسیر کاری فعلی (<code>final</code>، یعنی <code>/app</code> از <strong>خط 9</strong>) کپی می‌کند.</p>
+<div class="code-block"><pre dir="ltr"><code>ENTRYPOINT ["dotnet", "MyApi.dll"]</code></pre></div>
+<p>* <strong>چه کاری می‌کند؟</strong> فرمان اصلی شروع کانتینر را تعیین می‌کند. به‌محض روشن شدن کانتینر، برنامه با فایل‌های کپی‌شده در <strong>خط 12</strong> و تنظیمات <strong>خط 11</strong> اجرا می‌شود. (اگر اسم DLL پروژه شما متفاوت است، این نام را عوض کنید).</p>
+<p>---</p>
+</section>
+<section id="topic-7" class="lesson-section" aria-labelledby="topic-7-title"><p class="section-kicker">بخش 7</p><h2 id="topic-7-title">۷. فایل <code>.dockerignore</code> مخصوص دات‌نت</h2>
+<p>حتماً کنار <code>Dockerfile</code> قرار دهید تا فایل‌های اضافی و سنگین وارد <code>build context</code> نشوند:</p>
+<div class="code-block"><div class="code-label"><span>نمونهٔ آموزشی</span><span>gitignore</span></div><pre dir="ltr"><code>**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/.git/
+**/*.user</code></pre></div>
+<p>---</p>
+</section>
+<section id="topic-8" class="lesson-section" aria-labelledby="topic-8-title"><p class="section-kicker">بخش 8</p><h2 id="topic-8-title">۸. دستورات ترمینال و بررسی خروجی</h2>
+<p>### ۱. ساخت Image</p>
+<div class="code-block"><div class="code-label"><span>نمونهٔ آموزشی</span><span>bash</span></div><pre dir="ltr"><code>docker build -t my-dotnet-api:1.0 .</code></pre></div>
+<div class="code-block"><pre dir="ltr"><code>-t my-dotnet-api:1.0</code></pre></div><p>گزینهٔ <code>-t</code> برای نام‌گذاری و نسخه‌گذاری Image است. در این مثال نام Image برابر <code>my-dotnet-api</code> و Tag آن <code>1.0</code> است.</p>
+<div class="code-block"><pre dir="ltr"><code>.</code></pre></div><p>نقطه، پوشهٔ جاری ترمینال را به‌عنوان Build Context انتخاب می‌کند؛ فایل Dockerfile و فایل‌های موردنیاز دستورهای <code>COPY</code> باید داخل همین محدوده باشند.</p>
+<p>### ۲. اجرای کانتینر</p>
+<div class="code-block"><div class="code-label"><span>نمونهٔ آموزشی</span><span>bash</span></div><pre dir="ltr"><code>docker run -d -p 5000:8080 --name api-dev my-dotnet-api:1.0</code></pre></div>
+<div class="code-block"><pre dir="ltr"><code>-d</code></pre></div><p>کانتینر را در پس‌زمینه اجرا می‌کند و ترمینال را برای فرمان بعدی آزاد می‌گذارد.</p>
+<div class="code-block"><pre dir="ltr"><code>-p 5000:8080</code></pre></div><p>پورت <code>5000</code> روی میزبان را به پورت <code>8080</code> داخل کانتینر وصل می‌کند؛ برنامه در این مثال باید داخل کانتینر روی 8080 گوش بدهد.</p>
+<div class="code-block"><pre dir="ltr"><code>--name api-dev</code></pre></div><p>نام قابل‌خواندن <code>api-dev</code> را به کانتینر می‌دهد تا در فرمان‌هایی مثل <code>docker logs</code> و <code>docker stop</code> از آن استفاده کنیم.</p>
+<p>### ۳. بررسی لاگ‌ها</p>
+<div class="code-block"><div class="code-label"><span>نمونهٔ آموزشی</span><span>bash</span></div><pre dir="ltr"><code>docker logs -f api-dev</code></pre></div>
+<div class="code-block"><pre dir="ltr"><code>-f</code></pre></div><p>گزینهٔ follow است؛ لاگ‌های تازه را پیوسته نشان می‌دهد. برای پایان نمایش زنده <code>Ctrl + C</code> را بزنید.</p>
+<p>### ۴. مطمئن شدن از کپی شدن فایل‌ها در مرحله نهایی</p>
+<div class="code-block"><div class="code-label"><span>نمونهٔ آموزشی</span><span>bash</span></div><pre dir="ltr"><code>docker run --rm --entrypoint ls my-dotnet-api:1.0 -la /app</code></pre></div>
+<div class="code-block"><pre dir="ltr"><code>--rm</code></pre></div><p>پس از پایان اجرای آزمایشی، کانتینر را خودکار حذف می‌کند.</p>
+<div class="code-block"><pre dir="ltr"><code>--entrypoint ls</code></pre></div><p>فرمان اصلی Image را موقتاً با <code>ls</code> عوض می‌کند تا محتویات <code>/app</code> دیده شود.</p>
+<p>* <strong>نشانه موفقیت:</strong> دیدن <code>MyApi.dll</code> و وابستگی‌ها (و ندیدن فایل‌های <code>.cs</code> یا پوشه <code>obj</code>).</p>
+<p>---</p>
+</section>
+<section id="topic-9" class="lesson-section" aria-labelledby="topic-9-title"><p class="section-kicker">بخش 9</p><h2 id="topic-9-title">۹. اتصال به SQL Server با Docker Compose (<code>compose.yaml</code>)</h2>
+<p>وقتی پروژه به SQL Server نیاز دارد، به‌جای اجرای دستی چند دستور، از <code>compose.yaml</code> استفاده کنید:</p>
+<div class="code-block"><div class="code-label"><span>نمونهٔ آموزشی</span><span>yaml</span></div><pre dir="ltr"><code>services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sql-dev
+    environment:
+      ACCEPT_EULA: &quot;Y&quot;
+      MSSQL_SA_PASSWORD: &quot;YourStrong!Password123&quot;
+      MSSQL_PID: &quot;Developer&quot;
+    ports:
+      - &quot;1433:1433&quot;
+    volumes:
+      - sql_data:/var/opt/mssql
+    healthcheck:
+      test: [&quot;CMD-SHELL&quot;, &quot;/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P &#x27;YourStrong!Password123&#x27; -C -Q &#x27;SELECT 1&#x27; || exit 1&quot;]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: MyApi/Dockerfile
+    container_name: dotnet-api
+    ports:
+      - &quot;5000:8080&quot;
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: &quot;Server=sqlserver,1433;Database=MyAppDb;User Id=sa;Password=YourStrong!Password123;TrustServerCertificate=True;&quot;
+
+volumes:
+  sql_data:</code></pre></div>
+<p>### نکات کلیدی در Compose:</p>
+<p>* <strong><code>ports: - "1433:1433"</code></strong>: پورت <code>1433</code> سیستم شما را به پورت <code>1433</code> کانتینر SQL وصل می‌کند تا از SSMS به <code>localhost,1433</code> وصل شوید.</p>
+<p>* <strong><code>volumes: - sql_data:/var/opt/mssql</code></strong>: دیتابیس را بیرون از کانتینر روی حافظه دائمی (<code>sql_data</code>) نگه می‌دارد تا با پاک شدن کانتینر، داده‌ها از بین نروند.</p>
+<p>* <strong><code>depends_on</code> با <code>service_healthy</code></strong>: به API می‌گوید صبر کند تا SQL Server کاملاً آماده پاسخ‌گویی شود.</p>
+<p>* <strong><code>Server=sqlserver,1433</code></strong>: در شبکه داخلی Compose، نام سرویس (<code>sqlserver</code>) همان آدرس میزبان است (نه <code>localhost</code>).</p>
+<p>* <strong><code>TrustServerCertificate=True;</code></strong>: در Connection String ضروری است تا خطای گواهی TLS پیش‌فرض کانتینر SQL Server رخ ندهد.</p>
+<p>### اجرای Compose:</p>
+<div class="code-block"><div class="code-label"><span>نمونهٔ آموزشی</span><span>bash</span></div><pre dir="ltr"><code>docker compose up -d --build</code></pre></div>
+<p>* <strong><code>up</code></strong>: همه‌ی سرویس‌های داخل <code>compose.yaml</code> را می‌سازد و روشن می‌کند.</p>
+<p>* <strong><code>-d</code></strong>: در پس‌زمینه.</p>
+<p>* <strong><code>--build</code></strong>: در صورت تغییر کدها، ایمیج جدید را قبل از اجرا دوباره می‌سازد.</p>
+</section><section id="server-flow" class="lesson-section"><p class="section-kicker">استقرار</p><h2>Dockerfile چطور برنامه را به سرور می‌رساند؟</h2><p>خود Dockerfile برنامه را به سرور نمی‌فرستد؛ این فایل روش ساخت را تعریف می‌کند. CI Runner یا ماشین توسعه با <code>docker build</code> از آن Image می‌سازد، آزمون‌ها را اجرا می‌کند و Image نسخه‌دار را به Container Registry Push می‌کند. سرور همان Image را Pull کرده و به عنوان Container اجرا می‌کند.</p><div class="code-block"><div class="code-label"><span>مسیر انتشار</span><span>CI/CD</span></div><pre dir="ltr"><code>Git Push → CI: restore / build / test
+        → docker build -t registry.example.com/api:COMMIT_SHA .
+        → docker push registry.example.com/api:COMMIT_SHA
+Server  → docker pull registry.example.com/api:COMMIT_SHA
+        → docker run ... registry.example.com/api:COMMIT_SHA</code></pre></div><p>در نتیجه، سرور لازم نیست سورس را کامپایل کند یا SDK توسعه داشته باشد. Image دقیقاً تست‌شده را با Tag یکتا مانند Commit SHA منتشر و همان نسخه را اجرا کنید. Connection String و Secretها را در زمان اجرا تزریق کنید؛ آن‌ها را در Dockerfile یا Image قرار ندهید.</p><h3>موارد لازم هنگام استقرار</h3><ul><li>پورت داخلی برنامه را به پورت میزبان وصل کنید و Firewall و TLS یا Reverse Proxy را تنظیم کنید.</li><li>برای دادهٔ SQL از Volume پایدار و Backup قابل‌بازیابی استفاده کنید.</li><li>Health Check، لاگ، مانیتورینگ، محدودیت منابع و سیاست Restart را مشخص کنید.</li><li>نسخهٔ قبلی Image را نگه دارید و روش Rollback را تمرین کنید؛ تغییر ناسازگار دیتابیس ممکن است بازگشت برنامه را دشوار کند.</li></ul><p>Compose برای اجرای API و SQL در توسعه مناسب است. در Production، مدیریت Secret، Backup، شبکه و دسترسی را طبق پلتفرم سرور طراحی کنید.</p></section></div><section id="gitlab-kubernetes" class="lesson-section"><p class="section-kicker">استقرار عملی</p><h2>استقرار با GitLab CI/CD و Kubernetes</h2><p>در این مسیر، GitLab Pipeline سورس را بررسی و تست می‌کند، با Dockerfile یک Image می‌سازد و آن را در GitLab Container Registry نگه می‌دارد. Kubernetes خود Image را از Registry دریافت و به صورت Pod اجرا می‌کند. پس هر ابزار نقش جدا دارد: Dockerfile دستور ساخت، GitLab اتوماسیون Build و انتشار، Registry محل نگهداری Image و Kubernetes مدیریت اجرای آن در کلاستر است.</p><h3>۱. ساخت و Push در GitLab CI</h3><p>Runner باید به Docker daemon یا ابزار Build سازگار دسترسی داشته باشد. متغیرهای Registry را به صورت امن نگه دارید. Image را با Commit SHA برچسب بزنید تا هر انتشار قابل ردیابی و برگشت باشد.</p><div class="code-block"><div class="code-label"><span>نمونهٔ کد</span><span>Code</span></div><pre dir="ltr"><code>build-image:
+  stage: build
+  image: docker:cli
+  services:
+    - name: docker:dind
+      alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin &lt;&lt;&lt; "$CI_REGISTRY_PASSWORD"
+    - docker build -t "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA" .
+    - docker push "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA"</code></pre></div><p>این قطعه فقط الگوی آموزشی است: Docker-in-Docker معمولاً به Runner مناسب و تنظیمات امنیتی نیاز دارد. در پروژهٔ واقعی روش Build مصوب شرکت را استفاده کنید، نسخهٔ ابزارها را pin کنید و Secret را در لاگ چاپ نکنید. برای Deploy، Job بعدی باید به Kubernetes با هویت محدود و ترجیحاً OIDC/Agent متصل شود؛ Credential کلاستر را در Repository قرار ندهید.</p><h3>۲. معرفی نسخه به Kubernetes</h3><p>یک Deployment مشخص می‌کند چه Imageای و با چند Replica اجرا شود. پس از Push موفق، Pipeline می‌تواند manifest را با Tag همان Commit به‌روز کند و Rollout را بررسی کند.</p><div class="code-block"><div class="code-label"><span>نمونهٔ کد</span><span>Code</span></div><pre dir="ltr"><code>kubectl set image deployment/my-api \
+  my-api="$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA" \
+  --namespace production
+kubectl rollout status deployment/my-api --namespace production --timeout=180s</code></pre></div><p>در Deployment باید Registry authentication (مثلاً imagePullSecret)، readiness و liveness probe، resource requests/limits و تعداد Replicaها تعریف شوند. Service دسترسی داخلی به Podها می‌دهد و Ingress یا Gateway مسیر ورودی و TLS را مدیریت می‌کند. Configuration و Secretهای برنامه از ConfigMap و Secret یا سامانهٔ مدیریت Secret شرکت تأمین می‌شوند.</p><h3>ترتیب مسئولیت‌ها و بازگشت نسخه</h3><ol><li>Merge به Branch موردنظر Pipelineهای Restore، Build و Test را اجرا می‌کند.</li><li>GitLab Image تغییرناپذیر و نسخه‌دار را Build و Push می‌کند.</li><li>Deploy با مجوز محدود، همان Tag یا بهتر از آن Digest را در Deployment قرار می‌دهد.</li><li>Kubernetes Podهای جدید را بالا می‌آورد؛ readiness probe تعیین می‌کند چه زمانی ترافیک بگیرند.</li><li>Pipeline rollout و سلامت سرویس را بررسی می‌کند. اگر نسخه ناسالم بود، نسخهٔ سالم قبلی را بازمی‌گرداند.</li></ol><div class="code-block"><div class="code-label"><span>نمونهٔ کد</span><span>Code</span></div><pre dir="ltr"><code>kubectl rollout undo deployment/my-api --namespace production
+kubectl rollout status deployment/my-api --namespace production</code></pre></div><p>برای جلوگیری از انتشار ناقص، Production را با Protected Environment و تأییدهای لازم کنترل کنید. مهاجرت دیتابیس باید با نسخهٔ قبلی و جدید سازگار طراحی شود؛ Rollback کردن Deployment الزاماً تغییر Schema را برنمی‌گرداند.</p></section><section id="interview-questions" class="lesson-section"><p class="section-kicker">مرور مصاحبه</p><h2>پرسش‌های رایج مصاحبه و پاسخ پیشنهادی</h2><p>این پرسش‌ها حول تصمیم‌ها و رخدادهای عملی طراحی شده‌اند؛ در مصاحبه پاسخ را با تجربه و جزئیات سامانهٔ خودتان کامل کنید.</p>
+<h3>1. تفاوت COPY و ADD در Dockerfile چیست؟ کدام را انتخاب می‌کنید؟</h3><p><strong>پاسخ:</strong> هر دو فایل را به Image اضافه می‌کنند. <code>COPY</code> برای کپی‌کردن فایل و پوشه از build context به مقصد داخل Image است و رفتار ساده و قابل‌پیش‌بینی دارد. <code>ADD</code> علاوه بر کپی، قابلیت‌های دیگری مثل بازکردن خودکار آرشیو محلی tar و دریافت منبع از URL دارد. در بیشتر موارد <code>COPY</code> را انتخاب می‌کنم چون قصد را روشن می‌کند؛ اگر استخراج آرشیو لازم باشد از <code>ADD</code> استفاده می‌کنم و برای دانلود وابستگی‌ها معمولاً دستور دانلودی با بررسی checksum می‌نویسم تا محتوا قابل‌اعتماد و قابل‌تکرار باشد.</p><div class="code-block"><div class="code-label"><span>نمونهٔ کد</span><span>Code</span></div><pre dir="ltr"><code>COPY ./publish/ /app/
+ADD package.tar /opt/package/</code></pre></div>
+<h3>2. تفاوت ENTRYPOINT و CMD چیست؟</h3><p><strong>پاسخ:</strong> <code>ENTRYPOINT</code> برنامهٔ اصلی کانتینر را مشخص می‌کند. <code>CMD</code> فرمان پیش‌فرض یا آرگومان‌های پیش‌فرض را تعیین می‌کند و با آرگومان زمان اجرای <code>docker run</code> به‌سادگی جایگزین می‌شود. وقتی هر دو به فرم JSON (exec form) باشند، مقدار <code>CMD</code> به آرگومان‌های <code>ENTRYPOINT</code> اضافه می‌شود. برای سرویس .NET معمولاً برنامه را در <code>ENTRYPOINT</code> و آرگومان‌های قابل‌تغییر را در <code>CMD</code> می‌گذارم.</p><div class="code-block"><div class="code-label"><span>نمونهٔ کد</span><span>Code</span></div><pre dir="ltr"><code>ENTRYPOINT ["dotnet", "MyApi.dll"]
+CMD ["--urls", "http://+:8080"]</code></pre></div><p>در این مثال اجرای عادی، برنامه را با آرگومان URL آغاز می‌کند؛ می‌توان آرگومان پیش‌فرض را هنگام اجرا تغییر داد. فرم shell ممکن است سیگنال‌ها را از طریق shell عبور دهد و رفتار فرایند اصلی را پیچیده کند، بنابراین برای سرویس‌ها معمولاً exec form مناسب‌تر است.</p><h3>3. Dockerfile چه تفاوتی با Docker Image و Container دارد؟</h3><p><strong>پاسخ:</strong> Dockerfile دستورهای ساخت را نگه می‌دارد. اجرای <code>docker build</code> از آن Image نسخه‌دار تولید می‌کند. Container نمونهٔ در حال اجرای Image است که تنظیمات زمان اجرا مانند پورت و متغیرهای محیطی می‌گیرد. بنابراین Dockerfile خودش برنامه را اجرا یا به سرور ارسال نمی‌کند.</p>
+<h3>4. چرا در برنامهٔ .NET از Multi-stage build استفاده می‌کنید؟</h3><p><strong>پاسخ:</strong> مرحلهٔ اول از SDK برای Restore و Publish استفاده می‌کند و مرحلهٔ نهایی فقط خروجی Publish و Runtime لازم را می‌گیرد. این کار ابزارهای توسعه را از Image اجرایی حذف می‌کند و معمولاً Image نهایی را کوچک‌تر و سطح حمله را محدودتر می‌سازد. باید سازگاری نسخهٔ SDK و Runtime و فایل‌های موردنیاز برنامه را هم بررسی کرد.</p>
+<h3>5. در GitLab CI چطور Image را Build و منتشر می‌کنید؟</h3><p><strong>پاسخ:</strong> یک Job پس از تست موفق، Dockerfile را با Runner و روش Build مجاز شرکت می‌سازد، با متغیرهای امن به GitLab Container Registry وارد می‌شود و Image را Push می‌کند. برای ردیابی از Tag یکتا مثل Commit SHA استفاده می‌کنم و مراحل Deploy را به همان Image وصل می‌کنم، نه اینکه روی سرور دوباره از سورس Build کنم. روش دقیق daemon یا BuildKit را با محدودیت‌های Runner هماهنگ می‌کنم.</p>
+<h3>6. چرا استفاده از latest برای Production خطر دارد؟</h3><p><strong>پاسخ:</strong> این Tag ممکن است به Image دیگری اشاره کند و معلوم نمی‌کند کدام Commit واقعاً اجرا می‌شود؛ Rollback و عیب‌یابی را هم مبهم می‌کند. Tag یکتای Commit بهتر است و Digest از تغییرپذیری Tag جلوگیری می‌کند. در Manifest یا ابزار استقرار، نسخهٔ دقیق را ثبت می‌کنم.</p>
+<h3>7. اگر Pod پس از انتشار بالا نیاید، چطور عیب‌یابی می‌کنید؟</h3><p><strong>پاسخ:</strong> اول وضعیت را با <code>kubectl get pods</code> و <code>kubectl describe pod</code> می‌بینم، سپس رویدادها و <code>kubectl logs</code> را بررسی می‌کنم. برای <code>ImagePullBackOff</code> نام Image، Tag، دسترسی Registry و imagePullSecret را چک می‌کنم. برای CrashLoopBackOff فرمان شروع، متغیرها، Secretها، اتصال دیتابیس و لاگ برنامه را بررسی می‌کنم. readiness و liveness probe را هم جدا از خطای خود برنامه تحلیل می‌کنم.</p>
+<h3>8. readiness و liveness probe چه تفاوتی دارند؟</h3><p><strong>پاسخ:</strong> readiness مشخص می‌کند Pod آمادهٔ دریافت ترافیک هست یا نه؛ اگر شکست بخورد، Pod از Endpointهای سرویس کنار گذاشته می‌شود ولی الزاماً Restart نمی‌شود. liveness تشخیص می‌دهد فرایند دیگر سالم نیست و شکست مکرر می‌تواند باعث Restart کانتینر شود. startup probe برای برنامه‌هایی که دیر بالا می‌آیند فرصت شروع فراهم می‌کند تا probeهای دیگر زودهنگام شکست نخورند.</p>
+<h3>9. چطور Deploy را بدون قطعی انجام می‌دهید و موفقیتش را می‌سنجید؟</h3><p><strong>پاسخ:</strong> Deployment با RollingUpdate و چند Replica، readiness probe و تنظیم درست <code>maxUnavailable</code>/<code>maxSurge</code> نسخهٔ جدید را تدریجی جایگزین می‌کند. در Pipeline پس از اعمال Manifest، <code>kubectl rollout status</code> را با Timeout اجرا می‌کنم و در کنار آن سلامت Endpoint و شاخص‌های خطا را بررسی می‌کنم. موفقیت Apply شدن Manifest به تنهایی اثبات سلامت سرویس نیست.</p>
+<h3>10. اگر انتشار جدید خطا داد، چه می‌کنید؟</h3><p><strong>پاسخ:</strong> ابتدا انتشار را متوقف و اثر را ارزیابی می‌کنم؛ اگر نسخهٔ قبلی با تغییرات بیرونی و دیتابیس سازگار است، به Image قبلی با Tag یا Digest مشخص Rollback می‌کنم و وضعیت Rollout و سلامت سرویس را می‌سنجم. سپس علت را از Eventها، لاگ و متریک‌ها پیدا می‌کنم. Rollback کد، Migration دیتابیس را خودکار برنمی‌گرداند؛ Migration سازگار و برنامهٔ بازگشت جدا لازم است.</p>
+<h3>11. Credentialهای GitLab و Kubernetes را چطور امن می‌کنید؟</h3><p><strong>پاسخ:</strong> Secret را در Repository یا Docker Image نمی‌گذارم. متغیرهای GitLab را Mask و محدود به Environment/Branch می‌کنم و برای دسترسی کلاستر از هویت کوتاه‌عمر و حداقل مجوز، مانند OIDC یا GitLab Agent در صورت پشتیبانی معماری شرکت، استفاده می‌کنم. Production را Protected می‌کنم و دسترسی Deploy و تغییرات را Audit می‌کنم.</p>
+<h3>12. وقتی Job استقرار در GitLab موفق است ولی نسخه در دسترس نیست، چه چیزهایی را بررسی می‌کنید؟</h3><p><strong>پاسخ:</strong> وضعیت Deployment و ReplicaSet، Ready بودن Podها، Eventهای Namespace، selectorهای Service و Endpointها را بررسی می‌کنم. سپس مسیر Ingress/Gateway و DNS/TLS، پورت هدف Service، readiness probe، NetworkPolicy و لاگ اپلیکیشن را دنبال می‌کنم. Job موفق ممکن است فقط API را به‌روزرسانی کرده باشد؛ باید سلامت و دسترسی کاربر نهایی را هم بسنجیم.</p>
+</section><footer class="study-source"><h2>منابع</h2><p>مبنای درس: فایل آموزشی ارائه‌شده. منابع رسمی: <a href="https://docs.docker.com/build/concepts/dockerfile/">Dockerfile reference</a> و <a href="https://learn.microsoft.com/dotnet/core/docker/build-container">Build .NET container images</a>.</p><a href="../">بازگشت به دوآپس و کلاد</a></footer></article></main></div><footer class="course-footer"><span>آکادمی مهندسی نرم‌افزار · Dockerfile</span><a href="../">دوآپس و کلاد</a></footer></body></html>

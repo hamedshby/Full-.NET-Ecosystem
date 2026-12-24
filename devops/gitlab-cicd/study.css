@@ -203,3 +203,11 @@
     min-width: 7rem;
   }
 }
+
+/* Keep English identifiers and code readable in the narrow lesson menu. */
+.gitlab-study-page .course-sidebar a { overflow-wrap: anywhere; word-break: normal; }
+.gitlab-study-page .course-sidebar a code { direction: ltr; unicode-bidi: isolate; white-space: normal; overflow-wrap: anywhere; word-break: normal; }
+
+
+.dockerfile-study-page .lesson-section h2 { max-width: none; font-size: clamp(1.3rem, 2.4vw, 1.8rem); }
+

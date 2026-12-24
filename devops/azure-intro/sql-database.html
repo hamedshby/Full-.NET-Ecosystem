@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ساخت Azure SQL Database و جدول Tasks برای برنامهٔ TaskListLab در مسیر آژور مقدماتی.">
+  <title>Azure SQL Database | آژور مقدماتی</title>
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../site-theme.css">
+  <link rel="stylesheet" href="overview.css">
+  <script src="../../home-theme.js"></script>
+  <style>
+    .lesson { min-width: 0; }
+    .lesson pre { max-width: 100%; overflow-x: auto; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); white-space: pre; tab-size: 4; }
+    .lesson-sections { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+    .lesson .code-block { min-width: 0; margin: 1rem 0; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+    .lesson .code-block-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem .85rem; color: var(--ink); background: var(--surface); }
+    .lesson .code-block-language { font: 600 .9rem/1.4 system-ui, sans-serif; direction: ltr; }
+    .lesson .copy-code-button { border: 1px solid var(--line); border-radius: .45rem; padding: .35rem .7rem; color: var(--ink); background: var(--surface); cursor: pointer; }
+    .lesson .copy-code-button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .lesson .code-block pre { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+    .lesson .code-copy-status { display: block; min-height: 1.4em; padding: 0 .85rem .55rem; color: var(--ink-muted, var(--ink)); font-size: .85rem; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
+  <header class="site-header"><nav class="site-nav" aria-label="ناوبری">
+    <a class="brand" href="../../index.html">آکادمی مهندسی نرم‌افزار</a>
+    <div class="nav-links"><a href="../">دوآپس و کلاد</a><a href="index.html">آژور مقدماتی</a></div>
+  </nav></header>
+  <main id="main-content" class="layout">
+    <details class="contents" open>
+      <summary>فهرست مسیر · ۲۷ ساعت</summary>
+      <nav aria-label="فهرست درس‌های آژور مقدماتی"><ol>
+        <li><a href="index.html">نمای کلی مسیر</a></li>
+        <li><a href="fundamentals.html"><bdi lang="en">Azure Fundamentals</bdi> <span>۲ ساعت</span></a></li>
+        <li><a href="app-service.html"><bdi lang="en">Azure App Service</bdi> <span>۴ ساعت</span></a></li>
+        <li><a aria-current="page" href="sql-database.html"><bdi lang="en">Azure SQL Database</bdi> <span>۲ ساعت</span></a></li>
+        <li><a href="blob-storage.html"><bdi lang="en">Azure Blob Storage</bdi> <span>۳ ساعت</span></a></li>
+        <li><a href="service-bus.html"><bdi lang="en">Azure Service Bus</bdi> <span>۴ ساعت</span></a></li>
+        <li><a href="functions.html"><bdi lang="en">Azure Functions</bdi> <span>۴ ساعت</span></a></li>
+        <li><a href="key-vault.html"><bdi lang="en">Azure Key Vault</bdi> <span>۳ ساعت</span></a></li>
+        <li><a href="devops.html"><bdi lang="en">Azure DevOps</bdi> <span>۵ ساعت</span></a></li>
+      </ol></nav>
+    </details>
+    <article class="lesson">
+      <p class="eyebrow">درس عملی · ۲ ساعت</p>
+      <h1><bdi lang="en">Azure SQL Database</bdi></h1>
+      <p class="intro">در این درس برای برنامهٔ <bdi lang="en">TaskListLab</bdi> پایگاه‌دادهٔ ابری می‌سازید، دو کار نمونه را با <bdi lang="en">SQL</bdi> می‌خوانید، سپس برنامهٔ میزبانی‌شده را با هویت مدیریت‌شده به همان داده وصل می‌کنید. در پایان، مسیر <bdi lang="en">/tasks</bdi> دو ردیف خوانده‌شده از database را برمی‌گرداند.</p>
+      <nav class="lesson-sections" aria-label="بخش‌های این درس">
+        <a href="#concepts">مفهوم‌ها</a>
+        <a href="#create-database">ساخت پایگاه‌داده</a>
+        <a href="#access">ورود و دسترسی شبکه</a>
+        <a href="#seed-tasks">ساخت جدول و دادهٔ نمونه</a>
+        <a href="#app-identity">هویت Web App</a>
+        <a href="#app-code">اتصال در برنامه</a>
+        <a href="#app-network">مسیر شبکه</a>
+        <a href="#verify">بررسی نتیجه</a>
+      </nav>
+      <section id="concepts">
+        <h2>از یک فهرست در برنامه تا دادهٔ ماندگار</h2>
+        <p>در درس <bdi lang="en">App Service</bdi>، برنامهٔ <bdi lang="en">TaskListLab</bdi> با <bdi lang="en">ASP.NET Core</bdi> و <bdi lang="en">.NET 10</bdi> ساخته شد و مسیر <bdi lang="en">/tasks</bdi> دو کار را از حافظهٔ همان فرایند برنامه برمی‌گرداند. با هر بار شروع فرایند برنامه، آرایهٔ نمونه از همان دو مقدار ساخته می‌شود؛ تغییرهایی که فقط در حافظه نگه داشته شوند، پس از پایان آن فرایند باقی نمی‌مانند. پایگاه‌داده داده را جدا از اجرای وب‌برنامه نگه می‌دارد تا برنامه بتواند آن را در درخواست‌های بعدی بخواند.</p>
+        <p><bdi lang="en">Azure SQL Database</bdi> یک پایگاه‌دادهٔ رابطه‌ای مدیریت‌شده است. «رابطه‌ای» یعنی داده‌ها در جدول‌هایی با ستون و ردیف سازمان می‌یابند؛ «مدیریت‌شده» یعنی Azure بخش‌هایی از نگهداری سرویس مانند زیرساخت و پشتیبان‌گیری را اداره می‌کند. هنوز باید مدل داده، دسترسی‌ها، شبکه و هزینهٔ منابع خود را تنظیم و بازبینی کنید.</p>
+        <p>برای تمرین، سه نام را از هم جدا نگه دارید: <bdi lang="en">logical server</bdi> نقطهٔ مدیریتی و نشانی اتصال پایگاه‌داده‌هاست؛ یک <bdi lang="en">database</bdi> ظرف مستقل دادهٔ برنامه است؛ و جدول <code dir="ltr">dbo.Tasks</code> ردیف‌های کار را در همان database نگه می‌دارد. نام <bdi lang="en">logical server</bdi> در فضای Azure باید یکتا باشد و نشانی آن به شکل <code dir="ltr">&lt;server-name&gt;.database.windows.net</code> دیده می‌شود.</p>
+        <p>در این درس از گروه منابع <bdi lang="en">rg-tasklist-lab</bdi> که در درس مقدماتی ساخته شد استفاده می‌کنید. نام database را <code dir="ltr">TaskListLabDb</code> بگذارید؛ اگر این نام از قبل در گروه تمرین وجود دارد، قبل از ساخت دوباره آن منبع را بررسی کنید و نامی یکتا و روشن برای database تمرین انتخاب کنید.</p>
+        <figure class="source-image">
+          <img src="sql-database-connection.png" width="2172" height="724" alt="نمودار رفت‌وبرگشت داده: مرورگر درخواست را به برنامهٔ ASP.NET Core می‌فرستد، برنامه query را برای جدول Tasks در Azure SQL اجرا می‌کند و نتیجه را در مسیر برگشت به مرورگر می‌دهد">
+          <figcaption>مرورگر درخواست را به Web App می‌فرستد؛ برنامه جدول Tasks را از Azure SQL می‌خواند و پاسخ را برمی‌گرداند.</figcaption>
+        </figure>
+      </section>
+      <section id="create-database">
+        <h2>ساخت database با تنظیمات قابل‌بررسی</h2>
+        <p>ساخت منابع Azure به اشتراک فعال و مجوز ساخت نیاز دارد. قبل از فشردن <bdi lang="en">Create</bdi>، اشتراک و گروه منابع را با تمرین خود تطبیق دهید. ناحیه‌ای را انتخاب کنید که برای تمرین مجاز و در دسترس است؛ برای منابعی که بعداً با هم ارتباط دارند، هماهنگی ناحیه معمولاً به کاهش تأخیر کمک می‌کند.</p>
+        <p>ابتدا در <bdi lang="en">Azure Portal</bdi>، <bdi lang="en">Azure SQL</bdi> را جست‌وجو کنید و صفحهٔ ساخت <bdi lang="en">SQL database</bdi> را باز کنید. اگر در صفحهٔ Azure SQL hub گزینهٔ <bdi lang="en">Start free</bdi> برای پایگاه‌دادهٔ رایگان نمایش داده می‌شود، واجدشرایط‌بودن اشتراک را بررسی کنید و فقط وقتی آن را انتخاب کنید که کارت <bdi lang="en">Cost summary</bdi> هزینهٔ برآوردی ماهانهٔ صفر را نشان دهد. پیشنهاد رایگان فعلی سقف مصرف ماهانه دارد؛ در تنظیم آن مشخص کنید پس از رسیدن به سقف، database متوقف شود یا مصرف اضافه هزینه‌دار باشد. پیشنهاد رایگان برای هر نوع اشتراک در دسترس نیست.</p>
+        <p>اگر گزینهٔ رایگان واقعاً در دسترس نیست، صفحهٔ عادی ساخت database می‌تواند منبع هزینه‌دار بسازد. پیش از ادامه، قیمت برآوردشده و گزینه‌های <bdi lang="en">Compute + storage</bdi> را بررسی کنید؛ برای این تمرین منبع پولی را فقط در اشتراکی بسازید که پرداخت آن را مجاز می‌دانید. انتخاب <bdi lang="en">Development</bdi> یا <bdi lang="en">Serverless</bdi> به‌تنهایی به معنای رایگان بودن نیست.</p>
+        <ol class="roadmap">
+          <li>در <bdi lang="en">Subscription</bdi> همان اشتراک مجاز تمرین و در <bdi lang="en">Resource group</bdi> مقدار <bdi lang="en">rg-tasklist-lab</bdi> را انتخاب کنید.</li>
+          <li>در <bdi lang="en">Database name</bdi> مقدار <code dir="ltr">TaskListLabDb</code> را وارد کنید. اگر لازم است logical server تازه بسازید، نام یکتایی انتخاب کنید و اطلاعات آن را یادداشت کنید؛ اگر سرور موجودی برای تمرین و مجاز دارید، همان را انتخاب کنید.</li>
+          <li>یک <bdi lang="en">Workload environment</bdi> و اندازهٔ محاسباتی متناسب با تمرین انتخاب کنید. اگر مسیر ساخت رایگان را انتخاب کرده‌اید، در خلاصه مطمئن شوید نشان رایگان و هزینهٔ ماهانهٔ صفر همچنان دیده می‌شود.</li>
+          <li>در تنظیم شبکه، فقط روش دسترسی تأییدشدهٔ محیط خود را انتخاب کنید. برای اتصال موقت از رایانهٔ تمرین، اگر شبکهٔ شما IP عمومی ثابت/مجاز دارد و سیاست محیط اجازه می‌دهد، دسترسی عمومی محدود به همان IP را تنظیم کنید؛ اگر تمرین شبکهٔ خصوصی مشخصی دارد، همان مسیر را دنبال کنید. <bdi lang="en">Allow Azure services and resources to access this server</bdi> را روشن نکنید.</li>
+          <li><bdi lang="en">Review + create</bdi> را باز کنید و اشتراک، گروه منابع، ناحیه، نام server، نام database، تنظیمات شبکه و خلاصهٔ قیمت را دوباره بخوانید. فقط پس از تطبیق این موارد، ساخت را تأیید کنید.</li>
+        </ol>
+        <p>پس از پایان استقرار، منبع database را باز کنید و در <bdi lang="en">Overview</bdi> نام database و نام logical server را یادداشت کنید. ساخت database هزینه و مصرف واقعی می‌تواند داشته باشد؛ برچسب آزمایش، جای بررسی خلاصهٔ هزینه و وضعیت پیشنهاد رایگان را نمی‌گیرد.</p>
+      </section>
+      <section id="access">
+        <h2>هویت ورود و دسترسی شبکه دو کنترل جدا هستند</h2>
+        <p><bdi lang="en">Authentication</bdi> مشخص می‌کند چه هویتی وارد می‌شود؛ مجوزهای database مشخص می‌کنند آن هویت چه کاری می‌تواند انجام دهد. <bdi lang="en">Firewall rule</bdi> مشخص می‌کند اتصال شبکه از کدام IP یا شبکه اجازهٔ رسیدن به server را دارد. بازشدن مسیر شبکه به‌تنهایی هویت را مجاز نمی‌کند و داشتن حساب مجاز هم قانون شبکه را دور نمی‌زند.</p>
+        <p>برای این تمرین، ورود به <bdi lang="en">Query editor</bdi> را با حساب سازمانی <bdi lang="en">Microsoft Entra</bdi> انجام دهید. اگر برای این تمرین logical server تازه می‌سازید، مسئول مجاز ساخت server باید در مرحلهٔ پیکربندی server حساب یا گروه موردتأیید را به‌عنوان <bdi lang="en">Microsoft Entra admin</bdi> تنظیم کند؛ این نقش را خودسرانه به حساب دلخواه نسپارید. اگر از server آزمایشگاهی موجود استفاده می‌کنید، از مدیر تعیین‌شدهٔ همان server استفاده کنید. اگر مدیر مجاز از قبل تنظیم نشده یا حساب شما مجوز query ندارد، از مسئول اشتراک بخواهید هویت مجاز را معرفی کند؛ با ساختن SQL login یا حدس‌زدن رمز جایگزین نکنید.</p>
+        <p>برای مسیر عمومی، قانون محدود IP فقط در صورتی اضافه شود که مسئول شبکهٔ تمرین آن را مجاز کرده باشد. در صفحهٔ <bdi lang="en">Networking</bdi> logical server یا هنگام ساخت، گزینهٔ افزودن IP فعلی را بررسی کنید و مطمئن شوید فقط IP عمومی مورد تأیید اضافه شده است؛ شبکهٔ شرکتی ممکن است از NAT استفاده کند، بنابراین IP نمایشی Portal باید با محدودهٔ مجاز سازمان تطبیق داشته باشد. اگر گزینهٔ مجاز برای اتصال شما وجود ندارد، از مسئول محیط کمک بگیرید. این اجازهٔ IP برای آزمایش مرورگر/رایانه است و خودش مجوز SQL ایجاد نمی‌کند.</p>
+        <p>در <bdi lang="en">Query editor</bdi>، database را انتخاب کنید و گزینهٔ <bdi lang="en">Microsoft Entra authentication</bdi> را بزنید. اگر ابزار Portal برای محیط شما قابل استفاده نیست، <bdi lang="en">SQL Server Management Studio (SSMS)</bdi> یا ابزار SQL مورد تأیید سازمان را با همان هویت و مسیر شبکهٔ مجاز به کار ببرید.</p>
+      </section>
+      <section id="seed-tasks">
+        <h2>ساخت جدول و واردکردن دو کار آزمایشی</h2>
+        <p>جدول <code dir="ltr">dbo.Tasks</code> سه ستون دارد. <code dir="ltr">Id</code> شناسهٔ هر ردیف و کلید اصلی است، پس برای هر task مقدار یکتا دارد. <code dir="ltr">Name</code> متن کار را تا ۲۰۰ نویسه نگه می‌دارد. <code dir="ltr">Done</code> مقدار منطقی <code dir="ltr">bit</code> است: صفر یعنی هنوز انجام نشده و یک یعنی انجام شده است. هر دو ردیف با همان متن و وضعیت نمونهٔ برنامهٔ App Service وارد می‌شوند.</p>
+        <p>کد زیر را در Query editor برای database تمرین اجرا کنید. <code dir="ltr">IF OBJECT_ID</code> از ساخت دوبارهٔ جدول موجود جلوگیری می‌کند. دو شرط <code dir="ltr">IF NOT EXISTS</code> وجود هر شناسه را بررسی می‌کنند: اجرای دوباره، ردیف‌های موجود را دوباره درج نمی‌کند و مقدار موجود را هم بازنویسی نمی‌کند.</p>
+        <div class="code-block" data-language="T-SQL"><div class="code-block-header"><span class="code-block-language" lang="en">T-SQL</span><button type="button" class="copy-code-button" aria-label="کپی کد T-SQL">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="T-SQL: ساخت جدول Tasks و افزودن دو ردیف نمونه"><code>IF OBJECT_ID(N'dbo.Tasks', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Tasks
+    (
+        Id int NOT NULL CONSTRAINT PK_Tasks PRIMARY KEY,
+        Name nvarchar(200) NOT NULL,
+        Done bit NOT NULL
+    );
+END;
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Tasks WHERE Id = 1)
+BEGIN
+    INSERT INTO dbo.Tasks (Id, Name, Done)
+    VALUES (1, N'Read the App Service lesson', 0);
+END;
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Tasks WHERE Id = 2)
+BEGIN
+    INSERT INTO dbo.Tasks (Id, Name, Done)
+    VALUES (2, N'Run the TaskListLab sample', 1);
+END;</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>این seed فقط در صورت نبودن هر شناسه ردیف آن را اضافه می‌کند؛ اگر شناسه از قبل وجود داشته باشد، دادهٔ آن را تغییر نمی‌دهد. برای همین در database تازهٔ تمرین اجرا کنید و اگر دادهٔ قبلی با نمونه فرق دارد، پیش از هر تغییر آن را بررسی کنید.</p>
+        <div class="code-block" data-language="T-SQL"><div class="code-block-header"><span class="code-block-language" lang="en">T-SQL</span><button type="button" class="copy-code-button" aria-label="کپی کد T-SQL">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="T-SQL: خواندن کارهای نمونه"><code>SELECT Id, Name, Done
+FROM dbo.Tasks
+ORDER BY Id;</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>نتیجهٔ اولیه باید دو ردیف مرتب‌شده با همان نام‌ها و وضعیت‌های نمونه نشان دهد: کار اول انجام‌نشده و کار دوم انجام‌شده است. این query بعداً هم از Web App اجرا می‌شود.</p>
+      </section>
+      <section id="app-identity">
+        <h2>ساخت هویت Web App و مجوز خواندن جدول</h2>
+        <p><bdi lang="en">Managed identity</bdi> هویتی است که Azure برای برنامه نگه می‌دارد تا برنامه بدون قراردادن password در تنظیمات بتواند خودش را به یک سرویس دیگر معرفی کند. برای این Web App از <bdi lang="en">system-assigned identity</bdi> استفاده می‌کنیم؛ هویت به همان Web App وصل است و با حذف Web App حذف می‌شود.</p>
+        <ol class="roadmap">
+          <li>در Azure Portal منبع Web App موجود برای <bdi lang="en">TaskListLab</bdi> را باز کنید و در منوی آن <bdi lang="en">Identity</bdi> را انتخاب کنید.</li>
+          <li>در زبانهٔ <bdi lang="en">System assigned</bdi>، <bdi lang="en">Status</bdi> را روی <bdi lang="en">On</bdi> بگذارید و <bdi lang="en">Save</bdi> را بزنید. نام Web App را دقیقاً از صفحهٔ منبع یادداشت کنید؛ همین نام، نام هویت قابل‌شناسایی در SQL خواهد بود.</li>
+          <li>منبع <code dir="ltr">TaskListLabDb</code> را باز کنید و Query editor را با Microsoft Entra admin تعیین‌شده باز کنید. مطمئن شوید database انتخاب‌شده همان database تمرین است.</li>
+          <li>در دستورهای زیر، <code dir="ltr">actual-app-resource-name</code> را در هر دو جا با نام واقعی همان Web App جایگزین کنید و سپس اجرا کنید:</li>
+        </ol>
+        <div class="code-block" data-language="T-SQL"><div class="code-block-header"><span class="code-block-language" lang="en">T-SQL</span><button type="button" class="copy-code-button" aria-label="کپی کد T-SQL">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="T-SQL: اعطای دسترسی خواندن جدول به هویت Web App"><code>CREATE USER [actual-app-resource-name] FROM EXTERNAL PROVIDER;
+GRANT SELECT ON OBJECT::dbo.Tasks TO [actual-app-resource-name];</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p><code dir="ltr">CREATE USER</code> هویت Microsoft Entra برنامه را به یک database user نگاشت می‌کند. مجوز <code dir="ltr">SELECT</code> فقط خواندن جدول <code dir="ltr">dbo.Tasks</code> را ممکن می‌کند. برای این نمونه، به Web App مجوز نوشتن، ساخت جدول، نقش database-wide مانند <code dir="ltr">db_datareader</code> یا نقش مدیریتی ندهید. اگر Query editor گفت user از قبل وجود دارد، قبل از تکرار <code dir="ltr">CREATE USER</code> مجوز همان user را با مسئول database بررسی کنید.</p>
+      </section>
+      <section id="app-code">
+        <h2>افزودن SqlClient و جایگزینی Program.cs</h2>
+        <p><bdi lang="en">Microsoft.Data.SqlClient</bdi> کتابخانهٔ .NET برای اتصال به SQL Server و Azure SQL است. چون نسخهٔ ۷ برای روش‌های Microsoft Entra بخش authentication را در package همراه گذاشته، هر دو package هم‌نسخه لازم‌اند. در پوشهٔ <bdi lang="en">TaskListLab</bdi> این دو دستور را اجرا کنید:</p>
+        <div class="code-block" data-language="PowerShell"><div class="code-block-header"><span class="code-block-language" lang="en">PowerShell</span><button type="button" class="copy-code-button" aria-label="کپی کد PowerShell">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="PowerShell: افزودن بسته‌های Microsoft.Data.SqlClient هم‌نسخه"><code>dotnet add package Microsoft.Data.SqlClient --version 7.0.2
+dotnet add package Microsoft.Data.SqlClient.Extensions.Azure --version 7.0.2</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>تمام محتوای فایل <bdi lang="en">Program.cs</bdi> را با کد زیر جایگزین کنید. <bdi lang="en">GET /</bdi> صفحهٔ قبلی را نگه می‌دارد؛ <bdi lang="en">GET /tasks</bdi> با هر درخواست اتصال کوتاه‌مدت باز می‌کند، فقط سه ستون لازم را از جدول می‌خواند، اتصال‌ها را به‌صورت async می‌بندد و ترتیب بر اساس Id را حفظ می‌کند. اگر تنظیم اتصال وجود نداشته باشد یا SQL در دسترس نباشد، پاسخ عمومی <bdi lang="en">503</bdi> می‌دهد و جزئیات اتصال را به بازدیدکننده نمایش نمی‌دهد.</p>
+        <div class="code-block" data-language="C#"><div class="code-block-header"><span class="code-block-language" lang="en">C#</span><button type="button" class="copy-code-button" aria-label="کپی کد C#">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="Program.cs: برنامهٔ کامل TaskListLab با خواندن Azure SQL"><code>using Microsoft.Data.SqlClient;
+
+var builder = WebApplication.CreateBuilder(args);
+var app = builder.Build();
+
+app.MapGet("/", () =&gt; Results.Content("""
+    &lt;!doctype html&gt;
+    &lt;html lang="en"&gt;
+    &lt;head&gt;
+      &lt;meta charset="utf-8"&gt;
+      &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+      &lt;title&gt;TaskListLab&lt;/title&gt;
+    &lt;/head&gt;
+    &lt;body&gt;
+      &lt;main&gt;
+        &lt;h1&gt;TaskListLab&lt;/h1&gt;
+        &lt;p&gt;Your task-list app is running.&lt;/p&gt;
+        &lt;p&gt;&lt;a href="/tasks"&gt;View the read-only task list (JSON)&lt;/a&gt;&lt;/p&gt;
+      &lt;/main&gt;
+    &lt;/body&gt;
+    &lt;/html&gt;
+    """, "text/html"));
+
+app.MapGet("/tasks", async (CancellationToken cancellationToken) =&gt;
+{
+    var connectionString = app.Configuration.GetConnectionString("TaskList");
+    if (string.IsNullOrWhiteSpace(connectionString))
+    {
+        return Results.Problem(
+            statusCode: StatusCodes.Status503ServiceUnavailable,
+            title: "Task data is temporarily unavailable.");
+    }
+
+    try
+    {
+        await using var connection = new SqlConnection(connectionString);
+        await connection.OpenAsync(cancellationToken);
+
+        await using var command = new SqlCommand(
+            "SELECT Id, Name, Done FROM dbo.Tasks ORDER BY Id;",
+            connection);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+
+        var tasks = new List&lt;TaskItem&gt;();
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            tasks.Add(new TaskItem(
+                reader.GetInt32(0),
+                reader.GetString(1),
+                reader.GetBoolean(2)));
+        }
+
+        return Results.Ok(tasks);
+    }
+    catch (SqlException exception)
+    {
+        app.Logger.LogWarning("Task query failed. SQL error number: {SqlErrorNumber}", exception.Number);
+        return Results.Problem(
+            statusCode: StatusCodes.Status503ServiceUnavailable,
+            title: "Task data is temporarily unavailable.");
+    }
+});
+
+app.Run();
+
+record TaskItem(int Id, string Name, bool Done);</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>ترتیب <code dir="ltr">Id</code> در query باعث می‌شود خروجی پایدار باشد. <code dir="ltr">CancellationToken</code> اجازه می‌دهد اگر درخواست وب لغو شد، عملیات خواندن هم متوقف شود. <code dir="ltr">await using</code> منابع اتصال و reader را حتی هنگام خطا آزاد می‌کند. کد، exception یا connection string را در پاسخ HTTP نمی‌فرستد؛ برای بررسی خطای واقعی از logهای محافظت‌شدهٔ میزبان و اطلاعات بدون secret استفاده کنید.</p>
+      </section>
+      <section id="app-network">
+        <h2>تنظیم connection string و مسیر شبکه</h2>
+        <p>در connection string، آدرس باید نام واقعی logical server باشد و نام database باید همان <code dir="ltr">TaskListLabDb</code> باشد. عبارت <code dir="ltr">Encrypt=True;TrustServerCertificate=False</code> رمزنگاری و بررسی گواهی سرور را روشن نگه می‌دارد. هیچ username، password یا token در این رشته قرار نمی‌دهیم.</p>
+        <h3>تنظیم محلی اختیاری</h3>
+        <p>برای اجرای روی رایانه، از حساب Microsoft Entra مورد تأیید و مجاز خود که دست‌کم اجازهٔ <code dir="ltr">SELECT</code> روی جدول دارد استفاده کنید. اگر Azure CLI نصب است، ابتدا <code dir="ltr">az login</code> را اجرا کنید؛ سپس در همان PowerShell متغیر محیطی زیر را تنظیم کنید. مقدارهای داخل علامت زاویه را با نام واقعی سرور جایگزین کنید. این فرمان password را ذخیره نمی‌کند:</p>
+        <div class="code-block" data-language="PowerShell"><div class="code-block-header"><span class="code-block-language" lang="en">PowerShell</span><button type="button" class="copy-code-button" aria-label="کپی کد PowerShell">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="PowerShell: ورود محلی با Microsoft Entra و تنظیم connection string"><code>az login
+$env:ConnectionStrings__TaskList = 'Server=tcp:&lt;actual-logical-server&gt;.database.windows.net,1433;Database=TaskListLabDb;Authentication=Active Directory Default;Encrypt=True;TrustServerCertificate=False;Connect Timeout=30'
+dotnet run --no-launch-profile --urls http://localhost:5080</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p><code dir="ltr">Active Directory Default</code> به دنبال credential موجود در زنجیرهٔ محلی می‌گردد؛ فرمان <code dir="ltr">az login</code> یکی از گزینه‌های آن است. هویت انتخاب‌شده باید در خود database مجاز باشد و IP عمومی فعلی رایانه هم باید جداگانه، فقط اگر سیاست محیط اجازه می‌دهد، در firewall ثبت شده باشد. این قانون رایانه را با قانون Web App یکی نگیرید.</p>
+        <h3>تنظیم Web App</h3>
+        <p>در Azure Portal، همان Web App را باز کنید و از <bdi lang="en">Settings &gt; Environment variables</bdi> یک <bdi lang="en">App setting</bdi> با نام دقیق <code dir="ltr">ConnectionStrings__TaskList</code> اضافه کنید. مقدار را با نام واقعی server و روش هویت مدیریت‌شده وارد کنید؛ database name و گزینه‌های بررسی TLS را همان‌طور نگه دارید:</p>
+        <div class="code-block" data-language="Text"><div class="code-block-header"><span class="code-block-language" lang="en">Text</span><button type="button" class="copy-code-button" aria-label="کپی کد Text">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="مقدار App setting برای اتصال managed identity"><code>Server=tcp:&lt;actual-logical-server&gt;.database.windows.net,1433;Database=TaskListLabDb;Authentication=Active Directory Managed Identity;Encrypt=True;TrustServerCertificate=False;Connect Timeout=30</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>در نام تنظیم از دو underscore استفاده کنید تا ASP.NET Core آن را به <code dir="ltr">ConnectionStrings:TaskList</code> نگاشت کند؛ در نتیجه <code dir="ltr">GetConnectionString("TaskList")</code> مقدار را می‌خواند. پس از ذخیره، App Service برای اعمال تنظیم restart می‌شود. در خود کد یا فایل <code dir="ltr">appsettings.json</code> secret نگذارید.</p>
+        <h3>اجازهٔ شبکه برای public endpoint مجاز</h3>
+        <p>این مرحله فقط وقتی به کار می‌رود که مسیر تمرین به‌طور مشخص از public endpoint استفاده می‌کند و مسئول شبکه آن را مجاز دانسته است. firewall rule روی logical server مشخص می‌کند بسته‌های IP مجاز به endpoint برسند؛ App Service properties مقدارهای <bdi lang="en">Outbound IP addresses</bdi> را برای ترافیک خروجی برنامه نشان می‌دهد. این‌ها IP خروجی‌اند، نه IP ورودی یا مقدار <bdi lang="en">Default domain</bdi>.</p>
+        <ol class="roadmap">
+          <li>در Web App به <bdi lang="en">Properties</bdi> بروید و همهٔ مقدارهای فعلی <bdi lang="en">Outbound IP addresses</bdi> را یادداشت کنید. اگر صفحه مقدار <bdi lang="en">Additional outbound IP addresses</bdi> هم نشان می‌دهد، آن فهرست را نیز طبق راهنمای سازمان بررسی کنید.</li>
+          <li>در منبع logical server SQL به <bdi lang="en">Networking</bdi> و فهرست <bdi lang="en">Firewall rules</bdi> بروید. برای هر IP خروجی مجاز، یک rule جدا بسازید که <bdi lang="en">Start IP</bdi> و <bdi lang="en">End IP</bdi> آن هر دو همان IP باشند؛ قانون را به بازهٔ بزرگ‌تری تعمیم ندهید.</li>
+          <li>IP عمومی فعلی رایانهٔ توسعه‌دهنده، اگر برای اجرای محلی لازم و مجاز است، یک rule جداگانهٔ دیگر است. آن را با IPهای Web App ادغام نکنید.</li>
+        </ol>
+        <p>IPهای خروجی ممکن است بعد از تغییر ظرفیت، ناحیه یا تنظیمات میزبانی عوض شوند و بعضی مقدارها بین برنامه‌ها مشترک باشند؛ allowlist به‌تنهایی مرز هویت برنامه نیست. تغییرات شبکه را با مسئول اشتراک پیگیری کنید. اگر مسیر سازمانی egress پویا یا دسترسی خصوصی لازم دارد، مدیر شبکه باید همان مسیر تأییدشدهٔ خصوصی/ثابت را طراحی کند؛ firewall را با بازکردن دسترسی گسترده دور نزنید.</p>
+      </section>
+      <section id="verify">
+        <h2>انتشار دوباره و بررسی پاسخ واقعی</h2>
+        <p>پس از تغییر برنامه و بسته‌ها، همان انتشار ZIP درس App Service را از پوشهٔ <bdi lang="en">TaskListLab</bdi> تکرار کنید: Release publish را اجرا کنید، فایل‌های خروجی را در ریشهٔ <code dir="ltr">app.zip</code> فشرده کنید، subscription آزمایشی تأییدشده را در Azure CLI کنترل کنید و ZIP را به همان Web App با <code dir="ltr">az webapp deploy</code> بفرستید. جزئیات گام‌به‌گام در <a href="app-service.html#deploy-app">بخش انتشار ZIP در درس App Service</a> آمده است؛ نام واقعی Web App و subscription را از همان منبع خود بگیرید.</p>
+        <p>دامنهٔ واقعی Web App را از <bdi lang="en">Overview &gt; Default domain</bdi> بردارید. صفحهٔ اصلی باید همان عنوان و پیوند پیشین را نشان دهد. مسیر <bdi lang="en">/tasks</bdi> باید <bdi lang="en">HTTP 200</bdi> و همان دو شیء JSON را برگرداند:</p>
+        <div class="code-block" data-language="JSON"><div class="code-block-header"><span class="code-block-language" lang="en">JSON</span><button type="button" class="copy-code-button" aria-label="کپی کد JSON">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="نمونهٔ پاسخ JSON از Web App پس از اتصال Azure SQL"><code>[{"id":1,"name":"Read the App Service lesson","done":false},{"id":2,"name":"Run the TaskListLab sample","done":true}]</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>برای دیدن هر دو پاسخ با PowerShell، Default domain واقعی را جایگزین کنید:</p>
+        <div class="code-block" data-language="PowerShell"><div class="code-block-header"><span class="code-block-language" lang="en">PowerShell</span><button type="button" class="copy-code-button" aria-label="کپی کد PowerShell">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="PowerShell: بررسی پاسخ‌های منتشرشده"><code>$defaultDomain = '&lt;actual-default-domain-from-Overview&gt;'
+$rootResponse = Invoke-WebRequest -Uri "https://$defaultDomain/"
+$rootResponse.StatusCode
+$rootResponse.Content
+$tasksResponse = Invoke-WebRequest -Uri "https://$defaultDomain/tasks"
+$tasksResponse.StatusCode
+$tasksResponse.Content | ConvertFrom-Json</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>این بررسی نشان می‌دهد برنامه پاسخ ریشه را حفظ کرده و endpoint فهرست مقدارهای مورد انتظار را برمی‌گرداند. با Query editor همان <code dir="ltr">SELECT Id, Name, Done FROM dbo.Tasks ORDER BY Id;</code> را هم اجرا و دو ردیف را با پاسخ JSON مقایسه کنید. کد برنامه اکنون query را از SQL اجرا می‌کند و دیگر آرایهٔ in-memory برای پاسخ <code dir="ltr">/tasks</code> ندارد؛ کنار هم بودن کد SQL-backed، پاسخ Web App و نتیجهٔ query، شاهد قابل‌دیدن این اتصال است.</p>
+        <h3>آزمون اختیاری برای دیدن خواندن مستقیم از database</h3>
+        <p>برای شاهد قوی‌تر، فقط اگر این database متعلق به آزمایش شخصی شماست، ردیف دقیق Id=1 با نام زیر را پیدا کرده‌اید و مقدار آغازین آن Done=0 است، این آزمون را انجام دهید. از Query editor با هویت مدیر SQL خود استفاده کنید؛ Web App همچنان فقط مجوز SELECT دارد. این کار را روی database مشترک، production، یا جدولی که دادهٔ آن را نمی‌شناسید انجام ندهید. ابتدا فقط مقدار همان ردیف نمونه را موقتاً عوض کنید:</p>
+        <div class="code-block" data-language="T-SQL"><div class="code-block-header"><span class="code-block-language" lang="en">T-SQL</span><button type="button" class="copy-code-button" aria-label="کپی کد T-SQL">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="T-SQL: تغییر موقت ردیف آزمایشی اول"><code>UPDATE dbo.Tasks
+SET Done = 1
+WHERE Id = 1
+  AND Name = N'Read the App Service lesson'
+  AND Done = 0;</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>باید یک ردیف تغییر کند. فوراً صفحهٔ HTTPS مسیر <code dir="ltr">/tasks</code> را تازه‌سازی کنید؛ مقدار Done برای Id=1 باید به true عوض شده باشد. سپس همین مقدار را به وضعیت اولیه بازگردانید:</p>
+        <div class="code-block" data-language="T-SQL"><div class="code-block-header"><span class="code-block-language" lang="en">T-SQL</span><button type="button" class="copy-code-button" aria-label="کپی کد T-SQL">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="T-SQL: بازگرداندن ردیف آزمایشی اول"><code>UPDATE dbo.Tasks
+SET Done = 0
+WHERE Id = 1
+  AND Name = N'Read the App Service lesson'
+  AND Done = 1;</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>یک ردیف باید به‌روزرسانی شود. دوباره مسیر <code dir="ltr">/tasks</code> را تازه‌سازی کنید و مطمئن شوید Done برای Id=1 به false برگشته است. اگر شرط UPDATE هیچ ردیفی را پیدا نکرد، query را تکرار نکنید؛ ابتدا مقدار واقعی را بررسی کنید. این تغییر موقت برای یک ردیف ساختگی همین database است و نباید باقی بماند.</p>
+        <h3>اگر پاسخ 503 یا خطای اتصال دیدید</h3>
+        <ul>
+          <li><strong>تنظیمات:</strong> وجود دقیق <code dir="ltr">ConnectionStrings__TaskList</code>، نام واقعی logical server و database را بررسی کنید. اگر تنظیم missing باشد، endpoint عمداً 503 عمومی می‌دهد.</li>
+          <li><strong>هویت:</strong> در Web App مطمئن شوید <bdi lang="en">System assigned</bdi> روشن و ذخیره شده است. در database نام user باید دقیقاً با resource name همان Web App یکسان باشد و مجوز SELECT روی <code dir="ltr">dbo.Tasks</code> داشته باشد.</li>
+          <li><strong>شبکه:</strong> timeout معمولاً نیازمند بررسی مسیر شبکه، public/private endpoint و IPهای مجاز است. فهرست Outbound IP addresses را در Properties دوباره بخوانید و ruleهای تک-IP را روی logical server درست کنترل کنید.</li>
+          <li><strong>وابستگی:</strong> اگر پیام driver می‌گوید authentication provider پیدا نشد، هر دو package هم‌نسخهٔ <code dir="ltr">Microsoft.Data.SqlClient</code> و <code dir="ltr">Microsoft.Data.SqlClient.Extensions.Azure</code> را در پروژه بررسی و دوباره publish کنید.</li>
+          <li>برای بررسی بیشتر، Log stream یا deployment logs را در Portal ببینید؛ متن exception یا connection string را در خروجی عمومی، issue یا پیام‌های shareشده قرار ندهید.</li>
+        </ul>
+      </section>
+      <section id="cleanup">
+        <h2>پاک‌سازی و هزینه</h2>
+        <p>اگر database یا logical server را فقط برای این آزمایش ساختید، بعد از تمرین بررسی کنید کدام منبع را نگه می‌دارید. حذف database دادهٔ آن را پاک می‌کند؛ حذف logical server می‌تواند databaseهای دیگری را نیز تحت‌تأثیر قرار دهد. پیش از هر حذف، وابستگی‌ها را از فهرست منابع بررسی کنید. database هزینه‌دار ممکن است تا زمان توقف یا حذف مصرف ایجاد کند؛ وضعیت پیشنهاد رایگان، خلاصهٔ هزینه و منابع باقی‌مانده را در اشتراک بررسی کنید.</p>
+        <p>اگر این Web App یا App Service Plan در تمرین‌های بعدی استفاده می‌شود، نگهش دارید. پیش از حذف Plan، بررسی کنید Web App دیگری از آن استفاده نکند. هیچ‌گاه گروه منابع یا منابع نامرتبط را صرفاً برای پاک‌کردن این تمرین حذف نکنید.</p>
+      </section>
+      <p><a href="https://learn.microsoft.com/en-us/azure/azure-sql/database/free-tier" rel="noopener">راهنمای Microsoft Learn برای free tier در Azure SQL Database</a> · <a href="https://learn.microsoft.com/en-us/azure/azure-sql/database/single-database-create-quickstart?tabs=azure-portal" rel="noopener">ساخت single database در Azure Portal</a> · <a href="https://learn.microsoft.com/en-us/azure/azure-sql/database/connect-query-portal" rel="noopener">Query editor در Azure Portal</a> · <a href="https://learn.microsoft.com/en-us/azure/azure-sql/database/firewall-configure" rel="noopener">تنظیم firewall در Azure SQL Database</a> · <a href="https://learn.microsoft.com/en-us/azure/app-service/tutorial-connect-msi-sql-database" rel="noopener">اتصال App Service به Azure SQL با managed identity</a> · <a href="https://learn.microsoft.com/en-us/azure/app-service/overview-inbound-outbound-ips" rel="noopener">Outbound IP addresses در App Service</a> · <a href="https://learn.microsoft.com/en-us/sql/connect/ado-net/sql/azure-active-directory-authentication" rel="noopener">Microsoft Entra authentication در Microsoft.Data.SqlClient</a> · <a href="https://learn.microsoft.com/en-us/sql/connect/ado-net/microsoft-data-sqlclient-release-notes" rel="noopener">تغییرهای نسخه‌های Microsoft.Data.SqlClient</a></p>
+      <nav class="lesson-nav" aria-label="پیمایش درس‌ها"><a href="app-service.html">→ درس قبلی: Azure App Service</a><a href="blob-storage.html">درس بعدی: <bdi lang="en">Azure Blob Storage</bdi> ←</a></nav>
+    </article>
+  </main>
+  <script>
+    document.querySelectorAll(".code-block").forEach((block) => {
+      const button = block.querySelector(".copy-code-button");
+      const code = block.querySelector("code");
+      const status = block.querySelector(".code-copy-status");
+      if (!button || !code || !status) return;
+
+      button.addEventListener("click", async () => {
+        const text = code.textContent ?? "";
+        try {
+          if (!navigator.clipboard?.writeText) throw new Error("Clipboard API unavailable");
+          await navigator.clipboard.writeText(text);
+          status.textContent = "کد کپی شد.";
+        } catch {
+          const selection = window.getSelection();
+          if (selection) {
+            const range = document.createRange();
+            range.selectNodeContents(code);
+            selection.removeAllRanges();
+            selection.addRange(range);
+          }
+          let copied = false;
+          try {
+            copied = document.execCommand?.("copy") === true;
+          } catch {
+            copied = false;
+          }
+          status.textContent = copied
+            ? "کد کپی شد."
+            : "کپی خودکار در دسترس نبود؛ متن انتخاب شد. برای کپی Ctrl+C یا در Mac با Cmd+C را بزنید.";
+        }
+      });
+    });
+  </script>
+</body>
+</html>
+

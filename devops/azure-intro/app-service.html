@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="درس Azure App Service از مسیر ۲۷ ساعتهٔ Azure برای توسعه‌دهندگان .NET.">
+  <title>Azure App Service | آژور مقدماتی</title>
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../site-theme.css">
+  <link rel="stylesheet" href="overview.css">
+  <script src="../../home-theme.js"></script>
+  <style>
+    .lesson { min-width: 0; }
+    .lesson pre {
+      max-width: 100%;
+      overflow-x: auto;
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      color: var(--ink);
+      white-space: pre;
+      tab-size: 4;
+    }
+    .lesson-sections { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
+  <header class="site-header"><nav class="site-nav" aria-label="ناوبری">
+    <a class="brand" href="../../index.html">آکادمی مهندسی نرم‌افزار</a>
+    <div class="nav-links"><a href="../">دوآپس و کلاد</a><a href="index.html">آژور مقدماتی</a></div>
+  </nav></header>
+  <main id="main-content" class="layout">
+    <details class="contents" open>
+      <summary>فهرست مسیر · ۲۷ ساعت</summary>
+      <nav aria-label="فهرست درس‌های آژور مقدماتی"><ol>
+        <li><a href="index.html">نمای کلی مسیر</a></li>
+        <li><a href="fundamentals.html"><bdi lang="en">Azure Fundamentals</bdi> <span>۲ ساعت</span></a></li>
+        <li><a aria-current="page" href="app-service.html"><bdi lang="en">Azure App Service</bdi> <span>۴ ساعت</span></a></li>
+        <li><a href="sql-database.html"><bdi lang="en">Azure SQL Database</bdi> <span>۲ ساعت</span></a></li>
+        <li><a href="blob-storage.html"><bdi lang="en">Azure Blob Storage</bdi> <span>۳ ساعت</span></a></li>
+        <li><a href="service-bus.html"><bdi lang="en">Azure Service Bus</bdi> <span>۴ ساعت</span></a></li>
+        <li><a href="functions.html"><bdi lang="en">Azure Functions</bdi> <span>۴ ساعت</span></a></li>
+        <li><a href="key-vault.html"><bdi lang="en">Azure Key Vault</bdi> <span>۳ ساعت</span></a></li>
+        <li><a href="devops.html"><bdi lang="en">Azure DevOps</bdi> <span>۵ ساعت</span></a></li>
+      </ol></nav>
+    </details>
+    <article class="lesson">
+      <p class="eyebrow">درس عملی · ۴ ساعت</p>
+      <h1><bdi lang="en">Azure App Service</bdi></h1>
+      <p class="intro">در پایان این درس، یک برنامهٔ کوچک فهرست کارها را در <bdi lang="en">Azure App Service</bdi> اجرا می‌کنید و پاسخ آن را از یک نشانی عمومی بررسی می‌کنید. پیش از انتشار، همان برنامه را روی رایانهٔ خود اجرا می‌کنیم تا روشن باشد چه چیزی قرار است به Azure منتقل شود.</p>
+      <nav class="lesson-sections" aria-label="بخش‌های این درس">
+        <a href="#concepts">مفاهیم اصلی</a>
+        <a href="#local-app">ساخت و اجرای برنامهٔ فهرست کارها</a>
+        <a href="#create-web-app">ساخت Web App در Azure Portal</a>
+        <a href="#deploy-app">انتشار برنامه</a>
+        <a href="#verify-app">بررسی پاسخ و پایان تمرین</a>
+      </nav>
+      <section id="concepts">
+        <h2>مفاهیم اصلی و جایگاه هر منبع</h2>
+        <p>تصور کنید برنامهٔ فهرست کارها روی رایانهٔ شما اجرا می‌شود و مرورگر صفحهٔ آن را نشان می‌دهد. برای در دسترس بودن همان برنامه از اینترنت، به محیط اجرای میزبانی‌شده نیاز دارید. <bdi lang="en">Azure App Service</bdi> یک سرویس مدیریت‌شده برای میزبانی برنامه‌های وب و APIهاست: شما برنامه را منتشر می‌کنید و Azure زیرساخت اجرای آن را مدیریت می‌کند؛ بنابراین برای این تمرین لازم نیست ماشین مجازی را خودتان نصب و نگهداری کنید.</p>
+        <p><bdi lang="en">App Service</bdi> نام سرویس است؛ منبعی که برای یک برنامهٔ مشخص می‌سازید، <bdi lang="en">Web App</bdi> نام دارد. برای مثال، برنامهٔ TaskListLab در یک Web App اجرا می‌شود. Web App نشانی وب و تنظیمات اجرای همان برنامه را دارد. Portal هنگام ساخت، دسترس‌پذیری نام Web App را بررسی می‌کند. اگر نام انتخابی در دسترس نبود، نام دیگری وارد کنید و نام نهایی نمایش‌داده‌شده را برای استفاده در مرحلهٔ انتشار یادداشت کنید.</p>
+        <p>یک Web App برای اجرا به ظرفیت پردازشی نیاز دارد. آن ظرفیت را از <bdi lang="en">App Service Plan</bdi> می‌گیرد؛ این Plan گروهی از منابع میزبانی است که محل و اندازهٔ اجرای برنامه‌ها را تعیین می‌کند. هنگام انتخاب Plan، سیستم‌عامل، region (ناحیهٔ Azure)، ردهٔ قیمت و ظرفیت محاسباتی اهمیت دارند. Web Appهای قرارگرفته روی یک Plan ظرفیت آن را به اشتراک می‌گذارند؛ پس تغییر Plan می‌تواند روی هزینه و منابع در دسترس همهٔ آن‌ها اثر بگذارد.</p>
+        <p><bdi lang="en">Runtime stack</bdi> مشخص می‌کند برنامه با کدام محیط اجرا سازگار است؛ مثلاً نسخهٔ .NET مورد نیاز برنامه. انتخاب stack مناسب باعث می‌شود محیط میزبانی با خروجی برنامه هماهنگ باشد. برنامهٔ این تمرین با .NET 10 ساخته می‌شود؛ هنگام ساخت Web App نیز باید runtime stack سازگار با نسخهٔ برنامه را انتخاب کنید.</p>
+        <p>در این درس ابتدا برنامه را محلی اجرا و دو پاسخ آن را بررسی می‌کنید. سپس در مراحل انتشار، یک Web App و Plan مناسب انتخاب می‌کنید و برنامه را به Web App می‌فرستید. Web App محل برنامه است، Plan ظرفیت و تنظیمات میزبانی را فراهم می‌کند، و Runtime stack محیط اجرای سازگار را مشخص می‌کند. داده‌های نمونه فعلاً در کد هستند؛ در درس Azure SQL Database می‌توانیم ذخیره‌سازی را به پایگاه داده منتقل کنیم.</p>
+      </section>
+      <section id="local-app">
+        <h2>ساخت و اجرای برنامهٔ فهرست کارها</h2>
+        <p>برای ساخت و اجرای محلی برنامه به SDK نسخهٔ .NET 10 نیاز دارید؛ SDK ابزارهای ساخت و اجرای محلی را فراهم می‌کند. در Azure، Runtime stack نسخهٔ runtime میزبانی را مشخص می‌کند که برنامه برای اجرا به آن نیاز دارد. در PowerShell یا ترمینال، دستورهای زیر را به‌ترتیب اجرا کنید. دستور نخست یک پروژهٔ وب خالی با نام <bdi lang="en">TaskListLab</bdi> می‌سازد و دستور دوم وارد پوشهٔ همان پروژه می‌شود:</p>
+        <pre dir="ltr" tabindex="0" aria-label="PowerShell: ساخت پروژه TaskListLab"><code>dotnet new web -n TaskListLab --framework net10.0
+cd TaskListLab</code></pre>
+        <p>حالا تمام محتوای فایل <bdi lang="en">Program.cs</bdi> را با کد زیر جایگزین کنید. این برنامه دو مسیر (endpoint) تعریف می‌کند: درخواست <bdi lang="en">GET /</bdi> یک صفحهٔ HTML کوچک با پیوند فهرست کارها می‌دهد؛ درخواست <bdi lang="en">GET /tasks</bdi> فهرست ثابت دو کار را به شکل JSON برمی‌گرداند. این داده‌ها فقط برای یادگیری‌اند و در پایگاه داده ذخیره نمی‌شوند.</p>
+        <pre dir="ltr" tabindex="0" aria-label="Program.cs: برنامه ASP.NET Core فهرست کارها"><code>var builder = WebApplication.CreateBuilder(args);
+var app = builder.Build();
+
+var tasks = new[]
+{
+    new TaskItem(1, "Read the App Service lesson", false),
+    new TaskItem(2, "Run the TaskListLab sample", true)
+};
+
+app.MapGet("/", () =&gt; Results.Content("""
+    &lt;!doctype html&gt;
+    &lt;html lang="en"&gt;
+    &lt;head&gt;
+      &lt;meta charset="utf-8"&gt;
+      &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+      &lt;title&gt;TaskListLab&lt;/title&gt;
+    &lt;/head&gt;
+    &lt;body&gt;
+      &lt;main&gt;
+        &lt;h1&gt;TaskListLab&lt;/h1&gt;
+        &lt;p&gt;Your task-list app is running.&lt;/p&gt;
+        &lt;p&gt;&lt;a href="/tasks"&gt;View the read-only task list (JSON)&lt;/a&gt;&lt;/p&gt;
+      &lt;/main&gt;
+    &lt;/body&gt;
+    &lt;/html&gt;
+    """, "text/html"));
+
+app.MapGet("/tasks", () =&gt; Results.Ok(tasks));
+
+app.Run();
+
+record TaskItem(int Id, string Name, bool Done);</code></pre>
+        <p>برای شروع سرور توسعه، این دستور را اجرا کنید. گزینهٔ <bdi lang="en">--no-launch-profile</bdi> از تنظیمات نمایشی launch profile استفاده نمی‌کند و <bdi lang="en">--urls</bdi> آدرس محلی را روی پورت 5080 قرار می‌دهد:</p>
+        <pre dir="ltr" tabindex="0" aria-label="PowerShell: اجرای برنامهٔ محلی"><code>dotnet run --no-launch-profile --urls http://localhost:5080</code></pre>
+        <p>تا وقتی این فرایند در حال اجراست، مرورگر را به <a href="http://localhost:5080/"><bdi lang="en">http://localhost:5080/</bdi></a> باز کنید. باید عنوان <bdi lang="en">TaskListLab</bdi>، جملهٔ <bdi lang="en">Your task-list app is running.</bdi> و پیوند دیدن فهرست JSON را ببینید. پیوند را انتخاب کنید یا نشانی <a href="http://localhost:5080/tasks"><bdi lang="en">http://localhost:5080/tasks</bdi></a> را مستقیم باز کنید؛ پاسخ مورد انتظار آرایه‌ای با دو شیء است:</p>
+        <pre dir="ltr" tabindex="0" aria-label="نمونهٔ پاسخ JSON از مسیر tasks"><code>[{"id":1,"name":"Read the App Service lesson","done":false},{"id":2,"name":"Run the TaskListLab sample","done":true}]</code></pre>
+        <p>مسیر <bdi lang="en">/</bdi> پاسخ قابل‌خواندن برای بازدیدکننده می‌دهد، در حالی که مسیر <bdi lang="en">/tasks</bdi> همان موضوع را به شکل دادهٔ JSON ارائه می‌کند. فعلاً هر دو پاسخ فقط خواندنی هستند و فهرست با هر بار اجرای برنامه از همان دو مقدار ثابت ساخته می‌شود. این اجرای محلی مبنای مقایسهٔ ما هنگام انتشار در Azure است.</p>
+      </section>
+      <section id="create-web-app">
+        <h2>ساخت Web App در Azure Portal</h2>
+        <p>در این بخش منبع میزبانی برنامه را می‌سازید. گروه منابع <bdi lang="en">rg-tasklist-lab</bdi> را در درس Azure Fundamentals ایجاد کردید؛ اگر آن گروه را حذف کرده‌اید، ابتدا مراحل ساخت گروه منابع را در همان درس انجام دهید. برای این تمرین از اشتراک آزمایشی‌ای استفاده کنید که مجاز به کار با آن هستید.</p>
+        <figure class="source-image">
+          <img src="app-service-deploy-flow.png" width="2172" height="724" alt="جریان کار از اجرای محلی برنامه در سمت چپ، به Web App میزبانی‌شده در Azure و سپس بازکردن نشانی HTTPS در مرورگر">
+          <figcaption>جریان کلی تمرین: برنامهٔ محلی را به Web App می‌فرستیم و بعد پاسخ میزبانی‌شده را در مرورگر می‌بینیم.</figcaption>
+        </figure>
+        <ol class="roadmap">
+          <li>در <bdi lang="en">Azure Portal</bdi>، از جست‌وجوی بالای صفحه <bdi lang="en">App Services</bdi> را پیدا کنید و صفحهٔ فهرست را باز کنید. <bdi lang="en">Create</bdi> و سپس <bdi lang="en">Web App</bdi> را انتخاب کنید.</li>
+          <li>در زبانهٔ <bdi lang="en">Basics</bdi>، اشتراک آزمایشیِ مجاز خود را در <bdi lang="en">Subscription</bdi> انتخاب کنید و برای <bdi lang="en">Resource Group</bdi> گروه موجود <bdi lang="en">rg-tasklist-lab</bdi> را برگزینید.</li>
+          <li>برای <bdi lang="en">Name</bdi> نامی وارد کنید که Portal در دسترس بودنش را تأیید کند. Portal هنگام ساخت، دسترس‌پذیری نام Web App را بررسی می‌کند. اگر نام انتخابی پذیرفته نشد، نام دیگری وارد کنید و نام نهایی نمایش‌داده‌شده را برای مرحلهٔ انتشار یادداشت کنید.</li>
+          <li>در <bdi lang="en">Publish</bdi> گزینهٔ <bdi lang="en">Code</bdi> را برگزینید، چون برنامهٔ ما کد ASP.NET Core است. در <bdi lang="en">Runtime stack</bdi> مقدار <bdi lang="en">.NET 10 (LTS)</bdi> و در <bdi lang="en">Operating System</bdi> مقدار <bdi lang="en">Linux</bdi> را انتخاب کنید. اگر این گزینه‌ها در فهرست نیستند، ادامه ندهید؛ دسترس‌پذیری runtime را در region مجاز دیگری بررسی کنید یا از مسئول اشتراک راهنمایی بگیرید.</li>
+          <li>در <bdi lang="en">Region</bdi> ناحیهٔ تأییدشده برای تمرین را انتخاب کنید. برای <bdi lang="en">App Service Plan</bdi> یک Plan تازه برای همین آزمایش بسازید تا ظرفیت آن با برنامه‌های تمرین دیگر مخلوط نشود؛ منظور از تازه و اختصاصی، جدا بودن منبع Plan است و لازم نیست ردهٔ محاسباتی‌ای با نام Dedicated انتخاب کنید. اگر ردهٔ رایگان <bdi lang="en">Free F1</bdi> ارائه شد، آن را انتخاب کنید. اگر F1 در دسترس نیست، فقط در صورتی یک Plan دیگر را ادامه دهید که هزینه‌اش را بررسی کرده‌اید و صریحاً اجازهٔ استفاده از ردهٔ پولی دارید؛ در غیر این صورت متوقف شوید یا ناحیهٔ مجاز دیگری را بررسی کنید. انتخاب Plan پولی می‌تواند هزینه ایجاد کند.</li>
+          <li>اگر گزینه‌های اضافی مانند <bdi lang="en">GitHub continuous deployment</bdi> یا <bdi lang="en">Application Insights</bdi> نمایش داده شدند، برای این تمرین آن‌ها را فعال نکنید. اگر گزینهٔ <bdi lang="en">Basic authentication</bdi> برای انتشار نمایش داده شد، آن را خاموش نگه دارید.</li>
+          <li>پیش از ساخت، گزینهٔ دسترسی عمومی به برنامه را بررسی کنید. این آزمایش دادهٔ ساختگی و غیرحساس را نشان می‌دهد؛ دسترسی عمومی HTTPS را فقط اگر سیاست اشتراک و سازمان اجازه می‌دهد نگه دارید. اگر سیاست مجاز بودنش روشن نیست، ساخت را متوقف و از مسئول اشتراک سؤال کنید.</li>
+          <li><bdi lang="en">Review + create</bdi> را انتخاب کنید، خلاصهٔ تنظیمات و قیمت را بازبینی کنید و سپس <bdi lang="en">Create</bdi> را بزنید. پس از پایان ساخت، <bdi lang="en">Go to resource</bdi> را انتخاب کنید و در <bdi lang="en">Overview</bdi> نام واقعی منبع، گروه منابع، Default domain و Plan را بررسی کنید. اگر لازم بود Runtime stack را ببینید، از بخش <bdi lang="en">Settings</bdi> صفحهٔ <bdi lang="en">Configuration</bdi> و زبانهٔ <bdi lang="en">Stack settings</bdi> را باز کنید.</li>
+        </ol>
+        <p>ساخت Web App فقط منبع میزبانی و تنظیمات آن را آماده می‌کند؛ هنوز برنامهٔ TaskListLab در آن منتشر نشده است. در مرحلهٔ بعد کد محلی را به این منبع می‌فرستیم. از بخش <bdi lang="en">Overview</bdi> مقدار <bdi lang="en">Default domain</bdi> را کپی کنید؛ این دامنه ممکن است علاوه بر نام انتخابی، بخش‌های دیگری مانند hash یا region داشته باشد. نشانی را خودتان از روی نام Web App نسازید.</p>
+      </section>
+      <section id="deploy-app">
+        <h2>انتشار برنامه با Azure CLI</h2>
+        <p><bdi lang="en">Azure CLI</bdi> ابزار خط فرمان Azure است. این مسیر فایل ZIP را از رایانهٔ شما به Web App می‌فرستد و از Microsoft Entra برای ورود استفاده می‌کند؛ <bdi lang="en">Basic authentication</bdi> را برای انتشار روشن نکنید. اگر CLI نصب نیست، از <a href="https://learn.microsoft.com/en-us/cli/azure/install-azure-cli" rel="noopener">راهنمای نصب رسمی Azure CLI</a> نسخهٔ مناسب سیستم‌عامل خود را نصب کنید و سپس یک ترمینال تازه باز کنید.</p>
+        <p>مطمئن شوید ترمینال در پوشهٔ <bdi lang="en">TaskListLab</bdi> است؛ همان پوشه‌ای که <bdi lang="en">Program.cs</bdi> و فایل پروژه در آن قرار دارند. اگر برنامهٔ محلی هنوز در ترمینال دیگری اجرا می‌شود، با <bdi lang="en">Ctrl+C</bdi> متوقفش کنید. نخست Release build را در پوشهٔ انتشار بسازید:</p>
+        <pre dir="ltr" tabindex="0" aria-label="PowerShell: انتشار Release برنامه TaskListLab"><code>dotnet publish -c Release -o .\bin\lab-publish</code></pre>
+        <p>اگر دستور بالا با موفقیت تمام شد، محتوای پوشهٔ انتشار را در ریشهٔ ZIP قرار دهید. علامت <bdi lang="en">*</bdi> یعنی فایل‌ها و پوشه‌های داخل lab-publish؛ در نتیجه فایل برنامه مثل DLL در ریشهٔ ZIP خواهد بود، نه در یک پوشهٔ اضافی با نام lab-publish:</p>
+        <pre dir="ltr" tabindex="0" aria-label="PowerShell: ساخت ZIP از خروجی انتشار"><code>Compress-Archive -Path '.\bin\lab-publish\*' -DestinationPath '.\app.zip' -Force</code></pre>
+        <p>حالا به Azure وارد شوید. اگر چند اشتراک در دسترس دارید، شناسهٔ اشتراک آزمایشی تأییدشده را صریحاً جایگزین متن نمونه کنید، اشتراک را انتخاب کنید و با دستور آخر انتخاب را کنترل کنید:</p>
+        <pre dir="ltr" tabindex="0" aria-label="PowerShell: ورود و انتخاب اشتراک Azure"><code>az login
+az account set --subscription '&lt;ID اشتراک آزمایشی خود را اینجا جایگزین کنید&gt;'
+az account show</code></pre>
+        <p>در خروجی <bdi lang="en">az account show</bdi> بررسی کنید نام و شناسهٔ اشتراک همان اشتراک آزمایشیِ مجاز باشد. در غیر این صورت ادامه ندهید. سپس نام واقعی Web App را که در Portal ثبت کرده‌اید در متغیر زیر جایگزین کنید. دستور deploy از همان اشتراک فعال و گروه منابع تمرین استفاده می‌کند:</p>
+        <pre dir="ltr" tabindex="0" aria-label="PowerShell: انتشار ZIP در Web App"><code>$appName = '&lt;نام واقعی Web App را از Overview جایگزین کنید&gt;'
+az webapp deploy --resource-group rg-tasklist-lab --name $appName --src-path .\app.zip --type zip</code></pre>
+        <p>تا پایان دستور منتظر بمانید و نتیجهٔ آن را بخوانید. اگر با خطای مجوز روبه‌رو شدید، برای بررسی دسترسی انتشار از مسئول اشتراک کمک بگیرید؛ برای انتشار، از همان روش ورود با <bdi lang="en">Microsoft Entra</bdi> استفاده کنید. اگر خطای فایل دیدید، پوشهٔ جاری، وجود <bdi lang="en">app.zip</bdi> و قرار داشتن فایل DLL در ریشهٔ ZIP را بررسی کنید.</p>
+        <p><a href="https://learn.microsoft.com/azure/app-service/deploy-zip" rel="noopener">راهنمای رسمی ZIP deploy در App Service</a> · <a href="https://learn.microsoft.com/azure/app-service/configure-basic-auth-disable" rel="noopener">غیرفعال‌کردن Basic authentication</a></p>
+      </section>
+      <section id="verify-app">
+        <h2>بررسی برنامهٔ منتشرشده</h2>
+        <p>در Azure Portal، منبع Web App را باز کنید و در <bdi lang="en">Overview</bdi> مقدار واقعی <bdi lang="en">Default domain</bdi> را کپی کنید. آن دامنه را با <bdi lang="en">https://</bdi> در مرورگر باز کنید؛ برای نمونه، نشانی نهایی شبیه <bdi lang="en">https://&lt;Default-domain واقعی&gt;/</bdi> است. بخش داخل زاویه‌ها نمونه‌متن است؛ دامنهٔ واقعی خودتان را جایگزین کنید و از ساختن دامنه بر اساس اسم منبع خودداری کنید. در صفحه باید عنوان <bdi lang="en">TaskListLab</bdi>، جملهٔ <bdi lang="en">Your task-list app is running.</bdi> و پیوند فهرست را ببینید.
+        </p>
+        <p>برای مشاهدهٔ کد وضعیت و بدنهٔ هر دو پاسخ در PowerShell، دامنهٔ واقعی را در متغیر اول جایگزین کنید. هر درخواست باید کد HTTP <bdi lang="en">200</bdi> بدهد؛ خروجی دوم باید دو شیء JSON با مقدارهای زیر داشته باشد:</p>
+        <pre dir="ltr" tabindex="0" aria-label="PowerShell: بررسی پاسخ‌های HTTPS و وضعیت HTTP"><code>$defaultDomain = '&lt;Default domain واقعی از Overview را جایگزین کنید&gt;'
+$rootResponse = Invoke-WebRequest -Uri "https://$defaultDomain/"
+$rootResponse.StatusCode
+$rootResponse.Content
+$tasksResponse = Invoke-WebRequest -Uri "https://$defaultDomain/tasks"
+$tasksResponse.StatusCode
+$tasksResponse.Content | ConvertFrom-Json</code></pre>
+        <p>در مرورگر هم می‌توانید کد پاسخ را در ستون <bdi lang="en">Status</bdi> زبانهٔ <bdi lang="en">Network</bdi> ببینید. آرایهٔ مورد انتظار در پاسخ <bdi lang="en">/tasks</bdi> به این شکل است.</p>
+        <pre dir="ltr" tabindex="0" aria-label="نمونهٔ پاسخ JSON از Web App"><code>[{"id":1,"name":"Read the App Service lesson","done":false},{"id":2,"name":"Run the TaskListLab sample","done":true}]</code></pre>
+        <p>وضعیت <bdi lang="en">Running</bdi> در Overview فعال بودن منبع میزبانی را نشان می‌دهد. خروجی فرمان <bdi lang="en">ZIP deploy</bdi> نتیجهٔ انتشار را گزارش می‌کند. معیار نهایی، دریافت محتوای مورد انتظار از هر دو مسیر با <bdi lang="en">HTTPS</bdi> است.</p>
+        <h3>اگر پاسخ مورد انتظار را نمی‌بینید</h3>
+        <ol class="roadmap">
+          <li>نشانی را دوباره از <bdi lang="en">Default domain</bdi> کپی کنید و <bdi lang="en">https://</bdi> و مسیر درست را بررسی کنید.</li>
+          <li>در Portal، نتیجه و لاگ‌های انتشار را بررسی کنید؛ خطای دسترسی را با مجوز درست حل کنید و از فعال‌کردن Basic authentication به‌عنوان راه‌حل خودداری کنید.</li>
+          <li>در صفحهٔ Web App به <bdi lang="en">Monitoring &gt; App Service logs</bdi> بروید و فقط برای عیب‌یابی، <bdi lang="en">File System</bdi> logging را فعال کنید. بعد از آن <bdi lang="en">Monitoring &gt; Log stream</bdi> را باز کنید تا خطای زمان اجرا را ببینید. پیام‌های استقرار، مجوز، مسیر ZIP یا ناسازگاری Runtime stack را جداگانه بررسی کنید؛ پس از عیب‌یابی، logging فایل‌سیستم را خاموش کنید.</li>
+        </ol>
+        <p><a href="https://learn.microsoft.com/en-us/azure/app-service/troubleshoot-diagnostic-logs" rel="noopener">راهنمای رسمی عیب‌یابی diagnostic logs در App Service</a></p>
+        <h3>پاک‌سازی اختیاری</h3>
+        <p>اگر تمرین‌های بعدی از همین Web App یا Plan استفاده نمی‌کنند، می‌توانید فقط Web App ساخته‌شده برای این آزمایش را حذف کنید. پیش از حذف Plan اختصاصی آزمایش، در فهرست برنامه‌های آن مطمئن شوید Web App دیگری از آن استفاده نمی‌کند. Plan پولیِ بی‌کار ممکن است همچنان هزینه داشته باشد؛ هزینه‌ها و گزینه‌های مدیریت هزینه را در حساب خود بررسی کنید. گروه منابع و منابع نامرتبط را حذف نکنید.</p>
+        <p><a href="https://learn.microsoft.com/azure/app-service/overview-manage-costs" rel="noopener">مدیریت هزینه‌های App Service در Microsoft Learn</a></p>
+      </section>
+      <section><h2>معیار تکمیل</h2><p>نتیجهٔ ZIP deploy موفق است، Default domain واقعی با HTTPS باز می‌شود، صفحهٔ اصلی متن TaskListLab را نشان می‌دهد و مسیر <bdi lang="en">/tasks</bdi> همان دو کار seed شده را برمی‌گرداند.</p></section>
+      <p><a href="https://learn.microsoft.com/en-us/azure/app-service/quickstart-dotnetcore" rel="noopener">راهنمای رسمی Microsoft Learn برای ساخت و انتشار برنامهٔ .NET در App Service</a> · <a href="https://learn.microsoft.com/en-us/azure/app-service/overview-hosting-plans" rel="noopener">مرور رسمی Microsoft Learn بر App Service Planها</a></p>
+      <nav class="lesson-nav" aria-label="پیمایش درس‌ها"><a href="fundamentals.html">→ درس قبلی: Azure Fundamentals</a><a href="sql-database.html">درس بعدی: <bdi lang="en">Azure SQL Database</bdi> ←</a></nav>
+    </article>
+  </main>
+</body>
+</html>
