@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="درس Azure Key Vault از مسیر ۲۷ ساعتهٔ Azure برای توسعه‌دهندگان .NET.">
+  <meta name="description" content="درس عملی Azure Key Vault: ساخت vault با Azure RBAC، نگهداری secret ساختگی و آماده‌سازی دسترسی امن TaskListLab.">
   <title>Azure Key Vault | آژور مقدماتی</title>
   <link rel="stylesheet" href="../../styles.css">
   <link rel="stylesheet" href="../../site-theme.css">
@@ -34,18 +34,262 @@
     <article class="lesson">
       <p class="eyebrow">درس عملی · ۳ ساعت</p>
       <h1><bdi lang="en">Azure Key Vault</bdi></h1>
-      <p class="intro">در Azure Key Vault، Secret دادهٔ محرمانهٔ متنی مثل تنظیمات است، Key برای عملیات رمزنگاری به‌کار می‌رود و Managed Identity هویت برنامه برای گرفتن مجوز است. برنامه با این هویت Secret را بدون قراردادن credential در کد می‌خواند.</p>
-      <section><h2>مفهوم و مثال</h2><p>برنامهٔ وب یک مقدار تنظیماتی را از secret با دسترسی هویت مدیریت‌شده دریافت می‌کند.</p></section>
-      <section><h2>مراحل تمرین</h2><ol class="roadmap">
-        <li>یک vault و secret آزمایشی بسازید.</li>
-        <li>برای هویت برنامه دسترسی حداقلی لازم را فراهم کنید.</li>
-        <li>نمونهٔ وب را اجرا کنید و خواندن secret را بررسی کنید.</li>
-      </ol></section>
-      <section><h2>معیار تکمیل</h2><p>برنامه با Managed Identity به Secret دسترسی دارد؛ موفقیت را با کد وضعیت یا شاخص سلامت بررسی کنید و مقدار Secret را در log یا خروجی نمایش ندهید.</p></section>
-      <p><a href="https://learn.microsoft.com/azure/key-vault/key-vault-use-from-web-application" rel="noopener">راهنمای رسمی Microsoft Learn برای <bdi lang="en">Azure Key Vault</bdi></a></p>
+      <p class="intro">در پایان این درس، یک <bdi lang="en">Key Vault</bdi> آزمایشی در <code dir="ltr">rg-tasklist-lab</code> دارید که با <bdi lang="en">Azure RBAC</bdi> کنترل می‌شود و یک secret ساختگی در آن نگه می‌دارد. هویت برنامهٔ <bdi lang="en">TaskListLab Web App</bdi> بعداً فقط مجوز خواندن لازم را می‌گیرد. تا وقتی آن اتصال پیاده‌سازی نشده، موفقیت را در Portal و با وضعیت دسترسی بررسی می‌کنیم؛ مقدار secret را در برنامه، log یا صفحهٔ عمومی نشان نمی‌دهیم.</p>
+
+      <section id="mental-model">
+        <h2>از یک مقدار آزمایشی تا Vault</h2>
+        <p>فرض کنید برنامه برای یک تمرین به تنظیمی متنی نیاز دارد. به‌جای قراردادن آن در source code یا فایل تنظیمات منتشرشده، مقدار را به‌عنوان <bdi lang="en">Secret</bdi> در Key Vault نگه می‌داریم. برنامه با هویت خودش از سرویس می‌پرسد و فقط اگر اجازه داشته باشد، مقدار را می‌خواند.</p>
+        <p><bdi lang="en">Vault</bdi> محفظهٔ مدیریت‌شده‌ای برای اشیای محرمانه است. <bdi lang="en">Secret</bdi> معمولاً یک مقدار متنی مانند token یا رمز است. <bdi lang="en">Key</bdi> برای عملیات رمزنگاری مانند امضا، رمزکردن یا بازکردن داده به‌کار می‌رود؛ مصرف‌کننده ممکن است فقط اجازهٔ انجام عملیات را بگیرد و خود material کلید را نبیند. <bdi lang="en">Certificate</bdi> گواهی دیجیتال و اطلاعات همراه آن است و می‌تواند به secret و key پیوند داشته باشد. این تمرین فقط secret متنی می‌سازد و نه کلید رمزنگاری یا گواهی.
+        </p>
+        <p><bdi lang="en">Managed Identity</bdi> هویتی است که Azure برای منبعی مثل Web App فراهم می‌کند. در نتیجه، برنامه برای گرفتن توکن به client secret ذخیره‌شده در کد نیاز ندارد. داشتن هویت به‌تنهایی کافی نیست: مجوز <bdi lang="en">Azure RBAC</bdi> و مسیر شبکه هر دو باید اجازه دهند.</p>
+      </section>
+
+      <section id="permissions">
+        <h2>دو نوع دسترسی، دو کار متفاوت</h2>
+        <p><bdi lang="en">Control plane</bdi> تنظیمات خود منبع Azure را مدیریت می‌کند؛ برای نمونه ایجاد vault یا تغییر تنظیمات آن. نقش <bdi lang="en">Key Vault Contributor</bdi> از این جنس است و به‌تنهایی اجازهٔ خواندن مقدار secret نمی‌دهد. <bdi lang="en">Data plane</bdi> به خود اشیای داخل vault مربوط است؛ برای نمونه ساختن یا خواندن مقدار secret.</p>
+        <ul>
+          <li>کاربر انسانی مجاز آزمایشگاه برای ساختن و مدیریت secret، به نقش <bdi lang="en">Key Vault Secrets Officer</bdi> در دامنهٔ همین vault آزمایشی نیاز دارد. این نقش می‌تواند secretهای آن vault را مدیریت کند، پس vault را برای این درس و برنامهٔ آزمایشی اختصاص دهید و نقش را در سطح subscription یا resource group ندهید. واگذاری نقش را فقط فردی انجام دهد که مجوز <bdi lang="en">role assignment</bdi> در آن دامنه دارد.</li>
+          <li>هویت <bdi lang="en">TaskListLab Web App</bdi> در مرحلهٔ اتصال، فقط نقش <bdi lang="en">Key Vault Secrets User</bdi> را برای خواندن مقدار می‌گیرد. برای جداسازی، دامنهٔ مؤثر را همین vault اختصاصی نگه دارید. نقش در سطح یک secret از نظر Azure RBAC پشتیبانی می‌شود، اما Microsoft استفاده از دامنهٔ vault را برای الگوی معمول ترجیح می‌دهد؛ دامنهٔ secret را فقط وقتی انتخاب کنید که جداسازی واقعی لازم است و نحوهٔ مدیریت آن روشن باشد.</li>
+        </ul>
+        <p>هویت انسانی شما و هویت Web App یکی نیستند. ممکن است بتوانید در Portal منابع را ببینید ولی هنوز اجازهٔ ساخت secret نداشته باشید. برعکس، وجود role assignment داده‌ای هم شبکهٔ مسدود را باز نمی‌کند.</p>
+      </section>
+
+      <section id="create-vault">
+        <h2>ساخت vault در Azure Portal</h2>
+        <p>پیش از ساخت، اشتراک آزمایشی مجاز را انتخاب کنید و هزینهٔ ردهٔ انتخابی و محدودیت‌های سازمان را بررسی کنید. نام vault باید در سراسر Azure یکتا باشد و پس از حذف soft-delete شده نیز تا پایان دورهٔ نگهداری قابل استفادهٔ دوباره نیست.</p>
+        <ol class="roadmap">
+          <li>در Portal عبارت <bdi lang="en">Key vaults</bdi> را جست‌وجو کنید و <bdi lang="en">Create</bdi> را بزنید.</li>
+          <li>در <bdi lang="en">Basics</bdi>، اشتراک آزمایشی تأییدشده و گروه موجود <code dir="ltr">rg-tasklist-lab</code> را انتخاب کنید. منطقه را مطابق محل Web App و سیاست پروژه برگزینید. نامی یکتا با پیشوندی مانند <code dir="ltr">tasklistlab-kv-</code> وارد کنید و نام نهایی را یادداشت کنید.</li>
+          <li>در <bdi lang="en">Pricing tier</bdi>، <bdi lang="en">Standard</bdi> را فقط اگر برای این آزمایش تأیید و هزینه/صورتحساب آن بررسی شده است انتخاب کنید؛ نیاز درس به HSM-backed key ندارد. اگر رده یا هزینه تأیید نشده، ایجاد را متوقف کنید و از مسئول اشتراک راهنمایی بگیرید.</li>
+          <li>در <bdi lang="en">Access configuration</bdi>، <bdi lang="en">Azure role-based access control (RBAC)</bdi> را به‌عنوان مدل مجوز انتخاب کنید. این مدل در یک جایگاه روشن، نقش‌های مدیریت vault و دسترسی داده را جدا می‌کند.</li>
+          <li>در <bdi lang="en">Networking</bdi>، پیش از انتخاب، مسیر تأییدشدهٔ محیط را مشخص کنید. اگر vault باید فقط از شبکهٔ خصوصی قابل دسترسی باشد، تنظیم private endpoint و اتصال DNS/VNet باید از قبل طراحی شده باشد. اگر برای لَب، دسترسی عمومی محدود به شبکه‌های انتخاب‌شده مجاز است، فقط همان شبکه‌های مبدأ تأییدشده را وارد کنید. گزینهٔ دسترسی از همهٔ شبکه‌ها را صرفاً برای رفع خطای اتصال فعال نکنید. اگر سیاست و مسیر هنوز معلوم نیست، مرحلهٔ ساخت را نگه دارید تا مسئول Azure مشخص کند.</li>
+          <li>در <bdi lang="en">Recovery options</bdi>، <bdi lang="en">Soft-delete</bdi> را روشن نگه دارید و <bdi lang="en">Purge protection</bdi> را فعال کنید. بازهٔ نگهداری نمایش‌داده‌شده را بخوانید؛ مقدار پیش‌فرض معمولاً ۹۰ روز است.</li>
+          <li>پیکربندی را بازبینی کنید، <bdi lang="en">Create</bdi> را بزنید و پس از پایان deployment، نام و <bdi lang="en">Vault URI</bdi> واقعی را از <bdi lang="en">Overview</bdi> ثبت کنید. URI را حدس نزنید.</li>
+        </ol>
+        <p><bdi lang="en">Soft-delete</bdi> یعنی حذف vault یا secret برای دورهٔ نگهداری قابل بازیابی می‌ماند؛ فعال‌بودنش پس از تنظیم قابل خاموش‌کردن نیست. <bdi lang="en">Purge protection</bdi> مانع حذف دائمی زودهنگام می‌شود و پس از روشن‌شدن قابل خاموش‌کردن یا دورزدن نیست. در نتیجه پاک‌کردن secret برای تمرین، آن را فوراً نابود نمی‌کند و نام secret تا پایان دورهٔ بازیابی ممکن است دوباره قابل استفاده نباشد. حذف resource group نیز vault را از بین می‌برد اما با این محافظ‌ها آن را فوراً purge نمی‌کند؛ گروه مشترک <code dir="ltr">rg-tasklist-lab</code> را برای پاک‌سازی این تمرین حذف نکنید.</p>
+      </section>
+
+      <section id="secret">
+        <h2>افزودن یک secret بی‌خطر</h2>
+        <p>پس از آن‌که نقش <bdi lang="en">Key Vault Secrets Officer</bdi> برای حساب انسانی مجاز شما در دامنهٔ vault اعمال شد، به خود vault بروید و از بخش <bdi lang="en">Objects → Secrets → Generate/Import</bdi> یک secret بسازید. اگر نقش تازه داده شده، انتشار آن ممکن است چند دقیقه طول بکشد. خطای دسترسی را با فعال‌کردن access policy یا دادن نقش وسیع‌تر دور نزنید؛ دامنه و مدل دسترسی را با مسئول اشتراک بررسی کنید.</p>
+        <ul>
+          <li><bdi lang="en">Upload options</bdi>: <bdi lang="en">Manual</bdi></li>
+          <li><bdi lang="en">Name</bdi>: <code dir="ltr">TaskListLab-Demo</code></li>
+          <li><bdi lang="en">Value</bdi>: یک متن ساختگی بی‌ضرر مانند <code dir="ltr">demo-only-value</code></li>
+          <li>در صورت نمایش، content type را توضیحی و غیرحساس قرار دهید؛ مقدار را از credential یا تنظیم واقعی کپی نکنید.</li>
+        </ul>
+        <p>پس از ساخت، فهرست secretها باید نام و وضعیت فعال را نشان دهد. برای این نقطهٔ بررسی نیازی نیست مقدار را باز کنید یا در گزارش بیاورید. نام secret ممکن است دیده شود، اما مقدارش نباید در screenshot، گزارش، log یا پاسخ HTTP منتشر شود.</p>
+      </section>
+
+      <section id="identity-network">
+        <h2>هویت برنامه و شبکه را جدا بررسی کنید</h2>
+        <p>در صفحهٔ موجود <bdi lang="en">TaskListLab Web App</bdi>، در <bdi lang="en">Identity → System assigned</bdi>، وضعیت هویت سیستم‌اختصاص را بررسی کنید. اگر خاموش است، فقط در صورتی آن را روشن کنید که Web App درست را شناسایی کرده‌اید و برای تغییر منبع مجوز دارید؛ سپس وضعیت را ذخیره کنید و شناسهٔ principal نمایش‌داده‌شده را برای تطبیق نگه دارید. ساخت یا تغییر هویت Web App یک اقدام مستقل از ساخت vault است.</p>
+        <p>بعداً نقش <bdi lang="en">Key Vault Secrets User</bdi> به همان principal هویت سیستم‌اختصاص Web App واگذار می‌شود. در خود vault به <bdi lang="en">Access control (IAM) → Add role assignment</bdi> بروید، نقش <bdi lang="en">Key Vault Secrets User</bdi> را انتخاب کنید، در زبانهٔ members نوع <bdi lang="en">Managed identity</bdi> را بزنید و همان Web App را با نام و resource group تطبیق دهید. scope را vault اختصاصی نگه دارید، نه subscription یا گروه وسیع‌تر، سپس assignment را ثبت کنید. اگر نقش به‌تازگی اضافه شده، چند دقیقه برای انتشار آن صبر کنید. Azure RBAC دامنهٔ یک secret را هم پشتیبانی می‌کند اما این یک استثناست و باید اثر آن روی نگهداری و versionهای secret را نیز در نظر گرفت.</p>
+        <p>شبکه یک کنترل مستقل است. دسترسی با RBAC به درخواست‌هایی کمک نمی‌کند که به endpoint vault نمی‌رسند. دسترسی عمومی با firewall محدود به مبادی مصوب، و private endpoint به اتصال شبکهٔ خصوصی و DNS درست نیاز دارند. برای <bdi lang="en">App Service</bdi>، مسیر outbound از Web App معمولاً به <bdi lang="en">VNet Integration</bdi> و تنظیم مسیر/ DNS نیاز دارد؛ مسیر مرورگر توسعه‌دهنده نیز جداگانه باید مجاز باشد. در این درس هیچ firewall rule یا private endpoint تازه‌ای را بدون طرح شبکهٔ مصوب اضافه نکنید.</p>
+      </section>
+
+      <section id="next-integration">
+        <h2>یک خواندن محدود از Web App</h2>
+        <p>حالا همان <bdi lang="en">TaskListLab Web App</bdi> را به vault وصل می‌کنیم. این بررسی فقط وقتی با تنظیم opt-in روشن شود، یک بار هنگام شروع برنامه اجرا می‌شود. هیچ مسیر HTTP تازه‌ای نمی‌سازد و مقدار secret را نه در log می‌نویسد و نه به مرورگر برمی‌گرداند. <bdi lang="en">GetSecretAsync</bdi> واقعاً مقدار را از سرویس می‌خواند؛ کد فقط نتیجهٔ انجام درخواست را ثبت می‌کند و مقدار را لمس یا چاپ نمی‌کند.</p>
+        <p>در این کد credential صریحاً <code dir="ltr">ManagedIdentityCredential</code> است، نه <code dir="ltr">DefaultAzureCredential</code>. پس اگر تنظیم اشتباه باشد یا برنامه در رایانه اجرا شود، کد به‌طور اتفاقی سراغ Azure CLI یا credential توسعه‌دهنده نمی‌رود. guard وجود <code dir="ltr">WEBSITE_SITE_NAME</code> را نیز می‌سنجد؛ App Service این متغیر را در محیط اجرا فراهم می‌کند.</p>
+        <h3>وابستگی‌های پروژه</h3>
+        <p>در پوشهٔ پروژهٔ TaskListLab، دو package نسخه‌دار را اضافه کنید. اگر package با همان نسخه از قبل در فایل پروژه ثبت شده است، دوباره اضافه نکنید:</p>
+        <div class="code-sample">
+          <button class="copy-code" type="button">کپی کد</button>
+          <span class="copy-status" role="status" aria-live="polite"></span>
+          <pre dir="ltr" tabindex="0" aria-label="PowerShell: اضافه‌کردن دو package نسخه‌دار"><code>dotnet add package Azure.Security.KeyVault.Secrets --version 4.11.1
+ dotnet add package Azure.Identity --version 1.21.0</code></pre>
+        </div>
+        <p>فاصلهٔ ابتدای خط دوم در نمایش لازم نیست؛ هر دستور را جداگانه در ترمینال اجرا کنید. نسخه‌ها با API استفاده‌شده در این درس سازگارند و packageهای فعلی SQL و Blob را جایگزین نمی‌کنند.</p>
+        <h3>فایل <code dir="ltr">KeyVaultReadCheck.cs</code></h3>
+        <p>این فایل را کنار <code dir="ltr">Program.cs</code> بسازید. timeout درخواست ۱۵ ثانیه است. خطای سرویس فقط status و error code محدودشده را ثبت می‌کند؛ متن exception و secret value هرگز وارد log نمی‌شوند.</p>
+        <div class="code-sample">
+          <button class="copy-code" type="button">کپی کد</button>
+          <span class="copy-status" role="status" aria-live="polite"></span>
+          <pre dir="ltr" tabindex="0" aria-label="C sharp: فایل کامل KeyVaultReadCheck.cs"><code>using Azure;
+using Azure.Security.KeyVault.Secrets;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+
+public sealed class KeyVaultReadCheck : BackgroundService
+{
+    private const string SecretName = "TaskListLab-Demo";
+    private readonly SecretClient _client;
+    private readonly IConfiguration _configuration;
+    private readonly ILogger&lt;KeyVaultReadCheck&gt; _logger;
+
+    public KeyVaultReadCheck(
+        SecretClient client,
+        IConfiguration configuration,
+        ILogger&lt;KeyVaultReadCheck&gt; logger)
+    {
+        _client = client;
+        _configuration = configuration;
+        _logger = logger;
+    }
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        if (!_configuration.GetValue&lt;bool&gt;("KeyVault:RunReadCheck"))
+            return;
+
+        if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("WEBSITE_SITE_NAME")))
+        {
+            _logger.LogError("Key Vault read check requires an App Service host; no request was made.");
+            return;
+        }
+
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
+        timeout.CancelAfter(TimeSpan.FromSeconds(15));
+
+        try
+        {
+            await _client.GetSecretAsync(SecretName, cancellationToken: timeout.Token);
+            _logger.LogInformation("Key Vault read check succeeded for {SecretName}.", SecretName);
+        }
+        catch (RequestFailedException exception)
+        {
+            var safeCode = IsSafeCode(exception.ErrorCode) ? exception.ErrorCode : "unavailable";
+            _logger.LogWarning(
+                "Key Vault read check failed. Azure status {Status}; error code {ErrorCode}.",
+                exception.Status,
+                safeCode);
+        }
+        catch (OperationCanceledException) when (!stoppingToken.IsCancellationRequested)
+        {
+            _logger.LogWarning("Key Vault read check timed out after 15 seconds.");
+        }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        {
+            // The host is stopping; no diagnostic output is needed.
+        }
+        catch (Exception)
+        {
+            _logger.LogError("Key Vault read check failed before a service status was available; details withheld.");
+        }
+    }
+
+    private static bool IsSafeCode(string? code) =&gt;
+        !string.IsNullOrWhiteSpace(code) &&
+        code.Length &lt;= 64 &&
+        code.All(character =&gt; char.IsAsciiLetterOrDigit(character) || character is '-' or '_');
+}</code></pre>
+        </div>
+        <p>کد موفقیت را از کامل‌شدن درخواست می‌فهمد؛ وجود یا غیرخالی‌بودن متن secret را بررسی نمی‌کند. اگر مقدار secret خالی باشد، این بررسی همچنان صرفاً نتیجهٔ درخواست را گزارش می‌دهد. همچنین هیچ exception object یا متن آن به logger داده نمی‌شود.</p>
+        <h3>ثبت سرویس‌ها در <code dir="ltr">Program.cs</code></h3>
+        <p>در بالای فایل، usingهای زیر را اضافه کنید. قطعهٔ ثبت باید پس از ساخت <code dir="ltr">builder</code> و ثبت تنظیمات/سرویس‌های فعلی، اما پیش از <code dir="ltr">builder.Build()</code> قرار گیرد. چون کل این بخش به تنظیم opt-in وابسته است، ثبت جدیدی برای SQL، Blob یا اجرای محلی انجام نمی‌دهد.</p>
+        <div class="code-sample">
+          <button class="copy-code" type="button">کپی کد</button>
+          <span class="copy-status" role="status" aria-live="polite"></span>
+          <pre dir="ltr" tabindex="0" aria-label="C sharp: usingهای لازم برای Key Vault"><code>using Azure.Identity;
+using Azure.Security.KeyVault.Secrets;</code></pre>
+        </div>
+        <p>قطعهٔ ثبت زیر را پس از ساخت <code dir="ltr">builder</code> و پیش از <code dir="ltr">builder.Build()</code> قرار دهید:</p>
+        <div class="code-sample">
+          <button class="copy-code" type="button">کپی کد</button>
+          <span class="copy-status" role="status" aria-live="polite"></span>
+          <pre dir="ltr" tabindex="0" aria-label="C sharp: ثبت بررسی یک‌باره Key Vault پیش از Build"><code>if (builder.Configuration.GetValue&lt;bool&gt;("KeyVault:RunReadCheck"))
+{
+    if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("WEBSITE_SITE_NAME")))
+        throw new InvalidOperationException("The Key Vault read check is App Service only.");
+
+    var vaultUriText = builder.Configuration["KeyVault:VaultUri"];
+    if (!Uri.TryCreate(vaultUriText, UriKind.Absolute, out var vaultUri) ||
+        vaultUri.Scheme != Uri.UriSchemeHttps ||
+        !vaultUri.IsDefaultPort ||
+        !vaultUri.Host.EndsWith(".vault.azure.net", StringComparison.OrdinalIgnoreCase) ||
+        !string.IsNullOrEmpty(vaultUri.UserInfo) ||
+        !string.IsNullOrEmpty(vaultUri.Query) ||
+        !string.IsNullOrEmpty(vaultUri.Fragment) ||
+        (vaultUri.AbsolutePath != "/" && vaultUri.AbsolutePath.Length != 0))
+    {
+        throw new InvalidOperationException("KeyVault:VaultUri must be an HTTPS commercial-cloud vault URI copied from the approved Portal resource.");
+    }
+
+
+        builder.Services.AddSingleton(_ =&gt; new SecretClient(vaultUri, new ManagedIdentityCredential()));
+    builder.Services.AddHostedService&lt;KeyVaultReadCheck&gt;();
+}</code></pre>
+        </div>
+        <p>URI را عیناً از بخش <bdi lang="en">Overview</bdi> همان vault در Portal کپی کنید؛ مثال بالا فقط نشان می‌دهد شکل نشانی رایج در Azure commercial cloud چگونه است. کد فقط HTTPS با پورت پیش‌فرض و دامنهٔ <code dir="ltr">.vault.azure.net</code> را می‌پذیرد و مسیر اضافه، query یا fragment را رد می‌کند؛ این کار جلوی فرستادن توکن Managed Identity به دامنهٔ دلخواه را می‌گیرد. Cloudهای ملی/مستقل Azure در این نمونه پشتیبانی نمی‌شوند.</p>
+        <h3>پیکربندی و انتشار کنترل‌شده</h3>
+        <p>در Portal، Web App درست را باز کنید و <bdi lang="en">Settings → Environment variables → App settings</bdi> را انتخاب کنید. دو تنظیم زیر را موقتاً اضافه کنید؛ در Portal نام هر setting را در ستون نام و مقدار آن را در ستون value وارد کنید. خود secret را در App settings ننویسید:</p>
+        <div class="code-sample">
+          <button class="copy-code" type="button">کپی کد</button>
+          <span class="copy-status" role="status" aria-live="polite"></span>
+          <pre dir="ltr" tabindex="0" aria-label="نام تنظیمات محیطی App Service"><code>KeyVault__VaultUri = https://&lt;vault-name&gt;.vault.azure.net/
+KeyVault__RunReadCheck = true</code></pre>
+        </div>
+        <p>در App Service، دو underscore در نام environment variable به <code dir="ltr">:</code> در .NET Configuration تبدیل می‌شود: <code dir="ltr">KeyVault__VaultUri</code> به <code dir="ltr">KeyVault:VaultUri</code> و <code dir="ltr">KeyVault__RunReadCheck</code> به <code dir="ltr">KeyVault:RunReadCheck</code>. تنظیمات را ذخیره کنید و اثر restart را بپذیرید؛ تغییر App settings معمولاً برنامه را restart می‌کند. متغیر <code dir="ltr">WEBSITE_SITE_NAME</code> را خودتان نسازید، چون App Service آن را فراهم می‌کند.</p>
+        <p>تغییر کد را با همان مسیر انتشار <bdi lang="en">ZIP deploy</bdi> درس <a href="app-service.html">Azure App Service</a> منتشر کنید: Release publish، ZIP از محتوای پوشهٔ انتشار، و سپس deploy به همان Web App با نامی که از Portal تأیید کرده‌اید. این تغییر در کد خودش هیچ database migration، Blob operation یا حذف منبعی انجام نمی‌دهد.</p>
+        <p>اگر Web App روی <bdi lang="en">Free F1</bdi> است، آن Plan از <bdi lang="en">VNet Integration</bdi> پشتیبانی نمی‌کند؛ برای vaultی که فقط private endpoint دارد، مسیر شبکه را در F1 قابل فرض نگیرید. ارتقای Plan ممکن است هزینه داشته باشد و خارج از این قدم است. گزینهٔ <bdi lang="en">Allow trusted Microsoft services</bdi> نیز فقط فهرست مشخصی از سرویس‌های مورداعتماد را پوشش می‌دهد، نه همهٔ سرویس‌های Azure، و نباید جایگزین network design مصوب شود. اگر مسیر مورد تأیید آماده نیست، opt-in را روشن نکنید و Web App را deploy کنید ولی اجرای check را خاموش بگذارید.</p>
+        <h3>دیدن نتیجه بدون نمایش مقدار</h3>
+        <p>اگر لازم است، در <bdi lang="en">Monitoring → App Service logs</bdi>، <bdi lang="en">File System</bdi> logging را موقتاً روشن کنید؛ سپس <bdi lang="en">Monitoring → Log stream</bdi> را باز کنید و پس از restart دنبال پیام <code dir="ltr">Key Vault read check succeeded for TaskListLab-Demo.</code> بگردید. این پیام فقط نشان می‌دهد درخواست Get Secret موفق شده است؛ مقدار secret چاپ نمی‌شود. به هیچ URL تازه‌ای برای دیدن مقدار نیاز نیست.</p>
+        <p>برای خطا، <bdi lang="en">403</bdi> می‌تواند از role assignment یا principal اشتباه، انتشار نقش، یا firewall/network باشد؛ اگر error code به firewall اشاره می‌کند، با نقش وسیع‌تر آن را حل نکنید و مسیر مصوب را بررسی کنید. اگر error code نشان‌دهندهٔ authorization است، تطبیق دهید <bdi lang="en">Key Vault Secrets User</bdi> به شناسهٔ system-assigned همین Web App و در scope vault اختصاصی داده شده باشد. <bdi lang="en">404</bdi> معمولاً نام secret، URI vault یا فعال‌بودن secret را مطرح می‌کند؛ نام <code dir="ltr">TaskListLab-Demo</code> و Portal URI را تطبیق دهید. timeout و خطاهای اتصال به مسیر شبکه، DNS و firewall مصوب مربوط می‌شوند. کد status و error code محدودشده در log کمک می‌کند این حالت‌ها را جدا کنید؛ متن exception را در log جست‌وجو یا منتشر نکنید.</p>
+        <p>بعد از مشاهدهٔ نتیجه، مقدار <code dir="ltr">KeyVault__RunReadCheck</code> را در Portal به <code dir="ltr">false</code> تغییر دهید یا حذف کنید و ذخیره کنید تا برنامه restart شود و بررسی دیگر اجرا نشود. اگر برنامه به‌دلیل تنظیم نامعتبر restart loop دارد، همان setting را در Portal خاموش یا حذف کنید تا برنامهٔ اصلی بالا بیاید. اگر File System logging را روشن کرده‌اید، پس از بررسی آن را خاموش کنید. لازم نیست secret یا vault را حذف کنید. هیچ عملیات cloud مخرب برای پایان این بخش وجود ندارد.</p>
+      </section>
+
+      <section id="complete">
+        <h2>معیار تکمیل</h2>
+        <ul>
+          <li>vault اختصاصی TaskListLab در <code dir="ltr">rg-tasklist-lab</code> با مدل <bdi lang="en">Azure RBAC</bdi> و تنظیم recovery بازبینی‌شده وجود دارد.</li>
+          <li>secret ساختگی با نام <code dir="ltr">TaskListLab-Demo</code> ثبت شده؛ مقدارش در هیچ خروجی یا گزارش قرار نگرفته است.</li>
+          <li>نقش انسانی <bdi lang="en">Secrets Officer</bdi> فقط برای مسئول مجاز و در دامنهٔ vault اختصاصی است؛ هویت Web App در مرحلهٔ پیاده‌سازی نقش خواندن محدود می‌گیرد.</li>
+          <li>تصمیم شبکه برای Portal و Web App معلوم و تأییدشده است و جدا از نقش‌های RBAC بررسی شده است.</li>
+        </ul>
+        <p>برای جمع‌کردن تمرین، فقط secret آزمایشی و منابعی را که واقعاً اختصاصی و قابل حذف‌اند بررسی کنید. soft-delete و purge protection حذف فوری را ممکن نمی‌کنند. vault یا resource group را بدون بررسی وابستگی‌های Web App و سایر درس‌ها پاک نکنید.</p>
+      </section>
+
+      <section id="references">
+        <h2>منابع رسمی</h2>
+        <ul>
+          <li><a href="https://learn.microsoft.com/azure/key-vault/general/quick-create-portal" rel="noopener">ساخت Key Vault در Azure Portal</a></li>
+          <li><a href="https://learn.microsoft.com/azure/key-vault/quick-create-portal" rel="noopener">ساخت و افزودن secret از Portal</a></li>
+          <li><a href="https://learn.microsoft.com/azure/key-vault/general/rbac-guide" rel="noopener">راهنمای Azure RBAC برای Key Vault و نقش‌های داده</a></li>
+          <li><a href="https://learn.microsoft.com/azure/key-vault/general/soft-delete-overview" rel="noopener">Soft-delete و Purge protection</a></li>
+          <li><a href="https://learn.microsoft.com/azure/key-vault/general/network-security" rel="noopener">امنیت شبکهٔ Key Vault</a></li>
+          <li><a href="https://learn.microsoft.com/dotnet/api/overview/azure/security.keyvault.secrets-readme" rel="noopener">SDK رسمی Azure.Security.KeyVault.Secrets برای .NET</a></li>
+          <li><a href="https://www.nuget.org/packages/Azure.Security.KeyVault.Secrets/4.11.1" rel="noopener">نسخهٔ package Azure.Security.KeyVault.Secrets 4.11.1</a></li>
+          <li><a href="https://www.nuget.org/packages/Azure.Identity/1.21.0" rel="noopener">نسخهٔ package Azure.Identity 1.21.0</a></li>
+          <li><a href="https://learn.microsoft.com/azure/app-service/overview-vnet-integration" rel="noopener">VNet Integration در App Service</a></li>
+          <li><a href="https://azure.microsoft.com/pricing/details/key-vault/" rel="noopener">قیمت‌گذاری جاری Key Vault</a></li>
+        </ul>
+      </section>
       <nav class="lesson-nav" aria-label="پیمایش درس‌ها"><a href="functions.html">→ درس قبلی: Azure Functions</a><a href="devops.html">درس بعدی: <bdi lang="en">Azure DevOps</bdi> ←</a></nav>
     </article>
   </main>
+<script>
+  document.querySelectorAll(".code-sample").forEach((sample) => {
+    const button = sample.querySelector(".copy-code");
+    const status = sample.querySelector(".copy-status");
+    const code = sample.querySelector("pre code");
+    button.addEventListener("click", async () => {
+      const value = code.innerText;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(value);
+        } else {
+          const field = document.createElement("textarea");
+          field.value = value;
+          field.setAttribute("readonly", "");
+          field.style.position = "fixed";
+          field.style.left = "-9999px";
+          document.body.appendChild(field);
+          field.select();
+          const copied = document.execCommand("copy");
+          field.remove();
+          if (!copied) throw new Error("copy unavailable");
+        }
+        status.textContent = "کد کپی شد.";
+      } catch {
+        status.textContent = "کپی انجام نشد؛ کد را انتخاب و دستی کپی کنید.";
+      }
+    });
+  });
+  </script>
 </body>
 </html>
+
+
 

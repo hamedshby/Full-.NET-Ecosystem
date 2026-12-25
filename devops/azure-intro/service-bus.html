@@ -9,6 +9,18 @@
   <link rel="stylesheet" href="../../site-theme.css">
   <link rel="stylesheet" href="overview.css">
   <script src="../../home-theme.js"></script>
+  <style>
+    .lesson { min-width: 0; }
+    .lesson pre { max-width: 100%; overflow-x: auto; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); white-space: pre; tab-size: 4; }
+    .lesson-sections { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+    .lesson .code-block { min-width: 0; margin: 1rem 0; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+    .lesson .code-block-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem .85rem; color: var(--ink); background: var(--surface); }
+    .lesson .code-block-language { font: 600 .9rem/1.4 system-ui, sans-serif; direction: ltr; }
+    .lesson .copy-code-button { border: 1px solid var(--line); border-radius: .45rem; padding: .35rem .7rem; color: var(--ink); background: var(--surface); cursor: pointer; }
+    .lesson .copy-code-button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .lesson .code-block pre { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+    .lesson .code-copy-status { display: block; min-height: 1.4em; padding: 0 .85rem .55rem; color: var(--ink-muted, var(--ink)); font-size: .85rem; }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
@@ -34,18 +46,286 @@
     <article class="lesson">
       <p class="eyebrow">درس عملی · ۴ ساعت</p>
       <h1><bdi lang="en">Azure Service Bus</bdi></h1>
-      <p class="intro">صف پیام، فرستنده و گیرنده را از هم جدا می‌کند تا اجزای سامانه مستقل‌تر کار کنند. در تمرین یک پیام آزمایشی را در صف می‌گذارید و دریافت می‌کنید.</p>
-      <section><h2>مفهوم و مثال</h2><p>ثبت سفارش پیام کوتاهی می‌فرستد؛ پردازشگر آن را بعداً از صف می‌خواند.</p></section>
-      <section><h2>مراحل تمرین</h2><ol class="roadmap">
-        <li>یک namespace و queue آزمایشی بسازید.</li>
-        <li>نمونهٔ .NET را برای ارسال پیام اجرا کنید.</li>
-        <li>پیام را دریافت و تکمیل کنید و وضعیت صف را بررسی کنید.</li>
-      </ol></section>
-      <section><h2>معیار تکمیل</h2><p>پیام ارسال‌شده توسط گیرنده دیده و پردازش می‌شود.</p></section>
-      <p><a href="https://learn.microsoft.com/azure/service-bus-messaging/service-bus-dotnet-get-started-with-queues" rel="noopener">راهنمای رسمی Microsoft Learn برای <bdi lang="en">Azure Service Bus</bdi></a></p>
+      <p class="intro">فرض کنید TaskListLab وضعیت یک کار را تغییر می‌دهد، اما لازم نیست همان لحظه گزارش یا پردازش جانبی آن را انجام دهد. برنامه یک پیام کوچک با شناسهٔ کار در صف می‌گذارد؛ یک مصرف‌کننده بعداً پیام را می‌خواند. در این درس ابتدا این رفت‌وبرگشت را در Azure Portal با دادهٔ ساختگی می‌بینید، سپس در درس‌های برنامه مسیر اتصال نرم‌افزار به سرویس را جداگانه بررسی می‌کنید.</p>
+      <nav class="lesson-sections" aria-label="بخش‌های این درس">
+        <a href="#mental-model">مدل ذهنی</a>
+        <a href="#delivery">دریافت و تأیید پیام</a>
+        <a href="#identity">هویت و مجوز</a>
+        <a href="#portal-lab">آزمایش در Portal</a>
+        <a href="#app-lab">اجرای محلی TaskListLab</a>
+        <a href="#verify">نتیجه و پاک‌سازی</a>
+      </nav>
+      <section id="mental-model">
+        <h2>از تغییر کار تا صف پیام</h2>
+        <p>در یک برنامهٔ فهرست کارها، کاربر وضعیت یک کار را به «انجام‌شده» تغییر می‌دهد. خود برنامه می‌تواند این تغییر را ثبت کند و یک پیام جداگانه برای ساخت رویداد ممیزی یا فرستادن اعلان در اختیار بخش دیگری بگذارد. پیام می‌گوید چه اتفاقی افتاده است؛ برای این تمرین محتوای آن فقط ساختگی است: <code dir="ltr">TaskUpdated: taskId=42; status=done; source=TaskListLab</code>. این متن نمونه اطلاعات شخصی یا محرمانه ندارد.</p>
+        <p><bdi lang="en">Azure Service Bus</bdi> یک سرویس مدیریت‌شده برای صف‌کردن و جابه‌جایی پیام میان بخش‌های برنامه است. بخش فرستنده پیام را به سرویس می‌دهد؛ بخش گیرنده آن را بعداً می‌گیرد و کارش را انجام می‌دهد. این جدایی زمانی مفید است که کار دوم لازم نیست در همان درخواست کاربر تمام شود یا مصرف‌کننده گاهی کند یا موقتاً خاموش است.</p>
+        <p>برای تمرین، اجزا را این‌طور تصور کنید: <bdi lang="en">namespace</bdi> مرز نام‌گذاری و مدیریت Service Bus است؛ داخل آن <bdi lang="en">queue</bdi> یا صفی با نام <code dir="ltr">task-events</code> قرار می‌گیرد؛ یک <bdi lang="en">message</bdi> یا پیام همان بستهٔ کوچک داده است که در صف منتظر می‌ماند. Namespace خودش یک پیام نیست و Queue هم فایل یا پایگاه دادهٔ برنامه نیست؛ این دو منبع Azure برای نگهداری و تحویل پیام‌اند.</p>
+        <p>صف معمولاً هر پیام را به یک گیرندهٔ رقابت‌کننده تحویل می‌دهد. اگر چند مصرف‌کننده به یک صف وصل باشند، Service Bus پیام‌های در دسترس را میان آن‌ها تقسیم می‌کند؛ برای پخش یک کپی از رویداد به چند مصرف‌کننده، الگوی جداگانهٔ <bdi lang="en">topic and subscription</bdi> به‌کار می‌رود. این تمرین فقط یک صف دارد.</p>
+        <p>صف برای جداکردن کارهاست، نه تضمین اینکه هیچ خطایی یا تکراری رخ نمی‌دهد. گیرنده ممکن است پیام را بگیرد و پیش از ثبت نتیجه از کار بیفتد. بنابراین در برنامهٔ واقعی باید وضعیت پردازش را سنجید و در صورت امکان اجرای دوبارهٔ یک پیام را بی‌خطر طراحی کرد.</p>
+      </section>
+      <section id="delivery">
+        <h2>Peek، Receive و تأیید نهایی چه فرقی دارند؟</h2>
+        <p><bdi lang="en">Peek</bdi> یعنی نگاهی تشخیصی به پیام‌ها. این کار یک تصویر لحظه‌ای از صف می‌دهد و پیام را برای پردازش برنمی‌دارد یا حذف نمی‌کند. ممکن است Peek پیامی را هم نشان دهد که گیرنده‌ای آن را قفل کرده است؛ خود Peek وضعیت قفل را مشخص نمی‌کند. پس دیدن یک ردیف با Peek به معنی تحویل پیام به برنامه نیست.</p>
+        <p><bdi lang="en">Receive</bdi> یعنی دریافت برای پردازش. حالت معمول و امن‌تر <bdi lang="en">PeekLock</bdi> است: Service Bus پیام را به گیرنده می‌دهد و برای مدت محدودی قفل می‌کند، اما هنوز از صف حذفش نمی‌کند. تا وقتی قفل برقرار است، گیرنده باید نتیجهٔ کارش را اعلام کند. در <bdi lang="en">Service Bus Explorer</bdi> این وضعیت به شکل دریافت با قفل دیده می‌شود.</p>
+        <ul>
+          <li><bdi lang="en">Complete</bdi> یعنی پردازش موفق بوده و پیام را از صف حذف کن.</li>
+          <li><bdi lang="en">Abandon</bdi> یعنی پردازش انجام نشد و پیام را برای تلاش بعدی آزاد کن.</li>
+          <li>اگر گیرنده پیش از Complete از کار بیفتد یا مدت قفل تمام شود، پیام دوباره برای دریافت در دسترس می‌شود. در نتیجه ممکن است یک پیام بیش از یک بار پردازش شود.</li>
+        </ul>
+        <p>این پیام در حال دریافت ولی هنوز Complete نشده را گاهی <bdi lang="en">in-flight</bdi> می‌نامند؛ یعنی کار پردازش در جریان است. در حالت <bdi lang="en">Receive and Delete</bdi> پیام بلافاصله با تحویل حذف می‌شود و اگر مصرف‌کننده پیش از انجام کار خراب شود، احتمال از دست رفتن پیام هست. برای تمرین و بیشتر کارهایی که از دست‌رفتن پیام قابل قبول نیست، PeekLock و Complete پس از پردازش، مدل روشن‌تری می‌دهد.</p>
+        <p>برای دیدن تفاوت در Portal، ابتدا از Peek برای مشاهده استفاده می‌کنیم. سپس یک بار Receive in PeekLock را اجرا می‌کنیم و تا پیش از Complete می‌بینیم پیام در وضعیت قفل‌شده یا in-flight است. با Complete شمار پیام فعال به صفر می‌رسد. در صورت آزمایش Abandon، همان پیام دوباره قابل دریافت می‌شود. رهاکردن عمدی پیام فقط برای همین دادهٔ ساختگی و یک نوبت انجام شود.</p>
+      </section>
+      <section id="identity">
+        <h2>مجوز چه کسی با مسیر شبکه فرق دارد</h2>
+        <p><bdi lang="en">Microsoft Entra ID</bdi> حسابی را که وارد شده معرفی می‌کند و <bdi lang="en">Azure RBAC</bdi> مشخص می‌کند آن حساب روی منبع چه عملیاتی می‌تواند انجام دهد. برای پیام‌ها، نقش <bdi lang="en">Azure Service Bus Data Sender</bdi> اجازهٔ ارسال می‌دهد و <bdi lang="en">Azure Service Bus Data Receiver</bdi> اجازهٔ دریافت می‌دهد. این‌ها نقش‌های داده‌اند و با نقش مدیریتی ساخت منبع یکی نیستند.</p>
+        <p>نقش‌های فرستنده و گیرنده را در صورت امکان به خود صف <code dir="ltr">task-events</code> محدود کنید. Microsoft Learn دامنهٔ Queue را برای این نقش‌ها پشتیبانی می‌کند. در Azure Portal، صفحهٔ <bdi lang="en">Access control (IAM)</bdi> همان Queue را باز کنید و <bdi lang="en">Add role assignment</bdi> را انتخاب کنید. اگر Portal برای حساب شما امکان تخصیص در دامنهٔ صف را نشان نمی‌دهد، از مدیر دارای مجوز بخواهید تخصیص محدود به صف را از Azure CLI یا PowerShell انجام دهد؛ برای راحتی نقش را به کل اشتراک یا گروه منابع گسترش ندهید. تخصیص نقش ممکن است چند دقیقه زمان ببرد تا اعمال شود.</p>
+        <p>ورود شما به Portal با Microsoft Entra برای آزمایش دستی است. بعداً وقتی TaskListLab از CLI یا محیط برنامه به سرویس وصل می‌شود، هویت اجرای برنامه و نقش‌های لازم برای آن جدا هستند. ورود شخصی شما در Portal مجوز خودکار به برنامه نمی‌دهد و برای برنامه نباید رمز، connection string یا shared access key را در کد یا فایل تنظیمات بگذارید.</p>
+        <p>مجوز داده و دسترسی شبکه دو پرسش جدا هستند: RBAC می‌گوید این هویت چه کاری مجاز است؛ تنظیم شبکه می‌گوید درخواست از کدام مسیر می‌تواند به سرویس برسد. هر دو باید برقرار باشند. برای این آزمایش از مسیر شبکه‌ای استفاده کنید که مالک اشتراک یا سیاست سازمان تأیید کرده است. اگر Portal یا رایانهٔ شما از مسیر مجاز به Namespace نمی‌رسد، firewall را برای راحتی باز نکنید و آزمایش را تا فراهم‌شدن مسیر تأییدشده متوقف کنید.</p>
+        <p>در تنظیمات Namespace، اگر سیاست سازمان و مجوز مدیریتی اجازه می‌دهد، <bdi lang="en">Local authentication</bdi> یا دسترسی با shared access key را غیرفعال کنید تا این درس بر Microsoft Entra تکیه کند. اگر گزینه در دسترس نیست یا سازمان اجازه نمی‌دهد، از مدیر سامانه بپرسید؛ کلید را کپی نکنید و در برنامه قرار ندهید.</p>
+      </section>
+      <section id="portal-lab">
+        <h2>آزمایش Portal: صف <code dir="ltr">task-events</code></h2>
+        <p>در این آزمایش از <bdi lang="en">rg-tasklist-lab</bdi> و فقط پیام ساختگی بالا استفاده کنید. پیش از ساخت هر منبع، اشتراک فعال، هزینهٔ محاسبه‌شده، مجوزتان و منطقهٔ مجاز را بررسی کنید. ادعای رایگان بودن نکنید: Basic به‌ازای تعداد عملیات صورتحساب دارد و Standard هزینهٔ پایه و قواعد صورتحساب متفاوتی دارد؛ قیمت نهایی به اشتراک، منطقه و قرارداد بستگی دارد. اگر هزینه یا اختیار ساخت برایتان روشن نیست، منبع را ایجاد نکنید و از مسئول اشتراک سؤال کنید.</p>
+        <ol class="roadmap">
+          <li>در Azure Portal عبارت <bdi lang="en">Service Bus</bdi> را جست‌وجو کنید و <bdi lang="en">Create</bdi> را بزنید. اشتراک مجاز و گروه منابع <code dir="ltr">rg-tasklist-lab</code> را انتخاب کنید. برای Namespace نامی یکتا در Azure وارد کنید؛ حروف، عدد و خط تیره مجاز است، نام باید با حرف شروع شود و به حرف یا عدد ختم شود. نام نهایی را یادداشت کنید.</li>
+          <li>منطقه‌ای را انتخاب کنید که سیاست داده و مسیر شبکهٔ تأییدشدهٔ شما اجازه می‌دهد. چون این آزمایش فقط Queue دارد، <bdi lang="en">Basic</bdi> از نظر قابلیت صف می‌تواند کافی باشد، اگر Portal و اشتراک شما آن را ارائه می‌کنند و هزینهٔ آن بررسی و مجاز است. Basic از Topic و Subscription پشتیبانی نمی‌کند. اگر این انتخاب در دسترس یا مناسب نیست، قبل از انتخاب Standard یا Premium قیمت و نیاز را بررسی کنید؛ tier گران‌تر را صرفاً برای جلو رفتن انتخاب نکنید.</li>
+          <li>در بخش‌های شبکه و امنیت، تنظیم مجاز سازمان را نگه دارید. اگر مسیر عمومی مجاز نیست، فقط مسیر خصوصی یا شبکهٔ تأییدشده را پیکربندی کنید؛ اگر این کار در اختیار شما نیست، از مدیر بخواهید آن را آماده کند. کلید اشتراکی برای این تمرین لازم نیست. در صورت مجاز بودن، غیرفعال‌کردن <bdi lang="en">Local authentication</bdi> را انتخاب کنید. در صفحهٔ بازبینی قیمت و پیکربندی را بخوانید و تنها پس از تأیید <bdi lang="en">Create</bdi> را بزنید.</li>
+          <li>پس از آماده‌شدن Namespace، آن را باز کنید، از بخش <bdi lang="en">Entities &gt; Queues</bdi> گزینهٔ <bdi lang="en">+ Queue</bdi> را بزنید و نام <code dir="ltr">task-events</code> را وارد کنید. برای این آزمایش مقدارهای پیش‌فرض دیگر را تغییر ندهید و صف را بسازید.</li>
+          <li>در Portal، صفحهٔ <bdi lang="en">Access control (IAM)</bdi> مربوط به خود Queue را باز کنید. اگر حساب Entra شما از قبل مجوزهای لازم را ندارد، مدیر مجاز باید نقش‌های <bdi lang="en">Azure Service Bus Data Sender</bdi> و <bdi lang="en">Azure Service Bus Data Receiver</bdi> را در دامنهٔ همین Queue به حسابتان اختصاص دهد. ممکن است برای دیدن resource در Portal به مجوز مدیریتی خواندن جداگانه نیاز باشد. تا زمان تأیید نقش‌ها و انتشارشان، مرحلهٔ پیام را ادامه ندهید.</li>
+          <li>از صفحهٔ Queue، <bdi lang="en">Service Bus Explorer</bdi> را باز کنید و در زبانهٔ فرستادن پیام، نوع محتوای متنی را انتخاب کنید. متن ساختگی <code dir="ltr">TaskUpdated: taskId=42; status=done; source=TaskListLab</code> را وارد کنید و <bdi lang="en">Send</bdi> را بزنید. با وضعیت موفق ارسال و شمار Active messages بررسی کنید که پیام وارد صف شده است.</li>
+          <li>حالا در بخش دریافت، حالت <bdi lang="en">Peek</bdi> را انتخاب کنید و پیام را مشاهده کنید. آن را Complete یا حذف نکنید؛ Peek فقط برای مشاهده است. متن باید همان مقدار آزمایشی باشد و شمار پیام فعال همچنان نشان دهد پیام هنوز در صف است.</li>
+          <li>حالت دریافت را به <bdi lang="en">PeekLock</bdi> تغییر دهید و پیام را Receive کنید. متن را بررسی کنید و پیش از تأیید، وضعیت قفل یا پیام دریافت‌شده را ببینید. حالا <bdi lang="en">Complete</bdi> را انتخاب کنید. پیام باید از صف فعال حذف شود و شمار Active messages به صفر برسد. این مشاهده نشان می‌دهد دریافت با قفل به‌تنهایی حذف نیست؛ Complete پایان موفق کار را اعلام می‌کند.</li>
+          <li>آزمایش اختیاری redelivery: یک پیام ساختگی دیگر بفرستید، با PeekLock دریافت کنید و به‌جای Complete، <bdi lang="en">Abandon</bdi> را بزنید. دوباره Receive کنید و ببینید همان متن بازگشته است؛ سپس آن را Complete کنید تا چیزی برای آزمایش باقی نماند. اگر آزمایش Abandon را انجام نمی‌دهید، فقط پیام اول را Complete کنید.</li>
+        </ol>
+        <p>اگر Service Bus Explorer یا عملیات داده خطای دسترسی می‌دهد، ابتدا هویت فعال Portal، نقش‌های داده در دامنهٔ صف، زمان انتشار نقش و مسیر شبکهٔ تأییدشده را بررسی کنید. راه‌حل را با کلید اشتراکی یا بازکردن عمومی شبکه جایگزین نکنید. اگر Portal در تجربهٔ شما پیام را نمی‌فرستد یا نمی‌گیرد، نام خطا را برای مسئول اشتراک ثبت کنید و منبع را بر اساس سیاست تیم پیگیری کنید.</p>
+      </section>
+      <section id="app-lab">
+        <h2>اجرای همان آزمایش از TaskListLab در ترمینال</h2>
+        <p>اکنون TaskListLab می‌تواند همان پیام ساختگی را از مسیر محلی بفرستد و دریافت کند. این مسیر فقط با فرمان‌هایی که در ترمینال اجرا می‌کنید کار می‌کند؛ endpointهای وب موجود <bdi lang="en">GET /</bdi> و <bdi lang="en">GET /tasks</bdi> دست‌نخورده می‌مانند و هیچ مسیر عمومی تازه‌ای برای ارسال یا دریافت پیام اضافه نمی‌شود.</p>
+        <p>در این نمونه، <bdi lang="en">AzureCliCredential</bdi> از حسابی استفاده می‌کند که در Azure CLI وارد شده است. این برای آزمایش محلی است. پیش از اجرا، هویت CLI را کنترل کنید و مطمئن شوید همان حساب Microsoft Entra مجوزهای <bdi lang="en">Azure Service Bus Data Sender</bdi> و <bdi lang="en">Azure Service Bus Data Receiver</bdi> را در دامنهٔ صف <code dir="ltr">task-events</code> دارد. این ورود با هویت آیندهٔ App Service فرق دارد؛ برنامهٔ میزبانی‌شده باید جداگانه با <bdi lang="en">managed identity</bdi> و نقش دادهٔ متناسب مجاز شود.</p>
+        <p>در پوشهٔ پروژهٔ <bdi lang="en">TaskListLab</bdi>، بسته‌های رسمی SDK را اضافه کنید. نسخه‌ها پایدار و مشخص‌اند:</p>
+        <div class="code-block" data-language="PowerShell"><div class="code-block-header"><span class="code-block-language" lang="en">PowerShell</span><button type="button" class="copy-code-button" aria-label="کپی کد PowerShell">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="PowerShell: افزودن بسته‌های Azure Service Bus و Azure Identity"><code>dotnet add package Azure.Messaging.ServiceBus --version 7.21.0
+dotnet add package Azure.Identity --version 1.21.0</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>نام کامل namespace را از صفحهٔ Overview در Portal بردارید؛ مقدار زیر نمونه‌متن است. آن را در متغیر محیطی همین ترمینال بگذارید، بدون اینکه connection string یا key بسازید یا ذخیره کنید. سپس با Azure CLI همان حساب آزمایشی را وارد و کنترل کنید:</p>
+        <div class="code-block" data-language="PowerShell"><div class="code-block-header"><span class="code-block-language" lang="en">PowerShell</span><button type="button" class="copy-code-button" aria-label="کپی کد PowerShell">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="PowerShell: تعیین namespace و بررسی هویت Azure CLI"><code>$env:SERVICEBUS_FQNS = '&lt;نام کامل namespace، مانند example-lab.servicebus.windows.net&gt;'
+az login
+az account show</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>اگر چند tenant یا subscription دارید، tenant و subscription مجاز را در CLI انتخاب کنید و خروجی <bdi lang="en">az account show</bdi> را ببینید تا حساب فعال همان حساب آزمایشی باشد. مجوزهای Azure CLI برای ساخت resource با نقش‌های دادهٔ فرستنده و گیرنده یکی نیستند. اگر عملیات داده 403 می‌دهد، نقش‌ها و زمان انتشارشان را بررسی کنید؛ برای رفع خطا نقش را به اشتراک گسترش ندهید.</p>
+        <p>فایل <code dir="ltr">TaskQueueLab.cs</code> را کنار <code dir="ltr">Program.cs</code> بسازید. این کلاس سه فرمان محدود به صف تمرین می‌گیرد: ارسال نمونه، مشاهدهٔ غیرمخرب با Peek، و دریافت با PeekLock. پیام خروجی فقط یک رویداد ساختگی با TaskId=1 و Done=true است. هنگام دریافت، payload به شکل JSON بررسی می‌شود؛ پیام معتبر فقط پس از اعتبارسنجی Complete می‌شود و پیام خراب به dead-letter با علت ثابت و بدون کپی‌کردن محتوای آن فرستاده می‌شود.</p>
+        <div class="code-block" data-language="C#"><div class="code-block-header"><span class="code-block-language" lang="en">C#</span><button type="button" class="copy-code-button" aria-label="کپی کد C#">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="TaskQueueLab.cs: ارسال، Peek و دریافت امن پیام آزمایشی"><code>using System.Text.Json;
+using Azure.Identity;
+using Azure.Messaging.ServiceBus;
+
+internal static class TaskQueueLab
+{
+    private const string QueueName = "task-events";
+
+    public static async Task RunAsync(string command)
+    {
+        var fullyQualifiedNamespace = Environment.GetEnvironmentVariable("SERVICEBUS_FQNS");
+        if (string.IsNullOrWhiteSpace(fullyQualifiedNamespace) ||
+            !fullyQualifiedNamespace.EndsWith(".servicebus.windows.net", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException(
+                "Set SERVICEBUS_FQNS to the namespace host ending in .servicebus.windows.net.");
+        }
+
+        // AzureCliCredential uses the signed-in Azure CLI account for this local lab.
+        await using var client = new ServiceBusClient(
+            fullyQualifiedNamespace,
+            new AzureCliCredential());
+
+        switch (command)
+        {
+            case "queue-send":
+                await SendAsync(client);
+                break;
+            case "queue-peek":
+                await PeekAsync(client);
+                break;
+            case "queue-receive":
+                await ReceiveAsync(client, abandonAfterValidation: false);
+                break;
+            case "queue-receive-abandon":
+                await ReceiveAsync(client, abandonAfterValidation: true);
+                break;
+            default:
+                throw new ArgumentException("Use queue-send, queue-peek, queue-receive, or queue-receive-abandon.", nameof(command));
+        }
+    }
+
+    private static async Task SendAsync(ServiceBusClient client)
+    {
+        await using var sender = client.CreateSender(QueueName);
+        var payload = JsonSerializer.Serialize(new TaskUpdated(TaskId: 1, Done: true));
+        var message = new ServiceBusMessage(BinaryData.FromString(payload))
+        {
+            MessageId = Guid.NewGuid().ToString("D"),
+            ContentType = "application/json"
+        };
+
+        await sender.SendMessageAsync(message);
+        Console.WriteLine($"Sent synthetic TaskUpdated message. MessageId={message.MessageId}");
+        Console.WriteLine("Payload: TaskId=1, Done=true");
+    }
+
+    private static async Task PeekAsync(ServiceBusClient client)
+    {
+        await using var receiver = client.CreateReceiver(QueueName);
+        var message = await receiver.PeekMessageAsync();
+        if (message is null)
+        {
+            Console.WriteLine("Peek found no message. The queue is empty.");
+            return;
+        }
+
+        Console.WriteLine($"Peek saw MessageId={message.MessageId}; no message was removed.");
+        if (TryReadSample(message, out var update))
+        {
+            Console.WriteLine($"Validated sample: TaskId={update.TaskId}, Done={update.Done}");
+        }
+        else
+        {
+            Console.WriteLine("The message is not this lab's expected shape; body omitted.");
+        }
+    }
+
+    private static async Task ReceiveAsync(ServiceBusClient client, bool abandonAfterValidation)
+    {
+        await using var receiver = client.CreateReceiver(
+            QueueName,
+            new ServiceBusReceiverOptions { ReceiveMode = ServiceBusReceiveMode.PeekLock });
+
+        // A bounded wait means the command returns even when the queue is empty.
+        var message = await receiver.ReceiveMessageAsync(TimeSpan.FromSeconds(10));
+        if (message is null)
+        {
+            Console.WriteLine("No message arrived within 10 seconds.");
+            return;
+        }
+
+        if (!TryReadSample(message, out var update))
+        {
+            await receiver.DeadLetterMessageAsync(
+                message,
+                deadLetterReason: "InvalidTaskUpdatedPayload",
+                deadLetterErrorDescription: "Expected a JSON object with TaskId greater than zero and Done=true.");
+            Console.WriteLine("Invalid payload was dead-lettered; its body was not logged.");
+            return;
+        }
+
+        // A real consumer would perform its idempotent work before this settlement.
+        Console.WriteLine($"Processed synthetic TaskUpdated: TaskId={update.TaskId}, Done={update.Done}");
+        if (abandonAfterValidation)
+        {
+            await receiver.AbandonMessageAsync(message);
+            Console.WriteLine("Abandon released the lock. The same message is available for redelivery.");
+            return;
+        }
+
+        await receiver.CompleteMessageAsync(message);
+        Console.WriteLine("Complete succeeded; the message was removed from the active queue.");
+    }
+
+    private static bool TryReadSample(ServiceBusReceivedMessage message, out TaskUpdated update)
+    {
+        update = default!;
+        try
+        {
+            var parsed = JsonSerializer.Deserialize<TaskUpdated>(message.Body.ToString());
+            if (parsed is null || parsed.TaskId <= 0 || !parsed.Done)
+            {
+                return false;
+            }
+
+            update = parsed;
+            return true;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    private sealed record TaskUpdated(int TaskId, bool Done);
+}</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>در ابتدای <code dir="ltr">Program.cs</code> و پیش از <code dir="ltr">var builder = WebApplication.CreateBuilder(args);</code>، این branch را بگذارید. آن را بعد از هر <code dir="ltr">using</code> موجود در فایل قرار دهید. وقتی یکی از فرمان‌های صف به برنامه برسد، مسیر CLI اجرا می‌شود و فرایند پیش از ساخت Web host برمی‌گردد؛ در اجرای معمولی، کد فعلی ساخت Web host و endpointهای <bdi lang="en">GET /</bdi> و <bdi lang="en">GET /tasks</bdi> ادامه پیدا می‌کنند:</p>
+        <div class="code-block" data-language="C#"><div class="code-block-header"><span class="code-block-language" lang="en">C#</span><button type="button" class="copy-code-button" aria-label="کپی کد C#">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="Program.cs: انتخاب فرمان محلی پیش از ساخت Web host"><code>if (args.Length == 1 &amp;&amp;
+    (args[0] is "queue-send" or "queue-peek" or "queue-receive" or "queue-receive-abandon"))
+{
+    await TaskQueueLab.RunAsync(args[0]);
+    return;
+}
+
+var builder = WebApplication.CreateBuilder(args);</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>در ترمینالی که <code dir="ltr">SERVICEBUS_FQNS</code> و ورود Azure CLI را تنظیم کردید، هر فرمان را جدا اجرا کنید. برای آزمایش ساده از صف خالی استفاده کنید؛ اگر پیام‌های دیگری وجود دارد، اول آن‌ها را بررسی کنید و پیام متعلق به این تمرین را به‌طور آگاهانه مصرف کنید:</p>
+        <div class="code-block" data-language="PowerShell"><div class="code-block-header"><span class="code-block-language" lang="en">PowerShell</span><button type="button" class="copy-code-button" aria-label="کپی کد PowerShell">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="PowerShell: ارسال، مشاهده و دریافت پیام صف"><code>dotnet run --no-launch-profile -- queue-send
+dotnet run --no-launch-profile -- queue-peek
+dotnet run --no-launch-profile -- queue-receive
+dotnet run --no-launch-profile -- queue-peek</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>خروجی مورد انتظار: فرمان اول MessageId یکتای همان ارسال و دادهٔ آزمایشی را نشان می‌دهد. فرمان دوم همان پیام را می‌بیند و اعلام می‌کند آن را حذف نکرده است. فرمان سوم پیام را حداکثر ۱۰ ثانیه منتظر می‌ماند، payload را اعتبارسنجی می‌کند و پس از موفقیت Complete می‌زند. Peek آخر باید صف فعال را خالی ببیند. شمارهای Portal ممکن است کمی با تأخیر به‌روز شوند؛ Peek و دریافت بعدی را برای نتیجهٔ نهایی ملاک بگذارید.</p>
+        <p>برای مشاهدهٔ redelivery بدون ویرایش کد، یک پیام تازه بفرستید و فقط برای همین پیام ساختگی، فرمان <code dir="ltr">queue-receive-abandon</code> را اجرا کنید. کد پیام معتبر را دریافت می‌کند و قفلش را با <code dir="ltr">AbandonMessageAsync</code> آزاد می‌کند؛ پیام دوباره در صف قابل دریافت می‌شود. سپس <code dir="ltr">queue-receive</code> را اجرا کنید تا این بار آن را Complete کند. در سیستم واقعی Complete ممکن است پس از انجام کار به‌دلیل قطع ارتباط نامطمئن شود؛ همان پیام می‌تواند دوباره برسد، پس کار مصرف‌کننده را بر اساس MessageId یا شناسهٔ کسب‌وکار idempotent طراحی کنید تا تکرار آن نتیجهٔ ناخواسته نسازد.</p>
+        <p>اگر دریافت در ۱۰ ثانیه پیام نمی‌بیند، اول بررسی کنید که پیش‌تر فرمان <code dir="ltr">queue-receive</code> آن را Complete نکرده باشد و حساب CLI و namespace درست باشند. خطای 403 معمولاً نیازمند بررسی نقش Data Sender/Receiver در دامنهٔ صف و انتشار آن است. خطای اتصال را با مالک شبکه بررسی کنید: AMQP over TCP معمولاً از پورت 5671 استفاده می‌کند؛ اگر شبکهٔ سازمانی TCP را نمی‌گذراند، فقط در صورت تأیید مسیر WebSockets روی پورت 443، سازندهٔ client را با گزینهٔ <code dir="ltr">new ServiceBusClientOptions { TransportType = ServiceBusTransportType.AmqpWebSockets }</code> تنظیم کنید. پورت عمومی یا firewall را برای دورزدن سیاست باز نکنید.</p>
+        <p><a href="https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-dotnet-get-started-with-queues" rel="noopener">Quickstart رسمی SDK دات‌نت برای Service Bus</a> · <a href="https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-troubleshooting-guide" rel="noopener">راهنمای عیب‌یابی Service Bus</a></p>
+      </section>
+      
+      <section id="verify">
+        <h2>معیار تکمیل و پاک‌سازی</h2>
+        <p>آزمایش کامل است وقتی Namespace در <code dir="ltr">rg-tasklist-lab</code> و Queue با نام <code dir="ltr">task-events</code> دیده شوند؛ پیام ساختگی با Peek مشاهده شود؛ دریافت PeekLock آن را تا زمان settlement نگه دارد؛ Complete شمار پیام فعال را به صفر برساند؛ فرمان محلی <code dir="ltr">queue-receive</code> همان رویداد TaskId=1 و Done=true را اعتبارسنجی و تکمیل کند؛ و در آزمایش اختیاری، Abandon باعث شود همان پیام دوباره قابل دریافت باشد. آمار Portal ممکن است با تأخیر به‌روز شود، پس برای اثبات خالی‌شدن صف، Peek یا دریافت بدون پیام را نیز بررسی کنید. این نتیجه به شما نشان می‌دهد کجا پیام صرفاً دیده می‌شود، کجا برای پردازش قفل می‌شود و کجا از صف حذف می‌شود.</p>
+        <p>برای حذف منابع، ابتدا مطمئن شوید این Namespace یا Queue را تمرین دیگری استفاده نمی‌کند. اگر فقط برای این آزمایش ساخته شده و هزینهٔ ادامهٔ نگهداری تأیید نشده است، طبق سیاست مالک اشتراک صف یا Namespace آزمایشی را پاک کنید. گروه منابع <code dir="ltr">rg-tasklist-lab</code> یا منابع مشترک و نامرتبط را حذف نکنید. لغو یک تخصیص RBAC آزمایشی نیز فقط با هماهنگی مدیری که آن را ایجاد کرده انجام شود.</p>
+      </section>
+      <p><a href="https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-quickstart-portal" rel="noopener">راهنمای رسمی ساخت Namespace و Queue در Azure Portal</a> · <a href="https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-role-based-access-control" rel="noopener">نقش‌ها و دامنه‌های Azure RBAC برای Service Bus</a> · <a href="https://learn.microsoft.com/en-us/azure/service-bus-messaging/explorer" rel="noopener">راهنمای Service Bus Explorer</a> · <a href="https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-transfers-locks-settlement" rel="noopener">قفل، دریافت و settlement پیام</a> · <a href="https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-browsing" rel="noopener">مشاهدهٔ تشخیصی پیام‌ها با Peek</a> · <a href="https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-pricing-billing" rel="noopener">قیمت‌گذاری Service Bus</a></p>
       <nav class="lesson-nav" aria-label="پیمایش درس‌ها"><a href="blob-storage.html">→ درس قبلی: Azure Blob Storage</a><a href="functions.html">درس بعدی: <bdi lang="en">Azure Functions</bdi> ←</a></nav>
     </article>
   </main>
+  <script>
+    document.querySelectorAll(".lesson .code-block").forEach((block) => {
+      const button = block.querySelector(".copy-code-button");
+      const code = block.querySelector("pre code");
+      const status = block.querySelector(".code-copy-status");
+
+      const selectCode = () => {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      };
+
+      const copyWithFallback = () => {
+        const field = document.createElement("textarea");
+        field.value = code.textContent;
+        field.setAttribute("readonly", "");
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        document.body.appendChild(field);
+        field.focus();
+        field.select();
+        const copied = document.execCommand("copy");
+        field.remove();
+        if (copied) return true;
+        selectCode();
+        return false;
+      };
+
+      button.addEventListener("click", async () => {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(code.textContent);
+            status.textContent = "کد کپی شد.";
+            return;
+          }
+        } catch {
+          // Use the keyboard-accessible fallback below when clipboard access is blocked.
+        }
+
+        status.textContent = copyWithFallback()
+          ? "کد کپی شد."
+          : "متن کد انتخاب شد؛ برای کپی دستی Ctrl+C را بزنید.";
+      });
+    });
+  </script>
 </body>
 </html>
+
 

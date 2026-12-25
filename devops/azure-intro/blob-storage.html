@@ -3,12 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="درس Azure Blob Storage از مسیر ۲۷ ساعتهٔ Azure برای توسعه‌دهندگان .NET.">
+  <meta name="description" content="آموزش مقدماتی Azure Blob Storage، ساخت Storage Account امن و تمرین بارگذاری فایل در Azure Portal.">
   <title>Azure Blob Storage | آژور مقدماتی</title>
   <link rel="stylesheet" href="../../styles.css">
   <link rel="stylesheet" href="../../site-theme.css">
   <link rel="stylesheet" href="overview.css">
   <script src="../../home-theme.js"></script>
+  <style>
+    .lesson { min-width: 0; }
+    .lesson pre { max-width: 100%; overflow-x: auto; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); white-space: pre; tab-size: 4; }
+    .lesson-sections { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+    .lesson .code-block { min-width: 0; margin: 1rem 0; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+    .lesson .code-block-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem .85rem; color: var(--ink); background: var(--surface); }
+    .lesson .code-block-language { font: 600 .9rem/1.4 system-ui, sans-serif; direction: ltr; }
+    .lesson .copy-code-button { border: 1px solid var(--line); border-radius: .45rem; padding: .35rem .7rem; color: var(--ink); background: var(--surface); cursor: pointer; }
+    .lesson .copy-code-button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .lesson .code-block pre { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+    .lesson .code-copy-status { display: block; min-height: 1.4em; padding: 0 .85rem .55rem; color: var(--ink-muted, var(--ink)); font-size: .85rem; }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
@@ -34,18 +46,314 @@
     <article class="lesson">
       <p class="eyebrow">درس عملی · ۳ ساعت</p>
       <h1><bdi lang="en">Azure Blob Storage</bdi></h1>
-      <p class="intro">Blob Storage برای نگهداری فایل‌هایی مانند تصویر و سند مناسب است. تمرین شامل بارگذاری، فهرست‌کردن و دریافت یک blob است.</p>
-      <section><h2>مفهوم و مثال</h2><p>یک فایل متنی را در container آزمایشی قرار دهید و محتوایش را دوباره بخوانید.</p></section>
-      <section><h2>مراحل تمرین</h2><ol class="roadmap">
-        <li>یک Storage Account و container بسازید.</li>
-        <li>نمونهٔ .NET رسمی را برای بارگذاری فایل اجرا کنید.</li>
-        <li>blob را فهرست کنید و دریافت آن را تأیید کنید.</li>
-      </ol></section>
-      <section><h2>معیار تکمیل</h2><p>نام فایل در container دیده می‌شود و نسخهٔ دریافت‌شده با فایل بارگذاری‌شده برابر است.</p></section>
-      <p><a href="https://learn.microsoft.com/azure/storage/blobs/storage-quickstart-blobs-dotnet" rel="noopener">راهنمای رسمی Microsoft Learn برای <bdi lang="en">Azure Blob Storage</bdi></a></p>
+      <p class="intro">در این آزمایش یک فضای خصوصی برای فایل‌های برنامه می‌سازید، یک فایل ساختگی کوچک را از Azure Portal بارگذاری و دوباره دریافت می‌کنید، و تفاوت مجوز داده با دسترسی شبکه را می‌بینید. این پایهٔ ذخیره‌سازی فایل برای برنامهٔ <bdi lang="en">TaskListLab</bdi> است؛ در درس بعدی مسیر اتصال برنامه با <bdi lang="en">managed identity</bdi> تکمیل می‌شود.</p>
+      <nav class="lesson-sections" aria-label="بخش‌های این درس">
+        <a href="#concepts">Blob و Container</a>
+        <a href="#create-account">ساخت Storage Account</a>
+        <a href="#identity-network">هویت و شبکه</a>
+        <a href="#portal-lab">تمرین Portal</a>
+        <a href="#app-code">اتصال کد در Development</a>
+        <a href="#app-test">آزمون محلی</a>
+        <a href="#app-path">مسیر برنامه</a>
+        <a href="#verify">معیار تکمیل</a>
+      </nav>
+      <section id="concepts">
+        <h2>از یک فایل کوچک تا Blob</h2>
+        <p>فرض کنید برنامه باید فایلی مثل تصویر پیوست را نگه دارد. فایل را در یک <bdi lang="en">container</bdi> به نام <code dir="ltr">task-files</code> قرار می‌دهیم. هر فایل ذخیره‌شده یک <bdi lang="en">blob</bdi> است؛ برای نمونه، <code dir="ltr">sample-note.txt</code> می‌تواند یک blob باشد. Container گروهی از blobهاست و <bdi lang="en">Storage Account</bdi> منبع Azureای است که سرویس و فضای آدرس‌دهی آن‌ها را فراهم می‌کند.</p>
+        <p><bdi lang="en">Azure Blob Storage</bdi> برای دادهٔ بدون ساختار مشخص مانند فایل، تصویر، ویدئو و خروجی پشتیبان مناسب است. محتوای blob مثل ردیف‌های <bdi lang="en">Azure SQL Database</bdi> با ستون‌های رابطه‌ای مدل نمی‌شود. برنامه می‌تواند متن یا نشانی و فرادادهٔ فایل را در SQL نگه دارد و خود بایت‌های فایل را در Blob Storage قرار دهد.</p>
+        <p>در این درس از گروه منابع <bdi lang="en">rg-tasklist-lab</bdi> استفاده می‌کنید. نام Storage Account باید در فضای نام Azure به‌صورت جهانی یکتا باشد، فقط از حروف کوچک و عدد تشکیل شود و در محدودهٔ طول مجاز سرویس باشد؛ پس ممکن است نام ساده‌ای که انتخاب می‌کنید قبلاً گرفته شده باشد. نام پیشنهادی را با یک پسوند یکتای مناسب جایگزین کنید و نام پذیرفته‌شده را یادداشت کنید.</p>
+        <figure class="source-image">
+          <img src="blob-storage-file-flow.png" width="2172" height="724" alt="رایانهٔ برنامهٔ TaskListLab یک فایل را به Container خصوصی در Azure Storage بارگذاری می‌کند و همان فایل را از آن دریافت می‌کند؛ دو پیکان جهت رفت و برگشت را نشان می‌دهند">
+          <figcaption>TaskListLab فایل را در Container خصوصی ذخیره می‌کند و هنگام دریافت، همان محتوا را برمی‌گرداند.</figcaption>
+        </figure>
+      </section>
+      <section id="create-account">
+        <h2>ساخت Storage Account در Azure Portal</h2>
+        <p>Storage Account هزینه و تنظیمات ماندگار دارد. قبل از ایجاد، اشتراک فعال را کنترل کنید و قیمت و سهمیهٔ در دسترس خود را ببینید. مقدار مصرف کم به معنی تضمین رایگان بودن نیست؛ تراکنش‌ها، نگهداری داده و انتخاب redundancy می‌توانند هزینه داشته باشند. اگر اشتراک یا هزینه برای شما روشن نیست، منبع را ایجاد نکنید و از مسئول اشتراک راهنمایی بگیرید.</p>
+        <ol class="roadmap">
+          <li>در <bdi lang="en">Azure Portal</bdi> از جست‌وجوی بالا <bdi lang="en">Storage accounts</bdi> را باز کنید و <bdi lang="en">Create</bdi> را بزنید. اشتراک مجاز آزمایشی و گروه منابع موجود <code dir="ltr">rg-tasklist-lab</code> را انتخاب کنید.</li>
+          <li>برای <bdi lang="en">Storage account name</bdi> نامی با حروف کوچک و عدد وارد کنید. Portal باید در دسترس بودنش را تأیید کند. برای <bdi lang="en">Region</bdi> ناحیهٔ مجاز اشتراک را انتخاب کنید؛ نگهداری داده در ناحیه و محل جغرافیایی مهم است، پس سیاست محل دادهٔ سازمان را رعایت کنید.</li>
+          <li>در <bdi lang="en">Performance</bdi> مقدار <bdi lang="en">Standard</bdi> و در <bdi lang="en">Redundancy</bdi> مقدار <bdi lang="en">Locally-redundant storage (LRS)</bdi> را انتخاب کنید، اگر در منطقه و اشتراک ارائه می‌شود. در <bdi lang="en">Advanced</bdi>، فضای نام سلسله‌مراتبی را برای این تمرین خاموش بگذارید تا الگوی سادهٔ Blob را یاد بگیرید.</li>
+          <li>در تنظیمات امنیتی، <bdi lang="en">Require secure transfer for REST API operations</bdi> را روشن نگه دارید. <bdi lang="en">Allow enabling anonymous access on individual containers</bdi> را خاموش کنید تا داده با درخواست بی‌هویت خوانده نشود. اگر گزینهٔ <bdi lang="en">Allow storage account key access</bdi> قابل انتخاب است، خاموشش کنید تا مسیر این درس به Microsoft Entra و نقش‌های داده متکی باشد. اگر سیاست سازمان اجازهٔ این تنظیم‌ها را نمی‌دهد، ادامه را با مسئول اشتراک هماهنگ کنید.</li>
+          <li>برای دسترسی شبکه، سیاست سازمان را دنبال کنید. اگر آزمایش فقط از Portal و رایانهٔ مورد تأیید انجام می‌شود، تنظیم پیش‌فرض <bdi lang="en">Enabled from all networks</bdi> را فقط وقتی نگه دارید که صریحاً برای همین دادهٔ ساختگی و آزمایش مجاز است؛ دسترسی داده همچنان باید با Entra مجوز بگیرد. در غیر این صورت <bdi lang="en">Enabled from selected virtual networks and IP addresses</bdi> یا مسیر خصوصیِ تأییدشده را پیکربندی کنید و مطمئن شوید رایانهٔ Portal داخل مرز مجاز است. اگر مسیر شبکهٔ تأییدشده ندارید، برای راحتی firewall را باز نکنید؛ ساخت یا آزمایش را متوقف کنید.</li>
+          <li><bdi lang="en">Review</bdi> را باز کنید، نوع منبع، منطقه، تنظیمات امنیتی، شبکه و برآورد قیمت را بخوانید، سپس فقط در صورت تأیید آن‌ها <bdi lang="en">Create</bdi> را انتخاب کنید. پس از آماده‌شدن منبع، نام نهایی و تنظیمات مهم را در <bdi lang="en">Overview</bdi> و <bdi lang="en">Configuration</bdi> دوباره بررسی کنید.</li>
+        </ol>
+        <p>ترکیب مورد انتظار برای تمرین <bdi lang="en">Standard general-purpose v2</bdi> با <bdi lang="en">LRS</bdi> است. اگر Portal این ترکیب را در منطقهٔ مجاز ارائه نمی‌کند، گزینهٔ پولی یا redundancy دیگری را بی‌بررسی جایگزین نکنید. هزینه و نیاز تمرین را با مسئول اشتراک مرور کنید.</p>
+      </section>
+      <section id="identity-network">
+        <h2>دو پرسش جدا: چه کسی مجاز است و از کجا وصل می‌شود؟</h2>
+        <p><bdi lang="en">Microsoft Entra ID</bdi> هویت کاربر یا برنامه را معرفی می‌کند. <bdi lang="en">Azure RBAC</bdi> با نقش، عملیات مجاز آن هویت را مشخص می‌کند. این مجوز داده با نقش مدیریتی منبع یکی نیست: <bdi lang="en">Owner</bdi> یا <bdi lang="en">Contributor</bdi> به‌تنهایی الزاماً اجازهٔ خواندن و نوشتن محتوای blob را نمی‌دهد. برای بارگذاری و دریافت در این تمرین، نقش دادهٔ <bdi lang="en">Storage Blob Data Contributor</bdi> لازم است؛ دامنهٔ ترجیحی آن فقط container <code dir="ltr">task-files</code> است.</p>
+        <p>برای مشاهدهٔ منبع در Portal، ممکن است علاوه بر نقش داده به نقش مدیریتی خواندن منبع مثل <bdi lang="en">Reader</bdi> نیاز داشته باشید. برای ساخت Storage Account و تغییر تنظیمات حساب نیز مجوز مدیریتی جداگانه لازم است. اگر نقش‌ها را خودتان نمی‌توانید تخصیص دهید، از مدیر اشتراک بخواهید نقش داده را به حساب Microsoft Entra شما در دامنهٔ همین container بدهد. اعطای نقش در سطح اشتراک یا کل گروه منابع را برای راحتی درخواست نکنید.</p>
+        <p>نقش می‌گوید هویت چه کاری می‌تواند انجام دهد؛ firewall می‌گوید درخواست از چه شبکه‌ای می‌تواند برسد. هر دو شرط باید برقرار باشند. Container خصوصی، داده را از خواندن ناشناس محافظت می‌کند اما خودش مسیر شبکه را باز نمی‌کند. برعکس، بازبودن مسیر شبکه به‌تنهایی مجوز خواندن blob نمی‌دهد. تغییر نقش ممکن است چند دقیقه طول بکشد تا اثر کند؛ مستندات Azure می‌گویند انتشار تخصیص نقش ممکن است تا حدود ۱۰ دقیقه زمان ببرد.</p>
+        <p>قواعد IP در Storage برای برخی سناریوها محدودیت منطقه‌ای دارند و برای کلاینتی که در همان Azure region قرار دارد راه‌حل قابل اتکایی نیستند. بنابراین برای مسیر آیندهٔ Web App، IP خروجی آن را حدس نزنید و به فهرست مجاز Storage اضافه نکنید. پس از آنکه Web App در مسیر شبکهٔ تأییدشده قرار گرفت، <bdi lang="en">managed identity</bdi> و RBAC دسترسی برنامه را فراهم می‌کنند.</p>
+      </section>
+      <section id="portal-lab">
+        <h2>تمرین کوچک: ساخت Container و رفت‌وبرگشت یک فایل</h2>
+        <p>از یک فایل ساختگی و غیرحساس استفاده کنید؛ برای مثال یک فایل متنی با یک خط مثل <code dir="ltr">TaskListLab sample attachment - no personal data</code>. از نام، تصویر، دادهٔ مشتری، رمز یا فایل واقعی خود استفاده نکنید.</p>
+        <ol class="roadmap">
+          <li>در صفحهٔ Storage Account، بخش <bdi lang="en">Data storage &gt; Containers</bdi> را باز کنید و <bdi lang="en">+ Container</bdi> را بزنید. نام <code dir="ltr">task-files</code> را وارد کنید و <bdi lang="en">Anonymous access level</bdi> را روی <bdi lang="en">Private (no anonymous access)</bdi> بگذارید. ایجاد را تأیید کنید.</li>
+          <li>Container را باز کنید و <bdi lang="en">Upload</bdi> را بزنید. فایل ساختگی کوچک را انتخاب کنید. اگر Portal خطای مجوز داد، نقش <bdi lang="en">Storage Blob Data Contributor</bdi> در دامنهٔ همین container و انتشار آن را بررسی کنید؛ برای رفع خطا دسترسی عمومی یا Shared Key را روشن نکنید.</li>
+          <li>پس از ظاهرشدن نام فایل در فهرست، همان blob را انتخاب کنید و <bdi lang="en">Download</bdi> را بزنید. فایل دریافتی را باز کنید و متنش را با فایل اصلی مقایسه کنید. نتیجهٔ مورد انتظار، نام blob در container خصوصی و محتوای برابر در نسخهٔ دریافت‌شده است.</li>
+          <li>اگر دسترسی داده رد شد، نقش RBAC، هویت واردشده به Portal و زمان انتشار مجوز را کنترل کنید. اگر خطای شبکه دیدید، از شبکهٔ مورد تأیید وصل شوید یا از مدیر بخواهید مسیر مجاز را فراهم کند. firewall را برای عبور سریع خطا خاموش نکنید.</li>
+        </ol>
+        <p>این کار نشان می‌دهد Portal می‌تواند با هویت Microsoft Entra و نقش داده عملیات Blob را انجام دهد. در بسیاری از عملیات داده، Portal به مجوز دادهٔ مناسب نیاز دارد؛ نقش مدیریتی به‌تنهایی جای آن را نمی‌گیرد.</p>
+      </section>
+      <section id="app-code">
+        <h2>افزودن مسیر فایل فقط برای اجرای محلی</h2>
+        <p>در پروژهٔ <bdi lang="en">TaskListLab</bdi> این endpoint نمونه فقط در محیط <bdi lang="en">Development</bdi> ثبت می‌شود. چون Web App قبلی می‌تواند عمومی باشد و هنوز برای کاربر احراز هویت نمی‌کند، ثبت مسیر نوشتن در محیط میزبانی ناامن است. دستور اجرای این درس فقط روی <bdi lang="en">127.0.0.1</bdi> گوش می‌دهد. برنامهٔ Production نه این endpoint را ثبت می‌کند و نه باید آن را منتشر کند.</p>
+        <p>در پوشهٔ پروژه، نسخه‌های SDK بررسی‌شده را اضافه کنید. این وابستگی‌ها کلاینت Blob و ورود با Azure CLI را فراهم می‌کنند:</p>
+        <div class="code-block" data-language="PowerShell"><div class="code-block-header"><span class="code-block-language" lang="en">PowerShell</span><button type="button" class="copy-code-button" aria-label="کپی کد PowerShell">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="PowerShell: افزودن بسته‌های Azure SDK"><code>dotnet add package Azure.Storage.Blobs --version 12.29.2
+dotnet add package Azure.Identity --version 1.21.0</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>برای ساخت <bdi lang="en">BlobContainerClient</bdi>، نشانی کامل container را از نام واقعی Storage Account بسازید: <code dir="ltr">https://&lt;storage-account-name&gt;.blob.core.windows.net/task-files</code>. این نشانی، Blob service endpoint به‌همراه نام container است؛ از endpoint نمایشی یا نامی که حدس زده‌اید استفاده نکنید. این تنظیم موقت فقط برای همان ترمینال است:</p>
+        <div class="code-block" data-language="PowerShell"><div class="code-block-header"><span class="code-block-language" lang="en">PowerShell</span><button type="button" class="copy-code-button" aria-label="کپی کد PowerShell">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="PowerShell: تنظیم container URI و هویت محلی"><code>$env:TaskFiles__ContainerUri = 'https://&lt;نام واقعی Storage Account&gt;.blob.core.windows.net/task-files'
+az login
+az account set --subscription '&lt;شناسهٔ اشتراک آزمایشی تأییدشده&gt;'
+az account show</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>با حساب آزمایشی مجاز وارد شوید. آن حساب در Microsoft Entra باید نقش <bdi lang="en">Storage Blob Data Contributor</bdi> را در دامنهٔ همین container داشته باشد. نقش مدیریت منبع جای نقش داده را نمی‌گیرد و firewall نیز باید رایانهٔ شما را در مسیر مجاز قرار دهد. اگر این تنظیم‌ها آماده نیستند، کد را اجرا نکنید؛ برای رفع خطای دسترسی، Anonymous access یا Shared Key را روشن نکنید.</p>
+        <p>فایل <code dir="ltr">TaskFileEndpoints.cs</code> را کنار <code dir="ltr">Program.cs</code> بگذارید. این نسخه شناسهٔ تصادفی می‌سازد، نام فایل ورودی را از کاربر نمی‌گیرد، payload را در حافظه و هنگام خواندن به حداکثر ۱ MiB محدود می‌کند، و با <bdi lang="en">If-None-Match: *</bdi> از overwrite جلوگیری می‌کند:</p>
+        <div class="code-block" data-language="C#"><div class="code-block-header"><span class="code-block-language" lang="en">C#</span><button type="button" class="copy-code-button" aria-label="کپی کد C#">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="C sharp: فایل کامل TaskFileEndpoints.cs"><code>using Azure;
+using Azure.Storage.Blobs;
+using Azure.Storage.Blobs.Models;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+
+public static class TaskFileEndpoints
+{
+    private const long MaxFileBytes = 1024 * 1024;
+
+    public static IEndpointRouteBuilder MapTaskFileEndpoints(this IEndpointRouteBuilder endpoints)
+    {
+        endpoints.MapPut(&quot;/task-files&quot;, UploadAsync);
+        endpoints.MapGet(&quot;/task-files/{id}&quot;, DownloadAsync);
+        return endpoints;
+    }
+
+    private static async Task&lt;IResult&gt; UploadAsync(
+        HttpRequest request,
+        BlobContainerClient container,
+        ILogger&lt;Program&gt; logger,
+        CancellationToken cancellationToken)
+    {
+        if (request.ContentLength is &gt; MaxFileBytes)
+            return Results.Problem(statusCode: StatusCodes.Status413PayloadTooLarge,
+                title: &quot;The file is larger than the 1 MiB lab limit.&quot;);
+
+        await using var buffer = new MemoryStream();
+        var chunk = new byte[81920];
+        long totalBytes = 0;
+
+        while (true)
+        {
+            var bytesRead = await request.Body.ReadAsync(chunk, cancellationToken);
+            if (bytesRead == 0)
+                break;
+
+            totalBytes += bytesRead;
+            if (totalBytes &gt; MaxFileBytes)
+                return Results.Problem(statusCode: StatusCodes.Status413PayloadTooLarge,
+                    title: &quot;The file is larger than the 1 MiB lab limit.&quot;);
+
+            await buffer.WriteAsync(chunk.AsMemory(0, bytesRead), cancellationToken);
+        }
+
+        if (totalBytes == 0)
+            return Results.Problem(statusCode: StatusCodes.Status400BadRequest,
+                title: &quot;Upload a non-empty synthetic file.&quot;);
+
+        var id = Guid.NewGuid().ToString(&quot;N&quot;);
+        var blob = container.GetBlobClient($&quot;{id}.bin&quot;);
+        try
+        {
+            buffer.Position = 0;
+            await blob.UploadAsync(buffer, new BlobUploadOptions
+            {
+                HttpHeaders = new BlobHttpHeaders { ContentType = &quot;application/octet-stream&quot; },
+                Conditions = new BlobRequestConditions { IfNoneMatch = ETag.All }
+            }, cancellationToken);
+        }
+        catch (RequestFailedException exception) when (exception.Status is 409 or 412)
+        {
+            return Results.Conflict(new { message = &quot;A file with this identifier already exists.&quot; });
+        }
+        catch (RequestFailedException exception)
+        {
+            logger.LogError(&quot;Blob upload failed with Azure status {Status}.&quot;, exception.Status);
+            return Results.Problem(statusCode: StatusCodes.Status502BadGateway,
+                title: &quot;The file storage request failed. Check the local identity and approved network path.&quot;);
+        }
+
+        return Results.Created($&quot;/task-files/{id}&quot;, new { id });
+    }
+
+    private static async Task&lt;IResult&gt; DownloadAsync(
+        string id,
+        BlobContainerClient container,
+        ILogger&lt;Program&gt; logger,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParseExact(id, &quot;N&quot;, out _))
+            return Results.NotFound();
+
+        var blob = container.GetBlobClient($&quot;{id}.bin&quot;);
+        try
+        {
+            var properties = await blob.GetPropertiesAsync(cancellationToken: cancellationToken);
+            if (properties.Value.ContentLength &gt; MaxFileBytes)
+                return Results.Problem(statusCode: StatusCodes.Status413PayloadTooLarge,
+                    title: &quot;The stored file is larger than the 1 MiB lab limit.&quot;);
+
+            var download = await blob.DownloadContentAsync(cancellationToken);
+            return Results.File(download.Value.Content.ToArray(),
+                contentType: &quot;application/octet-stream&quot;,
+                fileDownloadName: $&quot;{id}.bin&quot;);
+        }
+        catch (RequestFailedException exception) when (exception.Status == 404)
+        {
+            return Results.NotFound();
+        }
+        catch (RequestFailedException exception)
+        {
+            logger.LogError(&quot;Blob download failed with Azure status {Status}.&quot;, exception.Status);
+            return Results.Problem(statusCode: StatusCodes.Status502BadGateway,
+                title: &quot;The file storage request failed. Check the local identity and approved network path.&quot;);
+        }
+    }
+}</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>بالای <code dir="ltr">Program.cs</code> این usingها را اضافه کنید. پیش از <code dir="ltr">builder.Build()</code>، کلاینت را فقط در Development ثبت کنید؛ این روش از <bdi lang="en">AzureCliCredential</bdi> استفاده می‌کند و key یا connection string نمی‌خواهد:</p>
+        <div class="code-block" data-language="C#"><div class="code-block-header"><span class="code-block-language" lang="en">C#</span><button type="button" class="copy-code-button" aria-label="کپی کد C#">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="C sharp: ثبت کلاینت Blob فقط در Development"><code>using Azure.Identity;
+using Azure.Storage.Blobs;
+
+if (builder.Environment.IsDevelopment())
+{
+    var containerUri = builder.Configuration["TaskFiles:ContainerUri"]
+        ?? throw new InvalidOperationException("Set TaskFiles:ContainerUri for local development.");
+
+    builder.Services.AddSingleton(new BlobContainerClient(
+        new Uri(containerUri),
+        new AzureCliCredential()));
+}</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>پس از <code dir="ltr">var app = builder.Build();</code> و پیش از <code dir="ltr">app.Run();</code> ثبت endpoint را شرطی کنید. endpointهای <code dir="ltr">/</code> و <code dir="ltr">/tasks</code> موجود باقی می‌مانند؛ این قطعه به آن‌ها دست نمی‌زند:</p>
+        <div class="code-block" data-language="C#"><div class="code-block-header"><span class="code-block-language" lang="en">C#</span><button type="button" class="copy-code-button" aria-label="کپی کد C#">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="C sharp: map کردن endpoint فقط در Development"><code>if (app.Environment.IsDevelopment())
+{
+    app.MapTaskFileEndpoints();
+}
+
+app.Run();</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>برای این نسخهٔ آزمایش، API پاسخ فایل را با نوع <bdi lang="en">application/octet-stream</bdi> و نام دانلودی تولیدشده برمی‌گرداند. خطاهای Azure در log فقط status دارند و پاسخ کاربر جزئیات credential یا exception را افشا نمی‌کند.</p>
+      </section>
+      <section id="app-test">
+        <h2>آزمون رفت‌وبرگشت با PowerShell</h2>
+        <p>ابتدا مطمئن شوید نشانی اشتراک و محیط توسعه درست است. برنامه را روی loopback اجرا کنید:</p>
+                <div class="code-block" data-language="PowerShell"><div class="code-block-header"><span class="code-block-language" lang="en">PowerShell</span><button type="button" class="copy-code-button" aria-label="کپی کد PowerShell">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="PowerShell: اجرای محلی TaskListLab روی loopback"><code>$env:ASPNETCORE_ENVIRONMENT = 'Development'
+$env:TaskFiles__ContainerUri = 'https://&lt;نام واقعی Storage Account&gt;.blob.core.windows.net/task-files'
+dotnet run --no-launch-profile --urls http://127.0.0.1:5080</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>در پنجرهٔ PowerShell دیگری یک فایل مصنوعی بسازید و آن را با <bdi lang="en">PUT</bdi> بفرستید. پاسخ <bdi lang="en">201 Created</bdi> باید یک شناسهٔ تصادفی بدهد؛ مقدار <code dir="ltr">id</code> را برای دریافت جایگزین کنید:</p>
+                <div class="code-block" data-language="PowerShell"><div class="code-block-header"><span class="code-block-language" lang="en">PowerShell</span><button type="button" class="copy-code-button" aria-label="کپی کد PowerShell">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="PowerShell: بارگذاری و دریافت فایل آزمایشی"><code>$source = Join-Path $env:TEMP 'tasklistlab-sample.txt'
+$download = Join-Path $env:TEMP 'tasklistlab-downloaded.bin'
+Set-Content -LiteralPath $source -Value 'TaskListLab synthetic attachment - no personal data' -NoNewline
+$created = Invoke-RestMethod -Method Put -Uri 'http://127.0.0.1:5080/task-files' -InFile $source -ContentType 'application/octet-stream'
+$created
+$id = $created.id
+Invoke-WebRequest -Method Get -Uri "http://127.0.0.1:5080/task-files/$id" -OutFile $download
+Get-FileHash -Algorithm SHA256 -LiteralPath $source, $download</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>دو مقدار SHA-256 باید یکسان باشند. برای آزمون منفی، شناسهٔ درست‌ساختار ولی ناموجود را دریافت کنید؛ انتظار، <bdi lang="en">404 Not Found</bdi> است. برای آزمون سقف حجم، یک درخواست بیش از ۱ MiB بفرستید؛ انتظار <bdi lang="en">413 Payload Too Large</bdi> است و نباید blobی ساخته شود:</p>
+                <div class="code-block" data-language="PowerShell"><div class="code-block-header"><span class="code-block-language" lang="en">PowerShell</span><button type="button" class="copy-code-button" aria-label="کپی کد PowerShell">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="PowerShell: آزمون منفی شناسه و اندازه"><code>try {
+    Invoke-WebRequest -Uri 'http://127.0.0.1:5080/task-files/00000000000000000000000000000000'
+} catch {
+    $_.Exception.Response.StatusCode
+}
+
+$large = Join-Path $env:TEMP 'tasklistlab-too-large.bin'
+$bytes = New-Object byte[] (1MB + 1)
+[System.IO.File]::WriteAllBytes($large, $bytes)
+try {
+    Invoke-WebRequest -Method Put -Uri 'http://127.0.0.1:5080/task-files' -InFile $large -ContentType 'application/octet-stream'
+} catch {
+    $_.Exception.Response.StatusCode
+}</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>شناسهٔ blob را در Portal داخل container <code dir="ltr">task-files</code> پیدا کنید و فقط همان فایل ساختگی را پس از آزمون پاک کنید. این نمونه برای اجرای محلی است؛ برای محیط میزبانی به بخش بعد بروید.</p>
+      </section>
+      <section id="app-path">
+        <h2>این ذخیره‌سازی چگونه به TaskListLab وصل می‌شود؟</h2>
+        <p>نسخهٔ کد این درس فقط برای اجرای محلی است. پیش از هر استفاده در میزبانی، ابتدا endpointها را پشت احراز هویت و مجوزدهی قرار دهید و دسترسی را به کاربران مجاز محدود کنید؛ Web App قبلی هنوز چنین حفاظی برای upload ندارد. تا آن تغییر امن انجام نشده، endpointهای فایل را در Production ثبت یا منتشر نکنید.</p>
+        <p>پس از آماده‌شدن همان <bdi lang="en">TaskListLab Web App</bdi> برای مسیر امن، هویت مدیریت‌شدهٔ سیستم‌اختصاص آن را فعال نگه دارید و به همان container <code dir="ltr">task-files</code> نقش <bdi lang="en">Storage Blob Data Contributor</bdi> را با دامنهٔ container بدهید. در محیط hosted، credential سازنده را به <bdi lang="en">ManagedIdentityCredential</bdi> تغییر دهید؛ نقش داده به‌تنهایی مسیر firewall را باز نمی‌کند و مسیر شبکهٔ Web App باید جداگانه مجاز باشد:</p>
+        <div class="code-block" data-language="C#"><div class="code-block-header"><span class="code-block-language" lang="en">C#</span><button type="button" class="copy-code-button" aria-label="کپی کد C#">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="C sharp: credential برای استفادهٔ میزبانی امن"><code>using Azure.Identity;
+using Azure.Storage.Blobs;
+
+var containerUri = builder.Configuration["TaskFiles:ContainerUri"]
+    ?? throw new InvalidOperationException("Set TaskFiles:ContainerUri.");
+
+builder.Services.AddSingleton(new BlobContainerClient(
+    new Uri(containerUri),
+    new ManagedIdentityCredential()));</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>این قطعه فقط گزینهٔ credential برای میزبانی امن آینده را نشان می‌دهد؛ تا وقتی احراز هویت و مجوزدهی endpoint کامل نشده، آن را با map کردن مسیرهای نمونه در Production ترکیب نکنید. هنگام اضافه‌کردن قابلیت فایل، همان برنامه و UI حفظ می‌شوند: SQL همچنان داده‌های فهرست را نگه می‌دارد، Blob Storage بایت فایل را ذخیره می‌کند و مسیر <code dir="ltr">/tasks</code> با دادهٔ SQL خود باقی می‌ماند.</p>
+      </section>
+      <section id="verify">
+        <h2>معیار تکمیل و پاک‌سازی</h2>
+        <p>تمرین زمانی کامل است که Storage Account مورد تأیید در <code dir="ltr">rg-tasklist-lab</code> موجود باشد، anonymous blob access خاموش باشد، secure transfer روشن باشد، container <code dir="ltr">task-files</code> خصوصی باشد، و فایل ساختگی را بتوان با هویت مجاز بارگذاری و دریافت کرد. از صفحهٔ فهرست، وجود نام blob و برابر بودن محتوای نسخهٔ دریافتی را تأیید کنید.</p>
+        <p>اگر دادهٔ نمونه را دیگر لازم ندارید، فقط همان blob ساختگی را حذف کنید. منابع تمرین را برای پاک‌سازی گروهی حذف نکنید؛ ممکن است Web App یا Azure SQL درس‌های دیگر از <code dir="ltr">rg-tasklist-lab</code> استفاده کنند. پیش از هر حذف یا تغییر طرح، هزینه و وابستگی‌های منابع را بررسی کنید.</p>
+        <p><a href="https://learn.microsoft.com/azure/storage/common/storage-account-create?tabs=azure-portal" rel="noopener">ساخت Storage Account در Microsoft Learn</a> · <a href="https://learn.microsoft.com/azure/storage/blobs/assign-azure-role-data-access" rel="noopener">تخصیص نقش دادهٔ Blob</a> · <a href="https://learn.microsoft.com/azure/storage/common/storage-network-security" rel="noopener">قواعد شبکه و firewall برای Storage</a> · <a href="https://learn.microsoft.com/azure/storage/common/storage-require-secure-transfer" rel="noopener">الزام اتصال امن</a> · <a href="https://learn.microsoft.com/azure/storage/blobs/anonymous-read-access-configure" rel="noopener">غیرفعال‌کردن anonymous access</a></p>
+      </section>
       <nav class="lesson-nav" aria-label="پیمایش درس‌ها"><a href="sql-database.html">→ درس قبلی: Azure SQL Database</a><a href="service-bus.html">درس بعدی: <bdi lang="en">Azure Service Bus</bdi> ←</a></nav>
     </article>
   </main>
+  <script>
+    document.querySelectorAll(".lesson .code-block").forEach((block) => {
+      const button = block.querySelector(".copy-code-button");
+      const code = block.querySelector("pre code");
+      const status = block.querySelector(".code-copy-status");
+
+      const selectCode = () => {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      };
+
+      const copyWithFallback = () => {
+        const field = document.createElement("textarea");
+        field.value = code.textContent;
+        field.setAttribute("readonly", "");
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        document.body.appendChild(field);
+        field.focus();
+        field.select();
+        const copied = document.execCommand("copy");
+        field.remove();
+        if (copied) return true;
+        selectCode();
+        return false;
+      };
+
+      button.addEventListener("click", async () => {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(code.textContent);
+            status.textContent = "کد کپی شد.";
+            return;
+          }
+        } catch {
+          // Use the keyboard-accessible fallback below when clipboard access is blocked.
+        }
+
+        status.textContent = copyWithFallback()
+          ? "کد کپی شد."
+          : "متن کد انتخاب شد؛ برای کپی دستی Ctrl+C را بزنید.";
+      });
+    });
+  </script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
 

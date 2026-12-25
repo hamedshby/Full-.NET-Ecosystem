@@ -3,12 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="درس Azure Functions از مسیر ۲۷ ساعتهٔ Azure برای توسعه‌دهندگان .NET.">
+  <meta name="description" content="آموزش مقدماتی Azure Functions با .NET 10 و پردازش پیام‌های صف task-events در TaskListLab.">
   <title>Azure Functions | آژور مقدماتی</title>
   <link rel="stylesheet" href="../../styles.css">
   <link rel="stylesheet" href="../../site-theme.css">
   <link rel="stylesheet" href="overview.css">
   <script src="../../home-theme.js"></script>
+  <style>
+    .lesson { min-width: 0; }
+    .lesson pre { max-width: 100%; overflow-x: auto; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); white-space: pre; tab-size: 4; }
+    .lesson-sections { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+    .lesson .code-block { min-width: 0; margin: 1rem 0; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+    .lesson .code-block-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .6rem .85rem; color: var(--ink); background: var(--surface); }
+    .lesson .code-block-language { font: 600 .9rem/1.4 system-ui, sans-serif; direction: ltr; }
+    .lesson .code-block-file { direction: ltr; font: .85rem/1.4 ui-monospace, monospace; overflow-wrap: anywhere; }
+    .lesson .copy-code-button { border: 1px solid var(--line); border-radius: .45rem; padding: .35rem .7rem; color: var(--ink); background: var(--surface); cursor: pointer; }
+    .lesson .copy-code-button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .lesson .code-block pre { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+    .lesson .code-copy-status { display: block; min-height: 1.4em; padding: 0 .85rem .55rem; color: var(--ink-muted, var(--ink)); font-size: .85rem; }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
@@ -34,18 +47,216 @@
     <article class="lesson">
       <p class="eyebrow">درس عملی · ۴ ساعت</p>
       <h1><bdi lang="en">Azure Functions</bdi></h1>
-      <p class="intro">Azure Functions کد را در پاسخ به رویداد اجرا می‌کند. با trigger صف، پیام Service Bus را بدون اجرای یک سرویس همیشه‌روشن پردازش می‌کنید.</p>
-      <section><h2>مفهوم و مثال</h2><p>هر پیام ورودی، شناسهٔ خودش را در خروجی اجرای Function ثبت می‌کند.</p></section>
-      <section><h2>مراحل تمرین</h2><ol class="roadmap">
-        <li>یک Function با Service Bus trigger بسازید.</li>
-        <li>تنظیم اتصال را برای محیط محلی یا آزمایشی قرار دهید.</li>
-        <li>پیامی به صف بفرستید و اجرای Function را در log ببینید.</li>
-      </ol></section>
-      <section><h2>معیار تکمیل</h2><p>با رسیدن پیام، اجرای موفق Function و شناسهٔ پیام در log دیده می‌شود.</p></section>
-      <p><a href="https://learn.microsoft.com/azure/azure-functions/functions-bindings-service-bus-trigger" rel="noopener">راهنمای رسمی Microsoft Learn برای <bdi lang="en">Azure Functions</bdi></a></p>
+      <p class="intro">در درس قبل، TaskListLab یک پیام ساختگی را در صف <code dir="ltr">task-events</code> گذاشت. حالا یک برنامهٔ جداگانه می‌سازیم که با رسیدن پیام بیدار شود، آن را بررسی کند و نتیجه را در log نشان دهد. این برنامه یک <bdi lang="en">Azure Function</bdi> دارد و لازم نیست وب‌سایت اصلی برای همیشه در حال اجرا بماند.</p>
+      <nav class="lesson-sections" aria-label="بخش‌های این درس">
+        <a href="#mental-model">مدل ذهنی</a><a href="#separation">جدایی از وب‌اپ</a><a href="#prerequisites">پیش‌نیازها</a><a href="#trigger">Trigger و پیام</a><a href="#config">تنظیم و هویت</a><a href="#local-lab">اجرای محلی</a><a href="#settlement">قفل و نتیجه</a><a href="#checkpoint">نقطهٔ بررسی</a>
+      </nav>
+      <section id="mental-model">
+        <h2>از پیام منتظر تا اجرای کد</h2>
+        <p>تصور کنید پیام <code dir="ltr">TaskUpdated</code> در صف خوابیده است. <bdi lang="en">Azure Functions host</bdi> صف را زیر نظر می‌گیرد؛ وقتی پیام برسد، host کد شما را اجرا می‌کند. تابع ورودی را می‌خواند، مثلاً شناسهٔ کار را ثبت می‌کند، و پس از موفقیت پیام را تأیید می‌کند. این الگو برای کارهایی مناسب است که می‌توانند کمی بعد از درخواست کاربر انجام شوند.</p>
+        <p><bdi lang="en">Function</bdi> قطعهٔ کد واکنش‌گراست؛ <bdi lang="en">Function app</bdi> واحدی است که یک یا چند Function، تنظیمات و وابستگی‌هایشان را کنار هم نگه می‌دارد؛ و <bdi lang="en">host</bdi> فرایندی است که triggerها را راه می‌اندازد و چرخهٔ اجرا را مدیریت می‌کند. در اجرای محلی، Core Tools همین host را روی رایانه اجرا می‌کند؛ در Azure، سرویس Functions host را در محیط میزبانی انتخاب‌شده اجرا می‌کند.</p>
+        <p><bdi lang="en">Trigger</bdi> قانون شروع اجرای تابع است. در این تمرین trigger از نوع Service Bus queue است: وجود پیام در صف <code dir="ltr">task-events</code> شروع اجرا را رقم می‌زند. <bdi lang="en">Binding</bdi> اتصال استانداردی است که داده یا سرویس را به پارامتر تابع می‌رساند؛ برای شروع، کافی است بدانید Service Bus trigger پیام را به تابع می‌دهد و host مدیریت دریافت و تأیید معمول را انجام می‌دهد.</p>
+      </section>
+      <section id="separation">
+        <h2>چرا Function پروژه‌ای جداست؟</h2>
+        <p><bdi lang="en">TaskListLab</bdi> وب‌اپ موجود شماست: درخواست HTTP را می‌گیرد و وضعیت کار را تغییر می‌دهد. Function مصرف‌کنندهٔ پس‌زمینه است: پیام تغییر را از صف می‌گیرد و کار جانبی را انجام می‌دهد. این دو برنامه جدا build و اجرا می‌شوند، اما قراردادشان صف و شکل پیام است. اگر Function خاموش یا مشغول باشد، صف پیام را برای تحویل نگه می‌دارد؛ وب‌اپ مجبور نیست درخواست کاربر را تا پایان کار جانبی باز نگه دارد.</p>
+        <p>پس Function را داخل Web host موجود نچسبانید. در مرحلهٔ پیاده‌سازی، کنار پوشهٔ TaskListLab یک پوشه و پروژهٔ مستقل مانند <code dir="ltr">TaskListLab.Functions</code> می‌سازید. این پروژه host خودش را دارد و به وب‌اپ تبدیل نمی‌شود. در نتیجه می‌توان هرکدام را جداگانه اجرا، پیکربندی و در صورت نیاز میزبانی کرد.</p>
+      </section>
+      <section id="prerequisites">
+        <h2>پیش‌نیازهای اجرا</h2>
+        <p>برای ساخت و اجرای محلی، روی رایانه باید .NET SDK 10 و <bdi lang="en">Azure Functions Core Tools</bdi> نسخهٔ 4 نصب باشد. Core Tools دستور <code dir="ltr">func</code> را فراهم می‌کند و host محلی را اجرا می‌کند. برای ذخیره‌سازی داخلی host از <bdi lang="en">Azurite</bdi> استفاده می‌کنیم؛ Azurite شبیه‌ساز محلی Azure Storage است و سرویس Service Bus را شبیه‌سازی نمی‌کند.</p>
+        <p>این تمرین به صف واقعی Azure Service Bus با نام <code dir="ltr">task-events</code> نیز متصل می‌شود. یعنی محیط محلی فقط host storage محلی دارد، اما پیام‌ها از صف موجود در Azure می‌آیند. برای دریافت پیام، حساب Microsoft Entra که در Azure CLI وارد شده باید نقش داده‌ای <bdi lang="en">Azure Service Bus Data Receiver</bdi> در دامنهٔ همین صف یا namespace داشته باشد. نقش مدیریت subscription برای ساخت منابع به‌تنهایی اجازهٔ خواندن پیام نمی‌دهد.</p>
+        <p>این درس منابع Azure نمی‌سازد. اگر از قبل به namespace و صف تمرین دسترسی ندارید، بخش‌های طراحی و کد را می‌توانید بخوانید، اما اجرای اتصال واقعی به آن پیش‌نیاز وابسته است. از پیام‌های ساختگی و مجاز استفاده کنید و تنظیم محلی را در فایل محلیِ مستثنا از source control نگه دارید.</p>
+      </section>
+      <section id="trigger">
+        <h2>تابع چه چیزی دریافت می‌کند؟</h2>
+        <p>پیام نمونهٔ درس قبل این معنا را داشت: «کار شمارهٔ ۱ انجام شده است». در نسخهٔ کامل تمرین، یک کلاس C# با ویژگی <code dir="ltr">[Function("LogTaskUpdated")]</code> نام تابع را معرفی می‌کند و پارامتر پیام با <code dir="ltr">[ServiceBusTrigger("task-events", Connection = "BusConnection")]</code> مشخص می‌کند صف و تنظیم اتصال موردنیاز چیست. این دو ویژگی توضیح metadata به host هستند؛ خودشان صف نمی‌سازند و تنظیم اتصال را هم داخل کد قرار نمی‌دهند.</p>
+        <p>برای مبتدی، نخستین تابع فقط payload ساختگی را می‌خواند و شناسهٔ کار را log می‌کند. Log یعنی خروجی تشخیصی که برای فهمیدن اجرای برنامه می‌بینیم؛ این خروجی جای ذخیرهٔ دائمی دادهٔ کسب‌وکار را نمی‌گیرد. تا وقتی Function به منطق اصلی دامنه وصل نشده، از آن برای ارسال اعلان واقعی یا تغییر دادهٔ واقعی استفاده نکنید.</p>
+      </section>
+      <section id="config">
+        <h2>تنظیم اتصال و Microsoft Entra</h2>
+        <p>ویژگی trigger مقدار <code dir="ltr">Connection = "BusConnection"</code> را به host می‌گوید: تنظیمات اتصال را با پیشوند <code dir="ltr">BusConnection</code> پیدا کن. برای اتصال مبتنی بر هویت، مقدار کامل namespace را با نام تنظیم <code dir="ltr">BusConnection__fullyQualifiedNamespace</code> می‌دهیم؛ نمونهٔ شکل مقدار <code dir="ltr">example-lab.servicebus.windows.net</code> است. دو زیرخط بین پیشوند و نام property بخشی از قرارداد تنظیم connection است.</p>
+        <p>در اجرای محلی، این مقدار در <code dir="ltr">local.settings.json</code> زیر <code dir="ltr">Values</code> قرار می‌گیرد. همچنین <code dir="ltr">AzureWebJobsStorage</code> برای host به Azurite اشاره می‌کند، معمولاً با مقدار <code dir="ltr">UseDevelopmentStorage=true</code>. local.settings.json تنظیمات محیط محلی است؛ آن را commit نکنید و هیچ password، key یا connection string در HTML یا مخزن ننویسید. برای آزمون محلیِ هویت، حساب مجاز Azure CLI را با <code dir="ltr">az login</code> وارد کنید. هویت توسعه‌دهنده، تنظیم‌شده از طریق credential chain، به نقش Data Receiver نیاز دارد.</p>
+        <p>در Azure، همان نام تنظیم در Configuration قرار می‌گیرد و Function app به <bdi lang="en">managed identity</bdi> خودش نقش Data Receiver می‌گیرد. Managed identity هویت قابل‌مدیریت سرویس است؛ در نتیجه نیازی نیست رمز کاربر یا key ذخیره شود. نقش در محیط Azure باید روی namespace یا صف موردنیاز اعمال شود و معمولاً فقط کاربر دارای مجوز مدیریت هویت می‌تواند آن را تنظیم کند.</p>
+        <p>اگر بعداً میزبانی .NET 10 را در Azure انتخاب کردید، مدل پشتیبانی‌شدهٔ C#، <bdi lang="en">isolated worker</bdi> با Functions runtime 4.x است. برای Linux از <bdi lang="en">Flex Consumption</bdi> استفاده کنید؛ .NET 10 در Linux Consumption قدیمی پشتیبانی نمی‌شود. انتخاب طرح میزبانی مرحلهٔ استقرار است و برای آزمایش محلی لازم نیست.</p>
+      </section>
+      <section id="settlement">
+        <h2>PeekLock، تأیید و پیام تکراری</h2>
+        <p>Service Bus trigger پیام را با <bdi lang="en">PeekLock</bdi> می‌گیرد: صف پیام را به مصرف‌کننده نشان می‌دهد و موقتاً قفل می‌کند، اما هنوز حذف نمی‌کند. اگر تابع موفق تمام شود، host به‌طور پیش‌فرض <bdi lang="en">Complete</bdi> می‌کند و پیام از صف فعال برداشته می‌شود. اگر اجرای تابع شکست بخورد، host معمولاً <bdi lang="en">Abandon</bdi> می‌کند؛ قفل آزاد می‌شود و پیام می‌تواند دوباره تحویل شود. این settlement پاسخ به این پرسش است که پس از تلاش برای پردازش، پیام چه وضعی پیدا کند.</p>
+        <p>بنابراین PeekLock تحویل «حداقل یک‌بار» می‌دهد، نه قول اجرای دقیقاً یک‌بار. اگر کار انجام شود اما اتصال پیش از Complete قطع شود، صف نمی‌تواند مطمئن باشد کار انجام شده؛ ممکن است همان پیام دوباره برسد. کد مصرف‌کننده را <bdi lang="en">idempotent</bdi> طراحی کنید: انجام دوبارهٔ همان رویداد نتیجهٔ اضافی یا خراب نسازد. برای نمونه، شناسهٔ رویداد یا MessageId را در رکورد پردازش نگه دارید و قبل از اثر جانبی، تکراری‌بودن را بررسی کنید.</p>
+        <p>پیام خراب یا نامعتبر را بی‌نهایت رها نکنید. اگر پیام بارها شکست بخورد، Service Bus پس از رسیدن به حداکثر تعداد تحویل، آن را به <bdi lang="en">dead-letter queue</bdi> می‌برد؛ این صف جانبی برای بررسی پیام‌های پردازش‌ناپذیر است. دلیل dead-letter را ثبت کنید، محتوای حساس را در log نریزید و پیام را فقط پس از اصلاح علت و بررسی اثر پردازش دوباره بازپخش کنید. خودکار Complete شدن در پایان موفق تابع و دوباره‌تحویل بعد از شکست، دو رفتار مرتبط‌اند؛ اگر کد settlement دستی انجام دهد، باید تنظیم auto-complete را آگاهانه خاموش کند.</p>
+      </section>
+      <section id="local-lab">
+        <h2>ساخت و اجرای محلی پروژهٔ مستقل</h2>
+        <p>در این تمرین، پوشهٔ <code dir="ltr">TaskListLab.Functions</code> کنار پوشهٔ <code dir="ltr">TaskListLab</code> قرار می‌گیرد؛ این دو پروژه host و برنامهٔ جدا دارند. برای مسیر ساده، در یک پوشهٔ والد مشترک این ساختار را بسازید:</p>
+        <div class="code-block" data-language="Text"><div class="code-block-header"><span class="code-block-language" lang="en">Text</span><span class="code-block-file">ساختار پوشه‌ها</span><button type="button" class="copy-code-button" aria-label="کپی کد ساختار پوشه‌ها">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="ساختار پوشه‌ها"><code>practice/
+├── TaskListLab/                 # فرستنده‌ای که در درس Service Bus ساختید
+└── TaskListLab.Functions/       # Function app جداگانهٔ این درس
+    ├── TaskListLab.Functions.csproj
+    ├── Program.cs
+    ├── TaskUpdatedFunction.cs
+    ├── host.json
+    └── local.settings.json</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>روی Windows، .NET SDK 10 لازم است. <bdi lang="en">Azure Functions Core Tools</bdi> نسخهٔ 4 محیط GA این آزمایش است؛ از راهنمای رسمی، Windows installer با معماری 64-bit را نصب کنید. در همین صفحه روش MSI و بررسی نسخه توضیح داده شده است. npm را فقط برای نصب Azurite به‌کار می‌بریم:</p>
+        <div class="code-block" data-language="PowerShell"><div class="code-block-header"><span class="code-block-language" lang="en">PowerShell</span><span class="code-block-file">نصب ابزارهای محلی</span><button type="button" class="copy-code-button" aria-label="کپی کد نصب ابزارهای محلی">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="نصب ابزارهای محلی"><code>npm i -g azurite
+func --version
+azurite --version</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>در خروجی <code dir="ltr">func --version</code> باید نسخهٔ اصلی 4 دیده شود. در یک ترمینال جدا از Function host، Azurite را اجرا و تا پایان آزمایش باز نگه دارید:</p>
+        <div class="code-block" data-language="PowerShell"><div class="code-block-header"><span class="code-block-language" lang="en">PowerShell</span><span class="code-block-file">اجرای Azurite</span><button type="button" class="copy-code-button" aria-label="کپی کد اجرای Azurite">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="اجرای Azurite"><code>azurite --silent --location "$env:TEMP\azurite-tasklistlab"</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>فایل پروژهٔ <code dir="ltr">TaskListLab.Functions.csproj</code> را با این تنظیمات بسازید. <code dir="ltr">Azure.Functions.Sdk</code> 1.0.0 و Worker 2.52.0 با خط پشتیبانی .NET 10 در راهنمای رسمی هماهنگ‌اند؛ Service Bus extension 5.24.0 از نوع‌های SDK مانند <code dir="ltr">ServiceBusReceivedMessage</code> پشتیبانی می‌کند:</p>
+        <div class="code-block" data-language="XML"><div class="code-block-header"><span class="code-block-language" lang="en">XML</span><span class="code-block-file">TaskListLab.Functions.csproj</span><button type="button" class="copy-code-button" aria-label="کپی کد TaskListLab.Functions.csproj">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="TaskListLab.Functions.csproj"><code>&lt;Project Sdk="Azure.Functions.Sdk/1.0.0"&gt;
+  &lt;PropertyGroup&gt;
+    &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;
+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
+    &lt;Nullable&gt;enable&lt;/Nullable&gt;
+  &lt;/PropertyGroup&gt;
+  &lt;ItemGroup&gt;
+    &lt;PackageReference Include="Microsoft.Azure.Functions.Worker" Version="2.52.0" /&gt;
+    &lt;PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.ServiceBus" Version="5.24.0" /&gt;
+  &lt;/ItemGroup&gt;
+&lt;/Project&gt;</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>فایل <code dir="ltr">Program.cs</code> host جداگانه را می‌سازد. <code dir="ltr">ConfigureFunctionsWorkerDefaults</code> تنظیمات معمول isolated worker را اضافه می‌کند:</p>
+        <div class="code-block" data-language="C#"><div class="code-block-header"><span class="code-block-language" lang="en">C#</span><span class="code-block-file">Program.cs</span><button type="button" class="copy-code-button" aria-label="کپی کد Program.cs">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="Program.cs"><code>using Microsoft.Extensions.Hosting;
+
+var host = new HostBuilder()
+    .ConfigureFunctionsWorkerDefaults()
+    .Build();
+
+host.Run();</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>فایل <code dir="ltr">TaskUpdatedFunction.cs</code> پیام را به JSON مورد انتظار تبدیل می‌کند. <code dir="ltr">TaskId</code> باید عدد مثبت و <code dir="ltr">Done</code> باید واقعاً در JSON حاضر باشد؛ nullable بودن این فیلدها کمک می‌کند مقدار گم‌شده از مقدار <code dir="ltr">false</code> اشتباه نشود. تابع فقط شناسه و نتیجهٔ اعتبارسنجی‌شده را log می‌کند و body پیام را چاپ نمی‌کند. پیام خراب با خطای ثابت و بدون body شکست می‌خورد تا host و Service Bus طبق سیاست تحویل موجود retry کنند:</p>
+        <div class="code-block" data-language="C#"><div class="code-block-header"><span class="code-block-language" lang="en">C#</span><span class="code-block-file">TaskUpdatedFunction.cs</span><button type="button" class="copy-code-button" aria-label="کپی کد TaskUpdatedFunction.cs">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="TaskUpdatedFunction.cs"><code>using System.Text.Json;
+using Azure.Messaging.ServiceBus;
+using Microsoft.Azure.Functions.Worker;
+using Microsoft.Extensions.Logging;
+
+namespace TaskListLab.Functions;
+
+public sealed class TaskUpdatedFunction(ILogger&lt;TaskUpdatedFunction&gt; logger)
+{
+    [Function("LogTaskUpdated")]
+    public void Run(
+        [ServiceBusTrigger("task-events", Connection = "BusConnection")]
+        ServiceBusReceivedMessage message)
+    {
+        TaskUpdated? update;
+        try
+        {
+            update = JsonSerializer.Deserialize&lt;TaskUpdated&gt;(message.Body.ToString());
+        }
+        catch (JsonException)
+        {
+            throw new InvalidOperationException("TaskUpdated payload is invalid; body omitted.");
+        }
+
+        if (update is null || update.TaskId is null or &lt;= 0 || update.Done is null)
+        {
+            throw new InvalidOperationException("TaskUpdated payload is invalid; body omitted.");
+        }
+
+        logger.LogInformation(
+            "TaskUpdated accepted. MessageId={MessageId}; TaskId={TaskId}; Done={Done}; DeliveryCount={DeliveryCount}",
+            message.MessageId,
+            update.TaskId.Value,
+            update.Done.Value,
+            message.DeliveryCount);
+    }
+
+    private sealed record TaskUpdated(int? TaskId, bool? Done);
+}</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>فایل <code dir="ltr">host.json</code> نسخهٔ schema میزبان را تعیین می‌کند و روشن می‌گوید پس از پایان موفق تابع، پیام به‌طور خودکار Complete شود. هنگام exception، موفقیت ثبت نمی‌شود و پیام برای تحویل دوباره آزاد می‌شود:</p>
+        <div class="code-block" data-language="JSON"><div class="code-block-header"><span class="code-block-language" lang="en">JSON</span><span class="code-block-file">host.json</span><button type="button" class="copy-code-button" aria-label="کپی کد host.json">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="host.json"><code>{
+  "version": "2.0",
+  "extensions": {
+    "serviceBus": {
+      "autoCompleteMessages": true
+    }
+  }
+}</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>در فایل <code dir="ltr">local.settings.json</code>، <code dir="ltr">AzureWebJobsStorage</code> فقط برای نیازهای داخلی host به Azurite وصل است. Service Bus را همچنان در Azure می‌خوانیم. جایگزین کنید و فقط hostname واقعی namespace خودتان را بنویسید:</p>
+        <div class="code-block" data-language="JSON"><div class="code-block-header"><span class="code-block-language" lang="en">JSON</span><span class="code-block-file">local.settings.json</span><button type="button" class="copy-code-button" aria-label="کپی کد local.settings.json">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="local.settings.json"><code>{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "BusConnection__fullyQualifiedNamespace": "&lt;namespace&gt;.servicebus.windows.net"
+  }
+}</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>این placeholder secret نیست و باید با hostname کامل namespace تمرینی جایگزین شود. در تنظیم اتصال مبتنی بر هویت، prefix <code dir="ltr">BusConnection</code> با property <code dir="ltr">fullyQualifiedNamespace</code> ترکیب می‌شود. local.settings.json را به source control نفرستید. هویت توسعه‌دهنده در credential chain از حساب Azure CLI استفاده می‌کند؛ همان حساب باید نقش <bdi lang="en">Azure Service Bus Data Receiver</bdi> برای namespace یا صف داشته باشد.</p>
+        <p>در ترمینال پروژهٔ Function، وابستگی‌ها را restore و build کنید:</p>
+        <div class="code-block" data-language="PowerShell"><div class="code-block-header"><span class="code-block-language" lang="en">PowerShell</span><span class="code-block-file">Restore و Build</span><button type="button" class="copy-code-button" aria-label="کپی کد Restore و Build">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="Restore و Build"><code>dotnet restore
+dotnet build</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>بعد از موفقیت build، از همان پوشه host محلی را اجرا کنید. ترمینال را باز نگه دارید. این فرمان به صف واقعی وصل می‌شود؛ Azurite فقط برای host storage محلی است:</p>
+        <div class="code-block" data-language="PowerShell"><div class="code-block-header"><span class="code-block-language" lang="en">PowerShell</span><span class="code-block-file">ورود و اجرای host</span><button type="button" class="copy-code-button" aria-label="کپی کد ورود و اجرای host">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="ورود و اجرای host"><code>az login
+az account show
+func start</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>در ترمینال دوم، از پوشهٔ فرستندهٔ درس قبل پیام ساختگی بفرستید. اگر پوشه‌ها هم‌سطح‌اند، فرمان از پوشهٔ والد چنین است:</p>
+        <div class="code-block" data-language="PowerShell"><div class="code-block-header"><span class="code-block-language" lang="en">PowerShell</span><span class="code-block-file">TaskListLab · ارسال</span><button type="button" class="copy-code-button" aria-label="کپی کد TaskListLab · ارسال">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="TaskListLab · ارسال"><code>cd .\TaskListLab
+$env:SERVICEBUS_FQNS = '&lt;namespace&gt;.servicebus.windows.net'
+dotnet run --no-launch-profile -- queue-send</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>شناسهٔ <code dir="ltr">MessageId</code> چاپ‌شده توسط فرستنده را با شناسهٔ log تابع مقایسه کنید. در همان حین فرمان <code dir="ltr">queue-receive</code> را اجرا نکنید؛ آن فرمان نیز پیام را می‌گیرد و می‌تواند پیش از Function آن را Complete کند. برای دیدن پیام‌های باقی‌مانده، در همین ترمینال فرمان زیر را اجرا کنید؛ Peek مشاهدهٔ غیرمخرب است و پیام را حذف نمی‌کند: اگر Function با موفقیت log کرد، انتظار می‌رود Complete خودکار انجام شده باشد و Peek دیگر آن پیام را نبیند.</p>
+        <div class="code-block" data-language="PowerShell"><div class="code-block-header"><span class="code-block-language" lang="en">PowerShell</span><span class="code-block-file">TaskListLab · Peek</span><button type="button" class="copy-code-button" aria-label="کپی کد TaskListLab · Peek">کپی کد</button></div><pre dir="ltr" tabindex="0" aria-label="TaskListLab · Peek"><code>dotnet run --no-launch-profile -- queue-peek</code></pre><span class="code-copy-status" aria-live="polite" aria-atomic="true"></span></div>
+        <p>این Function فقط برای نشان‌دادن trigger و settlement است و هیچ پایگاه داده یا وضعیت واقعی TaskListLab را تغییر نمی‌دهد. اگر قبل از Complete اجرای موفق رخ دهد ولی ارتباط قطع شود، همان MessageId می‌تواند دوباره برسد و log تکراری شود. مصرف‌کنندهٔ واقعی باید پیش از اثر پایدار، شناسهٔ رویداد را به‌عنوان کلید idempotency بررسی کند. پیام خراب پس از عبور از حداکثر تحویل پیکربندی‌شدهٔ خود صف به dead-letter می‌رود. این نمونه برای پیام خراب فقط exception ثابت را ثبت می‌کند و DeliveryCount آن را log نمی‌کند؛ برای بررسی از dead-letter queue استفاده کنید، نه اینکه message body را در log قرار دهید.</p>
+        <p>اگر Function پیام نمی‌گیرد، اول نام namespace، صف دقیق <code dir="ltr">task-events</code>، حساب فعال <code dir="ltr">az account show</code> و نقش Data Receiver را بررسی کنید. خطای 401 یا 403 معمولاً مشکل هویت یا RBAC است؛ به جای ساخت key، حساب و role scope را بررسی کنید. خطای host storage را با اجرای Azurite و مقدار <code dir="ltr">UseDevelopmentStorage=true</code> بررسی کنید. اگر log نمی‌آید، فرستنده را دوباره اجرا کنید و مطمئن شوید مصرف‌کنندهٔ دیگری پیام را دریافت نکرده است. پاک‌سازی آزمایش فقط توقف host و Azurite با Ctrl+C است؛ صف مشترک را purge یا حذف نکنید.</p>
+      </section>
+      <section id="checkpoint">
+        <h2>نقطهٔ بررسی</h2>
+        <p>پس از اجرای آزمایش، با مشاهدهٔ واقعی توضیح دهید چه چیزی Function را شروع کرد، چرا host آن از وب‌اپ جداست، و چرا PeekLock ممکن است پیام را دوباره تحویل دهد. سپس نتیجهٔ فرمان Peek را با log و MessageId مقایسه کنید: بعد از اجرای موفق، پیام نباید در صف فعال دیده شود. اگر log اجرای معتبر آمده اما پیام بعداً دوباره تحویل شد، آن را به‌عنوان امکان retry و idempotency ثبت کنید، نه اجرای دقیقاً یک‌بار.</p>
+        <p>معیار تکمیل: Function محلی با Core Tools اجرا می‌شود، از صف موجود <code dir="ltr">task-events</code> پیام TaskListLab را با Microsoft Entra دریافت می‌کند، MessageId و TaskId و Done و DeliveryCount را برای پیام معتبر log می‌کند و پس از موفقیت auto-complete انجام می‌شود. هیچ وضعیت واقعی TaskListLab را تغییر نمی‌دهد و هیچ Azure resource تازه‌ای در این درس ساخته نمی‌شود.</p>
+      </section>
+      <p><a href="https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-service-bus-trigger" rel="noopener">مستند رسمی Service Bus trigger در Azure Functions</a> · <a href="https://www.nuget.org/packages/Microsoft.Azure.Functions.Worker.Extensions.ServiceBus/5.24.0" rel="noopener">نسخهٔ NuGet بستهٔ Service Bus isolated worker</a> · <a href="https://learn.microsoft.com/en-us/azure/azure-functions/functions-run-local" rel="noopener">نصب و اجرای Core Tools محلی</a> · <a href="https://learn.microsoft.com/en-us/azure/azure-functions/dotnet-isolated-process-guide" rel="noopener">راهنمای C# isolated worker و نسخه‌های .NET</a> · <a href="https://learn.microsoft.com/en-us/azure/azure-functions/functions-develop-local" rel="noopener">اجرای محلی و Azurite</a> · <a href="https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-message-loss-and-duplicates" rel="noopener">تحویل مجدد، پیام تکراری و dead-letter در Service Bus</a></p>
       <nav class="lesson-nav" aria-label="پیمایش درس‌ها"><a href="service-bus.html">→ درس قبلی: Azure Service Bus</a><a href="key-vault.html">درس بعدی: <bdi lang="en">Azure Key Vault</bdi> ←</a></nav>
     </article>
   </main>
+  <script>
+    document.querySelectorAll(".lesson .code-block").forEach((block) => {
+      const button = block.querySelector(".copy-code-button");
+      const code = block.querySelector("pre code");
+      const status = block.querySelector(".code-copy-status");
+
+      const selectCode = () => {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      };
+
+      const copyWithFallback = () => {
+        const field = document.createElement("textarea");
+        field.value = code.textContent;
+        field.setAttribute("readonly", "");
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        document.body.appendChild(field);
+        field.focus();
+        field.select();
+        const copied = document.execCommand("copy");
+        field.remove();
+        if (copied) return true;
+        selectCode();
+        return false;
+      };
+
+      button.addEventListener("click", async () => {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(code.textContent);
+            status.textContent = "کد کپی شد.";
+            return;
+          }
+        } catch {
+          // Use the keyboard-accessible fallback below when clipboard access is blocked.
+        }
+
+        status.textContent = copyWithFallback()
+          ? "کد کپی شد."
+          : "متن کد انتخاب شد؛ برای کپی دستی Ctrl+C را بزنید.";
+      });
+    });
+  </script>
 </body>
 </html>
+
+
+
 
